@@ -15,6 +15,10 @@ Open-source corporate tax preparation software to help small Canadian corporatio
 
 Development is planned in [NIGHTLY.md](./NIGHTLY.md): the goal, the rules, the task list and a log of what's been done.
 
+## Licence
+
+Taxeroo is free software, licensed under the [GNU General Public License v3.0](./LICENSE). Anyone can use, study, change and share it, and modified versions they distribute must stay under the same licence.
+
 ## Disclaimer
 
 This software does not provide tax or legal advice. You are responsible for the accuracy of any return you file. Check results against CRA guidance or with a qualified professional.

@@ -62,8 +62,9 @@ Write instructions for the next session here. A session handles these first, the
 
 ## Questions for Will
 
-- Which open-source licence? GPL-3.0 keeps derived versions open; MIT or Apache-2.0 allow commercial reuse in closed products. Add a LICENSE file once decided.
+- (none yet)
 
 ## Log
 
+- **2026-12-10**: Licence decided: GPL-3.0 (`LICENSE` added). Check that any code or data reused from other projects is GPL-3.0 compatible.
 - **2026-12-10**: Repository and nightly sessions set up. The first session starts with scope research.
