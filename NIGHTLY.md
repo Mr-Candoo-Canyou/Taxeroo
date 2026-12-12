@@ -10,7 +10,7 @@ Working interpretation (edit if it's wrong): a small corporation or non-profit s
 
 ### Known constraints
 
-- Filing a T2 over the internet requires CRA-certified software, and corporations with more than $1 million in gross revenue must file that way. Early versions should therefore produce complete, reviewable returns for smaller filers. CRA certification is a later milestone, not a starting assumption.
+- Filing a T2 over the internet requires CRA-certified software. For tax years starting after 2023, all corporations must file the T2 electronically except insurance corporations, non-resident corporations, corporations reporting in functional currency, and corporations exempt from tax under section 149 of the Income Tax Act. A required e-filer that files on paper is charged a $1,000 penalty. Source: [CRA, Corporation income tax return](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return.html) (modified 2026-11-09); details in `docs/research/scope.md`. *(Corrected 2026-12-11: this line used to say only corporations with more than $1 million in gross revenue must e-file, which was the rule for earlier tax years.)* Early versions should therefore produce complete, reviewable returns for smaller filers. CRA certification is a later milestone, not a starting assumption. *(Whether this still holds is under Questions for Will.)*
 - Rates, thresholds and forms change every tax year and differ by province or territory. They should live in versioned data files with their source, not be hard-coded.
 
 ## Notes from Will
@@ -46,9 +46,9 @@ Write instructions for the next session here. A session handles these first, the
 
 ## Up next
 
-- [ ] **Scope research.** Write `docs/research/scope.md` covering what a small Canadian corporation and a non-profit typically have to file federally each year: the T2 and its most common schedules, GIFI, the T1044 for non-profit organizations, the T3010 for registered charities, GST/HST returns, and T4 and T5 slips. For each, note who must file, the deadline, whether paper filing is allowed, and what electronic filing requires. Cite CRA pages throughout.
+- [x] **Scope research.** Write `docs/research/scope.md` covering what a small Canadian corporation and a non-profit typically have to file federally each year: the T2 and its most common schedules, GIFI, the T1044 for non-profit organizations, the T3010 for registered charities, GST/HST returns, and T4 and T5 slips. For each, note who must file, the deadline, whether paper filing is allowed, and what electronic filing requires. Cite CRA pages throughout.
 - [ ] **Prior art.** Write `docs/research/prior-art.md` on existing open-source Canadian tax work (for example blamario/canadian-income-tax and the LibrePlanet Ontario free tax software project), what can be reused or learned from, and licence compatibility.
-- [ ] **CRA certification.** Write `docs/research/certification.md`: what Corporation Internet Filing certification involves for developers, whether open-source software has been certified, and what the alternatives are (paper filing, filling CRA's PDF forms).
+- [ ] **CRA certification.** Write `docs/research/certification.md`: what Corporation Internet Filing certification involves for developers, whether open-source software has been certified, and what the alternatives are (paper filing, filling CRA's PDF forms). Also confirm from Income Tax Act s. 150.1(2.1) and Regulation 205.1(2) whether NPO corporations (paragraph 149(1)(l)) are outside the T2 e-filing mandate, and whether T4/T5 XML filing and the digital T3010 need any certification. `docs/research/scope.md` explains why these matter.
 - [ ] **MVP proposal.** Using the three research docs, write `docs/MVP.md` proposing the first return to support end to end (likely a simple T2 for a small Canadian-controlled private corporation with GIFI schedules 100, 125 and 141, and Schedule 1), the input format, the output (filled CRA PDF forms and/or a printable summary) and a suggested tech stack. List the decisions Will needs to make under **Questions for Will**, and add the build tasks to **Up next** below this item.
 - [ ] **Project skeleton.** Once Will has answered the MVP questions: set up the chosen stack with a test runner, linting, CI on GitHub Actions, and a `data/` folder layout for year- and province-specific tax data with source citations.
 
@@ -59,12 +59,15 @@ Write instructions for the next session here. A session handles these first, the
 - T1044 and T3010 for non-profits and charities.
 - GST/HST return.
 - Contributor guide explaining how to add a form or a tax year, with the citation rules above.
+- Resolve the "Open items to verify" at the end of `docs/research/scope.md` (the certification and MVP tasks may cover some of them).
 
 ## Questions for Will
 
-- (none yet)
+- **(2026-12-11) The T2 e-filing mandate and the MVP.** For tax years starting after 2023, a small CCPC must file its T2 electronically through CRA-certified software or pay a $1,000 penalty (see `docs/research/scope.md`). A paper or PDF T2 from Taxeroo could only be filed without penalty by corporations outside the mandate. Which direction should the MVP take? (a) Keep a simple CCPC T2 as the first target, positioned as a complete, reviewable return whose figures are then entered into certified software. (b) Start with a non-profit corporation's T2 + T1044, which appear to be outside the mandate (still to be confirmed in the certification task). (c) Move CRA certification earlier. I haven't changed the task order; the certification research will add facts before the MVP proposal is written.
+- **(2026-12-11) README wording.** `README.md` says that until certification Taxeroo "prepares returns for review and paper filing". Paper filing is now open only to corporations outside the T2 mandate. Should a future session reword that line, or wait for your answer above? I left it alone to keep tonight's commit focused.
 
 ## Log
 
+- **2026-12-11**: Scope research done: `docs/research/scope.md` covers the T2 and its common schedules, GIFI, T1044, T3010, GST/HST, T4 and T5: who files, deadlines, paper versus electronic filing, and what e-filing needs. Every statement links to its source (CRA pages, plus one clearly labelled vendor page), with each page's edition and modified date. Main finding: T2 e-filing has been mandatory for nearly all corporations for tax years starting after 2023, not just those over $1 million in revenue, so I corrected that line under Known constraints. Other findings: the T1044 appears to be paper-only; no certification requirement was found for T4/T5 XML filing; the CRA aims to move all T3010s online from 2027. Added two questions for Will, extra checks to the certification task, and a follow-up under Later for the note's open items. Next: prior-art research.
 - **2026-12-10**: Licence decided: GPL-3.0 (`LICENSE` added). Check that any code or data reused from other projects is GPL-3.0 compatible.
 - **2026-12-10**: Repository and nightly sessions set up. The first session starts with scope research.
