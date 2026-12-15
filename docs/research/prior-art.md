@@ -197,7 +197,7 @@ These are not open-source projects, but they define what Taxeroo would have to p
 
 ## 6. Licence compatibility with Taxeroo
 
-Taxeroo is licensed under the GPL version 3 (`LICENSE`). Compatibility below is as stated on the FSF's [licence list][gnu-licenses], which says: "Unless otherwise specified, compatible licenses are compatible with both GPLv2 and GPLv3."
+Taxeroo is licensed under the GPL version 3 (`LICENSE`). *(Decided 2026-12-15: GPL-3.0-or-later, with AGPL-3.0 code allowed as separate modules that keep their own licence. See `NIGHTLY.md`, Rules.)* Compatibility below is as stated on the FSF's [licence list][gnu-licenses], which says: "Unless otherwise specified, compatible licenses are compatible with both GPLv2 and GPLv3."
 
 | Licence | Used by | Basis | What it means for Taxeroo |
 |---|---|---|---|
@@ -214,7 +214,7 @@ Taxeroo is licensed under the GPL version 3 (`LICENSE`). Compatibility below is 
 - Commercial redistribution is different: "you may not reproduce materials on this site, in whole or in part, for the purposes of commercial redistribution" without "prior written permission from the copyright administrator" ([canada.ca terms][gc-terms]).
 - The GPL lets anyone sell copies of Taxeroo. Bundling CRA PDF forms, guides or schema files in the repository could therefore conflict with these terms. canadian-income-tax bundled at least one CRA form in an earlier release ([bundled PDF][cit-pdf]) but now tells users to download the forms themselves ([README][cit-readme]).
 - The terms page does not mention the Open Government Licence – Canada ([canada.ca terms][gc-terms]). That licence is listed by the Open Definition as conformant for content and data, but as "Non-reusable. For use by the Canadian Federal government" ([Open Definition][od-licenses]). Whether any CRA material Taxeroo needs (the GIFI list, the XML schemas) is published under it was not found.
-- Whether short factual extracts, such as GIFI codes or tax rates with citations, count as reproducing CRA materials is a legal question this note cannot answer. It is logged as a question for Will.
+- Whether short factual extracts, such as GIFI codes or tax rates with citations, count as reproducing CRA materials is a legal question this note cannot answer. It is listed under [open items](#open-items-to-verify).
 
 ---
 
@@ -226,7 +226,7 @@ These are observations from the sources above, not decisions. The decisions are 
 2. **Keep calculation, form mapping and filing separate.** canadian-income-tax separates the form model, the PDF field map and the calculations ([2024.0 post][cit-d2024]). FLCTPSP argued for separating calculation from e-filing ([FLCTPSP page][lp-flctpsp]). Direct File separates the rules from the interface ([ESP chapter][df-esp]). For Taxeroo this would mean a T2 engine that does not depend on whether the output is a PDF, a printable summary or, later, a certified e-file.
 3. **Store rates as dated values with references, in data files.** PolicyEngine's YAML parameters show one working format ([parameters docs][pe-params]). The project-skeleton task can design Taxeroo's `data/` layout along those lines.
 4. **Test against CRA material, not only internal consistency.** canadian-income-tax's author cannot tell whether his results are correct ([2024.0 thread][cit-d2024]). t4127-engine tests every row of the CRA's published tables ([PyPI][t4127-engine]).
-5. **Don't commit CRA files until the reuse terms are settled.** Download forms and schemas from canada.ca at build or run time, and record the URL and version used ([canada.ca terms][gc-terms]).
+5. **Don't commit CRA files until the reuse terms are settled.** Download forms and schemas from canada.ca at build or run time, and record the URL and version used ([canada.ca terms][gc-terms]). *(Decided 2026-12-15: CRA files may be committed under `third_party/cra/`. They sit outside the GPL, and `README.md` notes that they may not be sold or redistributed commercially.)*
 6. **Certification may be hard to get for an open-source project.** One open-source developer's NETFILE application was refused over undocumented requirements ([2024.0 post][cit-d2024]; [2025.0 post][cit-d2025]). In 2016 the NETFILE developer application asked for a corporation, partnership or sole proprietor as the applicant, according to the LibrePlanet group's discussion ([July 2016 thread][lp-ml-2016-07]). The certification task should check whether the same applies to Corporation Internet Filing.
 7. **There is a gap Taxeroo could fill early.** A GIFI-coded chart of accounts for GnuCash was asked for in 2014 and 2015 and never shared ([2014 thread][gnucash-2014a]; [2015 thread][gnucash-2015]). A cited GIFI table would serve that need as well as the T2.
 
@@ -239,6 +239,7 @@ These are observations from the sources above, not decisions. The decisions are 
 - Odoo's Canadian localization: its licence, and whether any GIFI mapping exists in the code rather than the docs.
 - An `openfisca-canada-dts` repository under ESDC's DTS-STN organization appeared in search results only through a mirror site. It was not checked.
 - Whether the CRA publishes the GIFI list, the T4/T5 XML schemas or its forms under the Open Government Licence – Canada anywhere.
+- Whether factual values taken from CRA publications and stored in data files, such as GIFI codes and rates with citations, count as reproducing CRA material under the [canada.ca terms][gc-terms]. The README notice covers whole files in `third_party/cra/`, not these values.
 - Projects not reviewed: OpenTaxSolver (US), and the Brazilian projects listed on [LibreTaxes][lp-libretaxes].
 
 ## Sources

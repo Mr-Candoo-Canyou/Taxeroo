@@ -17,7 +17,19 @@ Development is planned in [NIGHTLY.md](./NIGHTLY.md): the goal, the rules, the t
 
 ## Licence
 
-Taxeroo is free software, licensed under the [GNU General Public License v3.0](./LICENSE). Anyone can use, study, change and share it, and modified versions they distribute must stay under the same licence.
+Taxeroo is free software, licensed under the [GNU General Public License](./LICENSE), version 3 or (at your option) any later version (SPDX: `GPL-3.0-or-later`). Anyone can use, study, change and share it, and modified versions they distribute must stay under the same licence.
+
+Some parts may come from other free software projects under the GNU Affero General Public License v3.0. Those parts keep their own licence and are listed here when added. If you run Taxeroo with those parts as a network service, the AGPL's section 13 (offering the source code to users who interact with it over a network) may apply to you.
+
+### Government of Canada material
+
+Some files in this repository may be copies of Canada Revenue Agency (CRA) or other Government of Canada material, such as forms, guides and XML schemas. They are kept in `third_party/cra/`, each with its title, source URL and edition. These copies:
+
+- are **not** covered by the GPL;
+- are copies of the official works, reproduced for non-commercial purposes under the [canada.ca Terms and conditions](https://www.canada.ca/en/transparency/terms.html);
+- **may not be sold or otherwise redistributed commercially** without prior written permission from the Government of Canada's copyright administrator.
+
+If you distribute Taxeroo commercially, remove those files or get that permission first.
 
 ## Disclaimer
 
