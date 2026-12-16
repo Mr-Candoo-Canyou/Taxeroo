@@ -19,7 +19,7 @@ Development is planned in [NIGHTLY.md](./NIGHTLY.md): the goal, the rules, the t
 
 Taxeroo is free software, licensed under the [GNU General Public License](./LICENSE), version 3 or (at your option) any later version (SPDX: `GPL-3.0-or-later`). Anyone can use, study, change and share it, and modified versions they distribute must stay under the same licence.
 
-Some parts may come from other free software projects under the GNU Affero General Public License v3.0. Those parts keep their own licence and are listed here when added. If you run Taxeroo with those parts as a network service, the AGPL's section 13 (offering the source code to users who interact with it over a network) may apply to you.
+Some parts may come from other free software projects under the GNU General Public License or the GNU Affero General Public License v3.0. Those parts are kept as separate modules, keep their own licence, and are listed here when added. If you run Taxeroo with AGPL parts as a network service, the AGPL's section 13 (offering the source code to users who interact with it over a network) may apply to you.
 
 ### Government of Canada material
 

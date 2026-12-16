@@ -197,7 +197,7 @@ These are not open-source projects, but they define what Taxeroo would have to p
 
 ## 6. Licence compatibility with Taxeroo
 
-Taxeroo is licensed under the GPL version 3 (`LICENSE`). *(Decided 2026-12-15: GPL-3.0-or-later, with AGPL-3.0 code allowed as separate modules that keep their own licence. See `NIGHTLY.md`, Rules.)* Compatibility below is as stated on the FSF's [licence list][gnu-licenses], which says: "Unless otherwise specified, compatible licenses are compatible with both GPLv2 and GPLv3."
+Taxeroo is licensed under the GPL version 3 (`LICENSE`). *(Decided 2026-12-15: GPL-3.0-or-later, with AGPL-3.0 code allowed as separate modules that keep their own licence. See `NIGHTLY.md`, Rules.)* *(Decided 2026-12-16: to keep the option of relicensing Taxeroo for a CRA-certified build, code reused in the core must be permissive or public domain. GPL and AGPL code from other projects, including canadian-income-tax, is allowed only as separate, removable modules. For the GPL-3.0-or-later row below, read "Can be combined" as "only as a separate module".)* Compatibility below is as stated on the FSF's [licence list][gnu-licenses], which says: "Unless otherwise specified, compatible licenses are compatible with both GPLv2 and GPLv3."
 
 | Licence | Used by | Basis | What it means for Taxeroo |
 |---|---|---|---|
