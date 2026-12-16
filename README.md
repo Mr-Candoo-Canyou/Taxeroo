@@ -9,7 +9,7 @@ Open-source corporate tax preparation software to help small Canadian corporatio
 - **Traceable:** every rule, rate and form line links to the CRA form, guide or legislation it comes from, with the tax year it applies to.
 - **Tested:** every calculation has tests, using CRA worked examples where they exist.
 - **Data, not code:** rates and thresholds that change by year or province live in versioned data files.
-- **Honest about limits:** filing a T2 over the internet requires CRA-certified software. Until this project is certified (if ever), it prepares returns for review and paper filing.
+- **Honest about limits:** most corporations must file the T2 [electronically, using CRA-certified software](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return.html). Taxeroo plans to get certified and offer e-filing in the future. Until then, it prepares complete returns for review, and their figures are entered into certified software to file. Corporations outside the e-filing mandate, such as non-profits exempt from tax under section 149, can file on paper.
 
 ## How work happens here
 
