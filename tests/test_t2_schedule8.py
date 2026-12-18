@@ -277,3 +277,20 @@ def test_non_arms_length_input_checks(tmp_path: Path, fields: str, message: str)
     with pytest.raises(InputError) as e:
         read_return(path)
     assert any(message in p for p in e.value.problems), e.value.problems
+
+
+def test_t4012_example_4_aiip_declining_balance() -> None:
+    """T4012 (2025), chapter 3, Example 4: UCC 45,000 plus 20,000 of AIIP (column 12) gives
+    column 10 = 65,000 and CCA (column 21) = 20% x 65,000 = 13,000, with no half-year
+    adjustment. The guide prints column 22 as 52,200, but its formula (column 10 minus
+    column 21) gives 52,000: a misprint (docs/research/t2-lines.md, open item 9)."""
+    year = TaxYear(dt.date(2025, 1, 1), dt.date(2025, 12, 31))
+    aiip = add("20000", "2024-06-01", True, "2025-02-01")
+    c = compute_class(cca_class("45000", aiip), D("0.20"), year).columns
+    assert (c["4"], c["10"], c["17"], c["21"], c["22"]) == (
+        D(20000),
+        D(65000),
+        D(0),
+        D(13000),
+        D(52000),
+    )

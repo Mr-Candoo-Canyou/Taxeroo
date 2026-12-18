@@ -189,7 +189,7 @@ nunavut_tax = 3% × least(line 400, 405, 410, 428)
 
 - Line 750: "On line 750, give the name of the province or territory where you earned your income." "Complete this line even if no tax is payable" ([T4012 ch. 8][t4012-ch8]).
 - Schedule 5 is required when "there is a permanent establishment of the corporation or its partnerships in more than one province or territory", when "the corporation is claiming provincial or territorial tax credits, or rebates", or when "the corporation has to pay taxes other than income tax" ([T4012 ch. 8][t4012-ch8]).
-- Otherwise, in a province or territory other than Quebec and Alberta, "you do not need to complete Schedule 5" and you "enter your provincial or territorial tax payable on line 760" ([T4012 ch. 8][t4012-ch8], text as reported in one reading; a second reading of the same page could not find these words, so check before relying on them).
+- Otherwise: "If your provincial or territorial jurisdiction is not Quebec or Alberta, and you do not need to complete Schedule 5," "enter your provincial or territorial tax payable on line 760" ([T4012 ch. 8][t4012-ch8], confirmed word for word on a later reading the same day).
 - When Schedule 5 is completed, Nunavut tax goes on its line 260: "On line 260 of Schedule 5, enter the amount of tax calculated" ([T4012 ch. 8][t4012-ch8]; [CRA Nunavut page][nu-cra]). The net from Schedule 5 line 255 goes on line 760 when positive or line 812 when negative ([T4012 ch. 8][t4012-ch8]).
 - Schedule 481, Nunavut Corporation Tax Calculation, is a worksheet: "You do not have to file it with your return" ([CRA Nunavut page][nu-cra]). Its newest edition is 2021 ([form page][sch481]).
 
@@ -318,13 +318,13 @@ No CRA worked example was found for lines 400 to 430, line 638 or line 700 ([T40
 
 1. **Read the CRA PDFs**: the T2 return (page 5's general tax reduction calculation, amounts A to N on pages 7 and 8, the refund and balance-owing lines), the current Schedule 1 (the 2019 edition has been read from a third-party copy, section 2), Schedule 5 (Nunavut lines), Schedule 7, Schedule 8 and the full T4012 PDF. The fetch tool is refused for these files. Asked of Will in `NIGHTLY.md`.
 2. **Income Tax Act s. 123.4** ("full rate taxable income"), to confirm the line 638 formula. Justice Laws refuses the fetch tool for Act sections; regulations pages work.
-3. **Current versions of Reg. 1100 and Reg. 402.** The versions read ended on 2026-06-17 and 2026-06-14. Also the word-for-word text of Reg. 1100(3), and whether "province" in Reg. 402 includes Nunavut.
-4. **Nunavut's Income Tax Act**: the section that sets the 12% rate, and what Bill 4 (assented to June 11, 2026) changed.
-5. **Line 760 without Schedule 5**: one reading of chapter 8 found the text; a second could not. Confirm.
+3. **Current versions of Reg. 1100 and Reg. 402.** The versions read ended on 2026-06-17 and 2026-06-14. Also whether "province" in Reg. 402 includes Nunavut. *(2026-12-18, later: Justice Laws refuses the fetch tool for the current, undated section pages, and no newer dated version could be found, so this stays open. Reg. 1100(3)'s key words have since been read word for word in the 2026-03-26 version: the deduction "shall not exceed that proportion of the maximum amount otherwise allowable" that "the number of days in the taxation year is of 365".)*
+4. **Nunavut's Income Tax Act**: the section that sets the 12% rate, and what Bill 4 (assented to June 11, 2026) changed. *(2026-12-18, later: resolved enough for 2026. [Bill 4][nu-bill4] only changes the Nunavut Child Benefit ("This Act comes into force, or is deemed to have come into force, on July 1, 2026"). [EY on Nunavut's 2026 budget, third-party][ey-nu-2026] (2026-05-28): "No changes are proposed to the corporate income tax rates or the CA$500,000 small-business limit", with 3% and 12% for 2026; KPMG's table as of 2026-03-31 shows the same. The rates are set by s. 4(1.4), "Tax rate for corporations for 2002 and subsequent taxation years", and s. 4(2.11), "Small business rate for 2002 and subsequent taxation years" (table of contents of a [2011 office consolidation][nu-ita-2011]; their text wasn't read word for word).)*
+5. **Line 760 without Schedule 5**: one reading of chapter 8 found the text; a second could not. Confirm. *(2026-12-18, later: confirmed by a third, word-for-word reading: "If your provincial or territorial jurisdiction is not Quebec or Alberta, and you do not need to complete Schedule 5," "enter your provincial or territorial tax payable on line 760.")*
 6. **Rounding of T2 lines**: no rule found. Compare with certified software when Will runs the cross-check.
 7. **Schedule 7** for a CCPC with only active business income: must it be filed, and which of its lines feed line 400?
 8. **Immediate expensing** (designated immediate expensing property) and its status for 2026; the definitions of AIIP and RIIP; the factors for classes 53, 54, 56 and 43.2; the Accelerated investment incentive page.
-9. **T4012 ch. 3 Example 4**: the $52,200 versus $52,000 discrepancy.
+9. **T4012 ch. 3 Example 4**: the $52,200 versus $52,000 discrepancy. *(2026-12-18, later: re-read word for word. Column 10 is $65,000, column 21 (CCA) $13,000 at 20%, and column 22 is printed $52,200, but the page's own formula (column 10 minus column 21) gives $52,000, so the printed figure looks like a misprint. The test uses $52,000.)*
 10. **The 2026 edition of T4012**, once published: re-check every line in this note.
 
 ## Sources
@@ -358,6 +358,9 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | nu-2019-c20 | [An Act to Amend the Income Tax Act, S.Nu. 2019, c. 20][nu-2019-c20] | Assent text | Assented 2019-11-07 |
 | taxtips-nu | [TaxTips.ca – Nunavut tax rates (third-party)][taxtips-nu] | Current | Revised 2026-11-20 |
 | ey-nu-2019 | [EY Global Tax News – Nunavut issues budget 2019/20 (third-party)][ey-nu-2019] | 2019–20 budget | 2019-02-21 |
+| ey-nu-2026 | [EY – Canada, Nunavut Budget 2026 (third-party)][ey-nu-2026] | 2026–27 budget | 2026-05-28 |
+| nu-bill4 | [Nunavut Bill 4, An Act to Amend the Income Tax Act][nu-bill4] | Bill text (child benefit) | In force 2026-07-01 |
+| nu-ita-2011 | [Nunavut Income Tax Act, office consolidation][nu-ita-2011] | Current to 2011-06-21; table of contents read | — |
 
 [t4012-before]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-before-you-start.html
 [t4012-whatsnew]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-whats-new.html
@@ -384,3 +387,6 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [nu-2019-c20]: https://nunavutlegislation.ca/iu/file-download/download/public/2811
 [taxtips-nu]: https://www.taxtips.ca/nutax.htm
 [ey-nu-2019]: https://globaltaxnews.ey.com/news/2019-5263-canada-nunavut-issues-budget-2019-20
+[ey-nu-2026]: https://taxnews.ey.com/news/2026-1151-canada-nunavut-budget-2026
+[nu-bill4]: https://assembly.nu.ca/sites/default/files/2026-05/Bill_4_AATA_Income_Tax_Act_EF.pdf
+[nu-ita-2011]: https://prod.gov.nu.ca/sites/default/files/documents/2021-10/income_tax_act-eng.pdf

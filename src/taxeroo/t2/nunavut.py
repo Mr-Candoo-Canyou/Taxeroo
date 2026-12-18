@@ -148,10 +148,10 @@ def register(rules: RuleSet) -> None:
                 "the corporation is claiming provincial or territorial tax credits, or rebates",
             ),
         ],
-        basis="inferred",
         note="No Nunavut credits are claimed in the MVP profile, so Schedule 5 isn't "
-        "required and the tax goes on line 760 directly. One reading of T4012 chapter 8 found "
-        "the line-760 wording, a second didn't (t2-lines.md, open item 5).",
+        "required and the tax goes on line 760 directly (T4012 chapter 8, confirmed word for "
+        'word: "If your provincial or territorial jurisdiction is not Quebec or Alberta, and '
+        'you do not need to complete Schedule 5,").',
     )
     def line_760(ctx: Context) -> Decimal:
         return ctx.amount("nu.tax")
