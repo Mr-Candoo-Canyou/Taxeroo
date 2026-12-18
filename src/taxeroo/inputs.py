@@ -19,6 +19,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from taxeroo.engine import TaxYear
 from taxeroo.gifi import TEXT_CODES, GifiItem, is_computed, load_table
 
 T4012_CH1 = (
@@ -62,17 +63,6 @@ class Corporation:
     name: str
     business_number: str  # normalized: 123456789RC0001
     jurisdiction: str
-
-
-@dataclass(frozen=True)
-class TaxYear:
-    start: dt.date
-    end: dt.date
-
-    @property
-    def days(self) -> int:
-        """Number of days in the tax year, counting both the first and the last day."""
-        return (self.end - self.start).days + 1
 
 
 @dataclass(frozen=True)

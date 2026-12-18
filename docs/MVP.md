@@ -96,6 +96,8 @@ All three research notes point the same way: keep the tax calculation, the mappi
 
 ### Layers
 
+*(2026-12-18: layers 1 to 4 are implemented in `src/taxeroo/inputs.py`, `src/taxeroo/engine.py` and `src/taxeroo/data_files.py`.)*
+
 1. **Input** (section 4): the return file and trial balance, parsed and validated into typed records. Nothing downstream reads files.
 2. **Rules.** Every T2 and schedule line in scope is a named rule, for example `t2.line_430`. Each rule has:
    - a formula over other lines and inputs;
