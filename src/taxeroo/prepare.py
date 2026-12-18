@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Mapping
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 
 from taxeroo import dates, gifi_statements
@@ -15,9 +16,10 @@ from taxeroo.data_files import Parameter, load_all
 from taxeroo.engine import Engine, MissingInput, TraceEntry, Value
 from taxeroo.gifi import check as gifi_check
 from taxeroo.inputs import ReturnFile, read_return, read_trial_balance, scope_problems
-from taxeroo.t2 import schedule50
+from taxeroo.t2 import schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
+from taxeroo.t2.schedule8 import ClassResult
 
 #: Worksheet order: (rule, line label). Descriptions come from the rules themselves.
 T2_LINES: tuple[tuple[str, str], ...] = (
@@ -45,6 +47,11 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_840", "840"),
     ("t2.line_890", "890"),
     ("t2.balance", "—"),
+)
+SCHEDULE8_LINES: tuple[tuple[str, str], ...] = (
+    ("sch8.cca", "21"),
+    ("sch8.recapture", "19"),
+    ("sch8.terminal_loss", "20"),
 )
 SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
     ("sch1.amount_a", "A"),
@@ -78,6 +85,8 @@ class Prepared:
     ret: ReturnFile
     statements: gifi_statements.GifiStatements
     gifi_findings: tuple[str, ...]
+    schedule8: tuple[Line, ...]
+    schedule8_classes: tuple[ClassResult, ...]
     schedule1: tuple[Line, ...]
     t2: tuple[Line, ...]
     schedule50: schedule50.Schedule50
@@ -113,14 +122,24 @@ def prepare(
         by_rule = {t.rule: t for t in engine.trace()}
         return tuple(Line(label, by_rule[rule]) for rule, label in spec)
 
+    sch8 = lines(SCHEDULE8_LINES)
+    classes: tuple[ClassResult, ...] = ()
+    if ret.schedule8 is not None and isinstance(engine.evaluate("sch8.cca"), Decimal):
+        rates = {
+            n: engine.parameter_segments(f"ca/cca_rate_class_{n}").segments[0].value
+            for n in schedule8.SUPPORTED_CLASSES
+        }
+        classes = schedule8.compute_all(ret.schedule8, rates, ret.tax_year)
     sch1 = lines(SCHEDULE1_LINES)
     t2 = lines(T2_LINES)
-    missing = sorted({key for line in (*sch1, *t2) for key in _missing(line.entry.value)})
+    missing = sorted({key for line in (*sch8, *sch1, *t2) for key in _missing(line.entry.value)})
     end = ret.tax_year.end
     return Prepared(
         ret=ret,
         statements=statements,
         gifi_findings=findings,
+        schedule8=sch8,
+        schedule8_classes=classes,
         schedule1=sch1,
         t2=t2,
         schedule50=schedule50.build(ret),

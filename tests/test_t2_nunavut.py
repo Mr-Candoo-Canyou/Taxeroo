@@ -25,9 +25,7 @@ BASE: dict[str, object] = {
     "status.personal_services_business": False,
     "status.taxable_capital_over_10_million": False,
     "corporation.jurisdiction": "NU",
-    "schedule8.cca": Decimal(0),
-    "schedule8.recapture": Decimal(0),
-    "schedule8.terminal_loss": Decimal(0),
+    "schedule8.classes": (),
 }
 
 

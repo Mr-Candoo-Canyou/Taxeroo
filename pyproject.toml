@@ -68,7 +68,7 @@ select = [
 ]
 preview = true  # needed for CPY001
 # CRA text uses en dashes and minus signs; quotes must keep them exactly.
-allowed-confusables = ["–", "−"]
+allowed-confusables = ["–", "−", "×", "÷"]
 
 [tool.ruff.lint.flake8-copyright]
 # Every source file carries the SPDX header (NIGHTLY.md, Rules).

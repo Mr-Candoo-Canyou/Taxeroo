@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Capital cost allowance rate, Class 10 (declining balance)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.30
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/classes-depreciable-property.html"
+quote = "Class 10 (30%)"
+accessed = 2026-12-18
+note = "CRA, Classes of depreciable property (modified 2026-08-31): Class 10 includes motor vehicles and some passenger vehicles (those above the Class 10.1 cost limit go in Class 10.1). Start date not researched."

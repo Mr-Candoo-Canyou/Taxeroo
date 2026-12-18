@@ -117,6 +117,7 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
         "scope_problems": list(prepared.scope_problems),
         "missing_inputs": list(prepared.missing_inputs),
         "lines": {
+            "schedule8": {line.entry.rule: {"column": line.label} for line in prepared.schedule8},
             "schedule1": {line.entry.rule: {"line": line.label} for line in prepared.schedule1},
             "t2": {line.entry.rule: {"line": line.label} for line in prepared.t2},
         },
@@ -134,6 +135,14 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
             ],
             "findings": list(prepared.gifi_findings),
         },
+        "schedule8_classes": [
+            {
+                "class": c.number,
+                "columns": {k: exact(v) for k, v in c.columns.items()},
+                "note": c.note,
+            }
+            for c in prepared.schedule8_classes
+        ],
         "schedule50": {
             "rows": [row.lines for row in prepared.schedule50.rows],
             "warnings": list(prepared.schedule50.warnings),
@@ -188,6 +197,17 @@ def worksheet_html(prepared: Prepared, generated: dt.date | None = None) -> str:
     return template.render(
         p=prepared,
         ret=prepared.ret,
+        schedule8=[view(line) for line in prepared.schedule8],
+        schedule8_classes=[
+            {
+                "number": c.number,
+                "note": c.note,
+                "cols": {
+                    k: (f"{v * 100:.0f}%" if k == "18" else money(v)) for k, v in c.columns.items()
+                },
+            }
+            for c in prepared.schedule8_classes
+        ],
         schedule1=[view(line) for line in prepared.schedule1],
         t2=[view(line) for line in prepared.t2],
         gifi_rows=gifi_rows,

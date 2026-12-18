@@ -10,8 +10,8 @@ Keys:
 - ``status.<answer>``: the five status answers.
 - ``corporation.jurisdiction``: the two-letter province or territory code (line 750).
 - ``payments.instalments``: tax instalments paid for the year (line 840).
-- ``schedule8.cca``, ``schedule8.recapture``, ``schedule8.terminal_loss``: until the
-  Schedule 8 task builds rules for them, supplied by the caller (``extra``).
+- ``schedule8.classes``: the CCA classes from ``[schedule8]``, when the return has that
+  section (an empty tuple means no depreciable property).
 """
 
 from __future__ import annotations
@@ -42,5 +42,7 @@ def build_facts(
     facts |= {f"status.{k}": v for k, v in asdict(ret.status).items()}
     facts["corporation.jurisdiction"] = ret.corporation.jurisdiction
     facts["payments.instalments"] = ret.instalments
+    if ret.schedule8 is not None:
+        facts["schedule8.classes"] = ret.schedule8
     facts |= dict(extra or {})
     return facts

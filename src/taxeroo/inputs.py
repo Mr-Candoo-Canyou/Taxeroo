@@ -166,6 +166,41 @@ class Schedule141:
 
 
 @dataclass(frozen=True)
+class Addition:
+    """Depreciable property that became available for use in the tax year (Schedule 8,
+    column 3)."""
+
+    description: str
+    cost: Decimal
+    acquired: dt.date
+    available_for_use: dt.date
+    #: The user's answer to the accelerated and reaccelerated investment incentives'
+    #: conditions: not previously owned by the corporation or a non-arm's-length person, and
+    #: not acquired by a rollover (docs/input-format.md, [schedule8]).
+    incentive_conditions_met: bool
+
+
+@dataclass(frozen=True)
+class Disposition:
+    """Property of the class disposed of in the year (Schedule 8, column 9)."""
+
+    description: str
+    proceeds: Decimal  # proceeds of disposition, but not more than the property's capital cost
+
+
+@dataclass(frozen=True)
+class CcaClass:
+    """One capital cost allowance class (a Schedule 8 row)."""
+
+    number: str
+    opening_ucc: Decimal
+    additions: tuple[Addition, ...]
+    dispositions: tuple[Disposition, ...]
+    property_remaining: bool  # False: no property of the class is left at the year-end
+    claim: Decimal | None  # None: claim the maximum
+
+
+@dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
     tax_year: TaxYear
@@ -174,6 +209,7 @@ class ReturnFile:
     adjustments: tuple[Adjustment, ...]
     instalments: Decimal
     schedule141: Schedule141 | None = None  # None: not answered yet
+    schedule8: tuple[CcaClass, ...] | None = None  # None: not answered yet; () no property
 
 
 @dataclass(frozen=True)
@@ -274,7 +310,7 @@ def read_return(path: Path) -> ReturnFile:
         "file",
         raw,
         {"format_version", "corporation", "tax_year", "status", "payments"},
-        {"shareholders", "schedule1", "schedule141"},
+        {"shareholders", "schedule1", "schedule141", "schedule8"},
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
         p.add(f"format_version must be {FORMAT_VERSION}")
@@ -397,6 +433,9 @@ def read_return(path: Path) -> ReturnFile:
     schedule141 = None
     if "schedule141" in raw:
         schedule141 = _schedule141(p, p.table("[schedule141]", raw["schedule141"]))
+    schedule8 = None
+    if "schedule8" in raw:
+        schedule8 = _schedule8(p, p.table("[schedule8]", raw["schedule8"]), start, end)
 
     if p.items or start is None or end is None:
         raise InputError(path, p.items)
@@ -408,7 +447,100 @@ def read_return(path: Path) -> ReturnFile:
         tuple(adjustments),
         instalments,
         schedule141,
+        schedule8,
     )
+
+
+def _schedule8(
+    p: _Problems, t: dict[str, Any], start: dt.date | None, end: dt.date | None
+) -> tuple[CcaClass, ...]:
+    p.keys("[schedule8]", t, {"classes"}, set())
+    entries = t.get("classes", [])
+    if not isinstance(entries, list):
+        p.add("[[schedule8.classes]] must be an array of tables")
+        return ()
+    classes: list[CcaClass] = []
+    seen: set[str] = set()
+    for i, entry in enumerate(entries):
+        where = f"schedule8.classes[{i}]"
+        c = p.table(where, entry)
+        p.keys(
+            where,
+            c,
+            {"class", "opening_ucc", "property_remaining"},
+            {"additions", "dispositions", "claim"},
+        )
+        number = p.text(f"{where}.class", c.get("class"))
+        if number in seen:
+            p.add(f"{where}: class {number} appears twice")
+        seen.add(number)
+        additions = []
+        for j, a in enumerate(_list(p, f"{where}.additions", c.get("additions", []))):
+            w = f"{where}.additions[{j}]"
+            add = p.table(w, a)
+            p.keys(
+                w,
+                add,
+                {
+                    "description",
+                    "cost",
+                    "acquired",
+                    "available_for_use",
+                    "incentive_conditions_met",
+                },
+                set(),
+            )
+            acquired = p.date(f"{w}.acquired", add.get("acquired"))
+            available = p.date(f"{w}.available_for_use", add.get("available_for_use"))
+            if available and start and end and not start <= available <= end:
+                p.add(
+                    f"{w}.available_for_use must be in the tax year: Schedule 8 column 3 is "
+                    '"Cost of acquisitions during the year (new property must be available '
+                    'for use)"'
+                )
+            if acquired and available and available < acquired:
+                p.add(f"{w}: available_for_use can't be before acquired")
+            additions.append(
+                Addition(
+                    p.text(f"{w}.description", add.get("description")),
+                    p.money(f"{w}.cost", add.get("cost"), positive=True),
+                    acquired or dt.date.min,
+                    available or dt.date.min,
+                    p.flag(f"{w}.incentive_conditions_met", add.get("incentive_conditions_met")),
+                )
+            )
+        dispositions = []
+        for j, d in enumerate(_list(p, f"{where}.dispositions", c.get("dispositions", []))):
+            w = f"{where}.dispositions[{j}]"
+            disp = p.table(w, d)
+            p.keys(w, disp, {"description", "proceeds"}, set())
+            dispositions.append(
+                Disposition(
+                    p.text(f"{w}.description", disp.get("description")),
+                    p.money(f"{w}.proceeds", disp.get("proceeds")),
+                )
+            )
+        claim = None
+        if "claim" in c:
+            claim = p.money(f"{where}.claim", c["claim"])
+        classes.append(
+            CcaClass(
+                number,
+                p.money(f"{where}.opening_ucc", c.get("opening_ucc")),
+                tuple(additions),
+                tuple(dispositions),
+                p.flag(f"{where}.property_remaining", c.get("property_remaining")),
+                claim,
+            )
+        )
+    return tuple(classes)
+
+
+def _list(p: _Problems, where: str, value: Any) -> list[Any]:
+    if not isinstance(value, list):
+        p.add(f"{where} must be an array of tables")
+        return []
+    return value
 
 
 def _schedule141(p: _Problems, t: dict[str, Any]) -> Schedule141:

@@ -67,6 +67,33 @@ Optional until answered. A return without it has `schedule141 = None`, which lat
 | `derecognized_financial_instruments`, `hedge_accounting_applied`, `hedge_accounting_discontinued`, `opening_equity_adjusted` | 250, 255, 260, 265 | Yes or no |
 | `preparer` | 310–314 | Part 5, only "If the person who prepared the T2 return has a professional designation in accounting but is not the person identified in Part 1": `prepared_return_and_financial_information` (310), `client_provided_financial_statements` (311), `client_provided_trial_balance` (312), `client_provided_general_ledger` (313), `other` (314, with `preparer_other` text) |
 
+### `[schedule8]`: capital cost allowance
+
+Optional until answered: without it, the CCA lines are missing input. `[schedule8]` with no classes means the corporation has no depreciable property. Only Classes 8 (20%) and 10 (30%) are supported so far (rates in `data/ca/`).
+
+```toml
+[schedule8]
+
+[[schedule8.classes]]
+class = "8"
+opening_ucc = 36000.00          # column 2: UCC at the end of last year
+property_remaining = true       # false when no property of the class is left at the year-end
+# claim = 5000.00               # optional: claim less than the maximum
+
+[[schedule8.classes.additions]] # column 3
+description = "Office furniture"
+cost = 4000.00
+acquired = 2026-02-01
+available_for_use = 2026-02-01  # must fall in the tax year
+incentive_conditions_met = true
+
+[[schedule8.classes.dispositions]] # column 9
+description = "Old desk"
+proceeds = 300.00               # proceeds of disposition, but not more than its capital cost
+```
+
+`incentive_conditions_met` is the user's answer to the conditions shared by the accelerated investment incentive (property acquired after November 20, 2018 and before 2025, available for use before 2028) and the reaccelerated one (acquired after 2024, available for use before 2034): roughly, the property was not previously owned by the corporation or a non-arm's-length person, and it was not acquired by a rollover. The CRA's [Accelerated investment incentive](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html) page states them; Taxeroo works out which incentive applies from the dates. The calculation is described in `src/taxeroo/t2/schedule8.py` and `docs/research/t2-lines.md`, section 8.
+
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
 ### What Taxeroo can prepare so far

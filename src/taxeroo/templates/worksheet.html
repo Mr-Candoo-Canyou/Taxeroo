@@ -103,6 +103,24 @@
 </table>
 {% endmacro %}
 
+<h2>Schedule 8: capital cost allowance</h2>
+{% if schedule8_classes %}
+<table>
+  <thead><tr><th>Class</th><th class="num">2 Opening UCC</th><th class="num">3 Additions</th><th class="num">4 AIIP</th><th class="num">5 RIIP</th><th class="num">9 Proceeds</th><th class="num">10 UCC</th><th class="num">15 / 16 Enhancement</th><th class="num">17 Half-year</th><th class="num">18 Rate</th><th class="num">19 Recapture</th><th class="num">20 Terminal loss</th><th class="num">21 CCA</th><th class="num">22 Closing UCC</th></tr></thead>
+  <tbody>
+  {% for c in schedule8_classes %}
+    <tr><td class="line">{{ c.number }}</td>
+      {% for k in ["2", "3", "4", "5", "9", "10"] %}<td class="num">{{ c.cols[k] }}</td>{% endfor %}
+      <td class="num">{{ c.cols["15"] }} / {{ c.cols["16"] }}</td>
+      {% for k in ["17", "18", "19", "20", "21", "22"] %}<td class="num">{{ c.cols[k] }}</td>{% endfor %}
+    </tr>
+    <tr><td></td><td colspan="13" class="how">{{ c.note }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{{ lines_table(schedule8) }}
+
 <h2>Schedule 1: net income for income tax purposes</h2>
 {{ lines_table(schedule1) }}
 

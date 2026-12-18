@@ -112,7 +112,7 @@ def register(rules: RuleSet) -> None:
         sources=[sch1("line 107", "Recapture of capital cost allowance from Schedule 8")],
     )
     def line_107(ctx: Context) -> Decimal:
-        return _fact(ctx, "schedule8.recapture")
+        return ctx.amount("sch8.recapture")
 
     @rules.rule(
         "sch1.line_121",
@@ -173,7 +173,7 @@ def register(rules: RuleSet) -> None:
         sources=[sch1("line 403", "Capital cost allowance from Schedule 8")],
     )
     def line_403(ctx: Context) -> Decimal:
-        return _fact(ctx, "schedule8.cca")
+        return ctx.amount("sch8.cca")
 
     @rules.rule(
         "sch1.line_404",
@@ -181,7 +181,7 @@ def register(rules: RuleSet) -> None:
         sources=[sch1("line 404", "Terminal loss from Schedule 8")],
     )
     def line_404(ctx: Context) -> Decimal:
-        return _fact(ctx, "schedule8.terminal_loss")
+        return ctx.amount("sch8.terminal_loss")
 
     @rules.rule(
         "sch1.line_499",

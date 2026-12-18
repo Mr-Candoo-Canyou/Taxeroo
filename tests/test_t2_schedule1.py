@@ -3,24 +3,21 @@
 
 from __future__ import annotations
 
+import dataclasses
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
 from taxeroo import gifi_statements
+from taxeroo.data_files import load_all
 from taxeroo.engine import Engine, MissingInput, Unsupported
 from taxeroo.inputs import Account, ReturnFile, TrialBalance, read_return, read_trial_balance
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "nunavut-services"
-# Schedule 8 isn't built yet; these stand in for its results (fictional figures).
-SCHEDULE8 = {
-    "schedule8.cca": Decimal(7200),
-    "schedule8.recapture": Decimal(0),
-    "schedule8.terminal_loss": Decimal(0),
-}
+PARAMETERS = load_all(Path(__file__).resolve().parent.parent / "data")
 
 
 @pytest.fixture(scope="module")
@@ -35,8 +32,8 @@ def make_engine(
 ) -> Engine:
     tb = tb or read_trial_balance(EXAMPLE / "trial-balance.csv")
     statements = gifi_statements.build(tb)
-    facts = build_facts(ret, statements, SCHEDULE8 if extra is None else extra)
-    return Engine(ruleset(), ret.tax_year, facts, {})
+    facts = build_facts(ret, statements, extra)
+    return Engine(ruleset(), ret.tax_year, facts, PARAMETERS)
 
 
 def test_example_worked_by_hand(ret: ReturnFile) -> None:
@@ -77,11 +74,9 @@ def test_trace_marks_inferred_rules(ret: ReturnFile) -> None:
     assert "line 9999 of Schedule 125" in entries["sch1.amount_a"].sources[0].quote
 
 
-def test_missing_schedule8_results_are_all_reported(ret: ReturnFile) -> None:
-    e = make_engine(ret, extra={})
-    assert e.evaluate("t2.line_300") == MissingInput(
-        ("schedule8.recapture", "schedule8.cca", "schedule8.terminal_loss")
-    )
+def test_missing_schedule8_is_reported(ret: ReturnFile) -> None:
+    e = make_engine(dataclasses.replace(ret, schedule8=None))
+    assert e.evaluate("t2.line_300") == MissingInput(("schedule8.classes",))
 
 
 def test_meals_in_the_books_without_an_adjustment_is_missing_input(tmp_path: Path) -> None:

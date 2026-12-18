@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Capital cost allowance rate, Class 8 (declining balance)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.20
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/classes-depreciable-property.html"
+quote = "Class 8 (20%)"
+accessed = 2026-12-18
+note = "CRA, Classes of depreciable property (modified 2026-08-31): Class 8 \"includes certain property that is not included in another class\", such as furniture, appliances, tools costing $500 or more, machinery and other equipment. Start date not researched."

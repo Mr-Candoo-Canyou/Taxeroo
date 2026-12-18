@@ -311,7 +311,7 @@ No CRA worked example was found for lines 400 to 430, line 638 or line 700 ([T40
 - **Schedules 1 and 7:** name rules by meaning; put line numbers in the form map only where this note has them; treat line 400 = line 300 as a checked assumption.
 - **Federal Part I tax:** formulas for lines 550, 608, 430, 638 and 700 are settled for the MVP profile (section 5), with the net-rate invariant as the main test.
 - **Nunavut territorial tax:** parameter files for the 3% (from the 2019 change, with the 4% before it) and 12% rates and the $500,000 limit; the dual-rate rule tested with Example 1; output on line 760, with Schedule 5 line 260 shown for reference.
-- **Schedule 8:** the column structure and the Reg. 1100(2) factor table above; Examples 5 and 6 as tests; confirm the current version of Reg. 1100 first.
+- **Schedule 8:** the column structure and the Reg. 1100(2) factor table above; Examples 5 and 6 as tests; confirm the current version of Reg. 1100 first. *(2026-12-18: built for Classes 8 and 10 in `src/taxeroo/t2/schedule8.py`; Reg. 1100(2)'s B, B.1 and C and 1100(3) were read in the 2026-03-26 version, and the reaccelerated incentive's definition in Finance's explanatory notes of 2025-11-25.)*
 - **Outputs:** lines 750 and 760; refund or balance owing has no line number in the text read, so the worksheet labels it by name.
 
 ## Open items

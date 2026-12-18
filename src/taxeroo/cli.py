@@ -3,8 +3,8 @@
 
 ``RETURN_DIR`` holds ``return.toml`` and ``trial-balance.csv`` (docs/input-format.md). The
 worksheet (``worksheet.html``) and the results (``results.json``) are written to ``--out``,
-by default ``RETURN_DIR/out``. ``--set`` supplies a fact the inputs don't yet cover, such as
-``schedule8.cca=7200`` until Schedule 8 is built.
+by default ``RETURN_DIR/out``. ``--set KEY=VALUE`` adds or overrides a fact the rules read
+(see ``taxeroo.t2.facts``), for trying alternatives.
 """
 
 from __future__ import annotations

@@ -16,16 +16,11 @@ from taxeroo.prepare import Prepared, prepare
 from taxeroo.render import to_json, worksheet_html
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "nunavut-services"
-SCHEDULE8 = {
-    "schedule8.cca": Decimal(7200),
-    "schedule8.recapture": Decimal(0),
-    "schedule8.terminal_loss": Decimal(0),
-}
 
 
 @pytest.fixture(scope="module")
 def prepared() -> Prepared:
-    return prepare(EXAMPLE / "return.toml", EXAMPLE / "trial-balance.csv", extra_facts=SCHEDULE8)
+    return prepare(EXAMPLE / "return.toml", EXAMPLE / "trial-balance.csv")
 
 
 @pytest.mark.parametrize(
@@ -61,9 +56,18 @@ def test_pipeline_results(prepared: Prepared) -> None:
     assert prepared.filing_due == dt.date(2027, 6, 30)
 
 
-def test_missing_inputs_are_collected() -> None:
-    p = prepare(EXAMPLE / "return.toml", EXAMPLE / "trial-balance.csv")
-    assert p.missing_inputs == ("schedule8.cca", "schedule8.recapture", "schedule8.terminal_loss")
+def without_schedule8(tmp_path: Path) -> Path:
+    shutil.copy(EXAMPLE / "trial-balance.csv", tmp_path / "trial-balance.csv")
+    text = (EXAMPLE / "return.toml").read_text(encoding="utf-8")
+    text = text[: text.index("[schedule8]")] + text[text.index("[payments]") :]
+    (tmp_path / "return.toml").write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+def test_missing_inputs_are_collected(tmp_path: Path) -> None:
+    folder = without_schedule8(tmp_path)
+    p = prepare(folder / "return.toml", folder / "trial-balance.csv")
+    assert p.missing_inputs == ("schedule8.classes",)
 
 
 def test_json(prepared: Prepared) -> None:
@@ -101,35 +105,22 @@ def test_worksheet_escapes_user_text(tmp_path: Path) -> None:
     text = (EXAMPLE / "return.toml").read_text(encoding="utf-8")
     text = text.replace('"Example Northern Services Ltd."', '"<script>alert(1)</script> Ltd."')
     (tmp_path / "return.toml").write_text(text, encoding="utf-8")
-    p = prepare(tmp_path / "return.toml", tmp_path / "trial-balance.csv", extra_facts=SCHEDULE8)
+    p = prepare(tmp_path / "return.toml", tmp_path / "trial-balance.csv")
     html = worksheet_html(p)
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;" in html
 
 
-def test_missing_inputs_shown_in_worksheet() -> None:
-    p = prepare(EXAMPLE / "return.toml", EXAMPLE / "trial-balance.csv")
-    html = worksheet_html(p)
+def test_missing_inputs_shown_in_worksheet(tmp_path: Path) -> None:
+    folder = without_schedule8(tmp_path)
+    html = worksheet_html(prepare(folder / "return.toml", folder / "trial-balance.csv"))
     assert "Missing answers" in html
-    assert "schedule8.cca" in html
+    assert "schedule8.classes" in html
 
 
 def test_cli_writes_both_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out = tmp_path / "out"
-    code = cli.main(
-        [
-            "prepare",
-            str(EXAMPLE),
-            "--out",
-            str(out),
-            "--set",
-            "schedule8.cca=7200",
-            "--set",
-            "schedule8.recapture=0",
-            "--set",
-            "schedule8.terminal_loss=0",
-        ]
-    )
+    code = cli.main(["prepare", str(EXAMPLE), "--out", str(out)])
     assert code == 0
     assert (out / "worksheet.html").read_text(encoding="utf-8").startswith("<!doctype html>")
     data = json.loads((out / "results.json").read_text(encoding="utf-8"))
@@ -148,3 +139,32 @@ def test_cli_reports_input_problems(tmp_path: Path, capsys: pytest.CaptureFixtur
 def test_cli_rejects_a_malformed_fact() -> None:
     with pytest.raises(SystemExit):
         cli.main(["prepare", str(EXAMPLE), "--set", "no-equals-sign"])
+
+
+def test_schedule8_in_outputs(prepared: Prepared) -> None:
+    data = to_json(prepared)
+    assert data["schedule8_classes"] == [
+        {
+            "class": "8",
+            "columns": {
+                "2": "36000",
+                "3": "0",
+                "4": "0",
+                "5": "0",
+                "9": "0",
+                "10": "36000",
+                "15": "0",
+                "16": "0",
+                "17": "0",
+                "18": "0.2",
+                "19": "0",
+                "20": "0",
+                "21": "7200",
+                "22": "28800",
+            },
+            "note": "Maximum CCA claimed.",
+        }
+    ]
+    html = worksheet_html(prepared)
+    assert "Schedule 8: capital cost allowance" in html
+    assert "28,800.00" in html
