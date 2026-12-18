@@ -39,7 +39,15 @@ RC4088 requires whole dollars and gives one example, "report cash of $10,500.75 
 3. **Balance by adjusting the largest rounding remainder.** Rounding each item can leave the balance sheet (2599 = 3499 + 3620) or the retained-earnings tie (3680 = 9999) out by a few dollars. When that happens, Taxeroo moves the difference, one dollar at a time, onto the items whose rounding moved them furthest in the needed direction (the largest-remainder method), so no item is ever more than one dollar from its exact amount. The worksheet lists every such adjustment. It is never silent.
 4. **Checks run on the rounded figures**, which are what the CRA receives.
 
-Steps 1 and 4 are implemented here (`to_whole_dollars` and `check`). Steps 2 and 3 belong to the task that builds Schedules 100 and 125.
+`src/taxeroo/gifi_statements.py` does all four steps when it builds Schedules 100 and 125 from the trial balance. Each total there records its formula, the RC4088 words it rests on, and whether the formula is stated by RC4088 or inferred.
+
+### Signs and formulas that are inferred, not stated
+
+RC4088's Appendix D shows accumulated amortization and a deficit in brackets, and expenses, income taxes and net income as positive figures. So Taxeroo keeps the books' sign for assets, cost of sales, expenses and income taxes, and reverses it for liabilities, equity, retained earnings and revenue. Points RC4088 doesn't settle in the text read, to confirm against certified software:
+
+- **Dividends declared (3700 to 3702)** are reported as negative amounts, so that 3849 is "the sum of all retained earnings amounts". RC4088's examples have no dividends.
+- **9999** is computed as 9970 − 9990 − 9995. RC4088 calls it "the net amount of" 9970, 9975, 9976, 9980, 9985, 9990, 9995 and 9998 without giving signs. Appendix D's figures fit (5,446 − 1,400 = 4,046). The other items aren't supported yet.
+- **3499** includes 3460 (subordinated debt) and 3470 (amounts held in trust), which RC4088 lists after 3450 but before 3499. **1599, 2589, 3139, 3450, 3640 and 8089** have no description in RC4088; they are computed as the sums their names and positions suggest.
 
 [gifi-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi.html
 [rc4088]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html
