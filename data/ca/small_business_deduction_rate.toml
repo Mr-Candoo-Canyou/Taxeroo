@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Small business deduction rate, on the least of T2 lines 400, 405, 410 and 428 (line 430)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.19
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html"
+quote = "Multiply the least of lines 400, 405, 410, and 428 by 19%."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 4, line 430. Start date not researched."

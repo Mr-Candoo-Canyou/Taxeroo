@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Basic rate of Part I tax, on taxable income (T2 line 550)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.38
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html"
+quote = "The basic rate of Part I (part 1) tax is 38% of taxable income."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 7, line 550; Income Tax Act s. 123. The rate is older than 2025, but its start date wasn't researched, so earlier tax years are refused."

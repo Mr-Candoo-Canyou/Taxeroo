@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "General tax reduction rate, on qualifying income taxed at 38% (T2 lines 638 and 639)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.13
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-5-page-5-t2-return.html"
+quote = "A general tax reduction of 13% is available on qualifying income."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 5; Income Tax Act s. 123.4 (not readable from this project's sessions). Start date not researched."

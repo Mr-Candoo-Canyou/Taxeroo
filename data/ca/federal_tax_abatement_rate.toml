@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Federal tax abatement, on taxable income earned in a province or territory (T2 line 608)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.10
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html"
+quote = "The federal tax abatement is equal to 10% of taxable income earned in the year in a Canadian province or territory."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 7, line 608; Income Tax Act s. 124. Start date not researched."

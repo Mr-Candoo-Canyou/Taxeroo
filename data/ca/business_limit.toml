@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Business limit of a CCPC not associated with any other corporation (T2 line 410), before short-year proration"
+unit = "CAD"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 500000
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html"
+quote = "The maximum allowable business limit for a corporation that is not associated with any other corporation is $500,000."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 4, line 410. Start date not researched."

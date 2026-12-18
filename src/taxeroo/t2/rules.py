@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 from taxeroo.engine import RuleSet
-from taxeroo.t2 import schedule1, schedule7
+from taxeroo.t2 import part1, schedule1, schedule7
 
 
 def ruleset() -> RuleSet:
     """Every T2 rule Taxeroo has so far."""
     rules = RuleSet()
-    for module in (schedule1, schedule7):
+    for module in (schedule1, schedule7, part1):
         module.register(rules)
     return rules
