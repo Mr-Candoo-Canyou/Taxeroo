@@ -48,6 +48,18 @@ SECTIONS = frozenset(
 TEXT_CODES = frozenset({"0001", "0002", "0003"})
 
 
+#: Net lines that RC4088 defines from other items, so no account maps to them directly:
+#: 8519 "the net amount of item 8089 – Total sales of goods and services, less item 8518",
+#: 9369 = 8299 − 9368, 9899 = 9659 − 9898, 9970 = 9369 + 9899, and 9999, "the net amount
+#: of" 9970 and the extraordinary items and taxes. Items named "Total ..." are also computed.
+NET_CODES = frozenset({"8519", "9369", "9899", "9970", "9999"})
+
+
+def is_computed(item: GifiItem) -> bool:
+    """True for totals and net lines, which Taxeroo computes rather than reads from accounts."""
+    return item.name.startswith("Total") or item.code in NET_CODES
+
+
 class GifiTableError(ValueError):
     """The GIFI item table is malformed or doesn't match its source record."""
 

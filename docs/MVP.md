@@ -132,7 +132,7 @@ All three research notes point the same way: keep the tax calculation, the mappi
 
 ## 4. Input
 
-Two files per return. Both are plain text, so they can be kept in version control and reviewed.
+Two files per return. Both are plain text, so they can be kept in version control and reviewed. *(2026-12-18: implemented; the settled format is in [`input-format.md`](./input-format.md), with a fictional example in `examples/nunavut-services/`.)*
 
 **`return.toml`**: the facts that are not in the books.
 

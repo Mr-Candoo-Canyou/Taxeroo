@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing and documentation. No real corporation, person or
+# business number. Format: docs/input-format.md.
+format_version = 1
+
+[corporation]
+name = "Example Northern Services Ltd."   # fictional
+business_number = "000000000RC0001"       # fictional
+jurisdiction = "NU"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+
+[[shareholders]]                           # Schedule 50
+name = "Shareholder A (fictional)"
+common_shares_percent = 60
+
+[[shareholders]]
+name = "Shareholder B (fictional)"
+common_shares_percent = 40
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"           # amount subject to the 50% limit
+amount = 2400.00
+note = "Client meals, account 6420"
+
+[[schedule1.adjustments]]
+kind = "other_addition"
+amount = 350.00
+note = "Golf club membership dues, account 6810"
+
+[payments]
+instalments = 6000.00
