@@ -10,6 +10,7 @@ data/
   ca-nu/       Nunavut
   ca-on/       Ontario
   ...
+  gifi/        the GIFI item table (a reference table, not dated parameters; see gifi/README.md)
 ```
 
 - One folder per jurisdiction. `ca` is federal. A province or territory is `ca-` plus its two-letter code from ISO 3166-2:CA, in lower case: `ab`, `bc`, `mb`, `nb`, `nl`, `ns`, `nt`, `nu`, `on`, `pe`, `qc`, `sk`, `yt`.

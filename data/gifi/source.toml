@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Where rc4088-rev23-items.csv comes from. Checked by tests/test_gifi.py.
+title = "RC4088 General Index of Financial Information (GIFI), Appendix A – Complete listing of the GIFI items"
+url = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html"
+edition = "RC4088(E) Rev. 23"
+date_modified = 2023-08-24
+accessed = 2026-12-18
+items_file = "rc4088-rev23-items.csv"
+item_count = 769
+method = """
+Transcribed from the HTML page, read in windows through a fetch tool (a cached copy taken
+2026-12-18). Each code and name was copied word for word from the page text, not from a
+summary. Item names only: RC4088's descriptions of each item are not copied. Codes that RC4088
+lists twice (3540 to 3580, under shareholder equity and partners' capital; 0001 to 0003, on
+both income statements) appear once. A random sample of 40 names was then checked against the
+page by a separate reader: 40 of 40 matched character for character. Not yet checked against
+the PDF edition of RC4088.
+"""

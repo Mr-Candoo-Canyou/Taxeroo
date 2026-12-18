@@ -26,6 +26,9 @@ JURISDICTIONS = frozenset(
     }
 )
 
+#: Folders of reference tables that are not dated parameters (see data/README.md).
+REFERENCE_FOLDERS = frozenset({"gifi"})
+
 UNITS = frozenset({"fraction", "CAD", "days"})
 
 _NAME = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -102,12 +105,20 @@ def load_parameter(path: Path) -> Parameter:
 
 
 def load_all(data_dir: Path) -> dict[str, Parameter]:
-    """Load every parameter file under ``data_dir``, keyed by ``jurisdiction/name``."""
-    stray = [p for p in data_dir.rglob("*.toml") if p.parent.parent != data_dir]
+    """Load every parameter file under ``data_dir``, keyed by ``jurisdiction/name``.
+
+    Reference folders such as ``gifi/`` are skipped; they have their own loaders.
+    """
+    files = [
+        p
+        for p in data_dir.rglob("*.toml")
+        if p.relative_to(data_dir).parts[0] not in REFERENCE_FOLDERS
+    ]
+    stray = [p for p in files if p.parent.parent != data_dir]
     if stray:
         raise DataFileError(f"parameter files must be exactly one folder deep: {stray}")
     params: dict[str, Parameter] = {}
-    for path in sorted(data_dir.glob("*/*.toml")):
+    for path in sorted(files):
         param = load_parameter(path)
         params[param.key] = param
     return params

@@ -126,7 +126,7 @@ All three research notes point the same way: keep the tax calculation, the mappi
 
 - Amounts are exact decimals, never binary floating point. Python's `decimal` module does this, and the standard TOML reader can parse numbers straight to it (`tomllib.load(f, parse_float=decimal.Decimal)`, checked on Python 3.13 on 2026-12-17).
 - GIFI amounts are whole dollars: "Report your financial statement amounts in actual dollars. Do **not** report cents", for example $10,500.75 is reported as 10501 ([RC4088][rc4088]).
-- The rounding rules for T2 lines were not found in the pages read. Rounding is therefore done in the form maps, each with its own citation, never inside a rule. Rounding each GIFI item separately can leave totals that no longer add up; the GIFI task decides how to handle that, citing RC4088.
+- The rounding rules for T2 lines were not found in the pages read. Rounding is therefore done in the form maps, each with its own citation, never inside a rule. Rounding each GIFI item separately can leave totals that no longer add up; the GIFI task decides how to handle that, citing RC4088. *(2026-12-18: decided in [`data/gifi/README.md`](../data/gifi/README.md): add accounts first, round each item once, build totals from rounded items, and fix any imbalance by largest remainder, shown in the worksheet. The line inventory found no rounding rule for T2 lines either: [t2-lines.md, section 1](./research/t2-lines.md#1-return-wide-rules).)*
 
 ---
 

@@ -145,3 +145,11 @@ def test_every_repository_data_file_is_valid() -> None:
     assert (REPO_DATA / "README.md").is_file()
     for param in load_all(REPO_DATA).values():
         assert param.values, param.key
+
+
+def test_load_all_skips_reference_folders(tmp_path: Path) -> None:
+    """data/gifi/ holds a reference table with its own loader, not dated parameters."""
+    (tmp_path / "gifi").mkdir()
+    (tmp_path / "gifi" / "source.toml").write_text('title = "x"\n', encoding="utf-8")
+    write(tmp_path, VALID, folder="ca", name="a_rate")
+    assert list(load_all(tmp_path)) == ["ca/a_rate"]
