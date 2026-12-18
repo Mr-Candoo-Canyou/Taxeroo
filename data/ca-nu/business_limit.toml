@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Nunavut business limit for the lower rate (checked against the federal business limit)"
+unit = "CAD"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 500000
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html"
+quote = "$500,000"
+accessed = 2026-12-18
+note = "Business limit column of the Nunavut row in the CRA's Corporation tax rates table (modified 2026-10-21), the same as the federal limit. Start date not researched."

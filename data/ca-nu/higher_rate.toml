@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Nunavut higher rate of corporate income tax, on all other taxable income earned in Nunavut"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.12
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nunavut-territorial-corporation-tax.html"
+quote = "The higher rate of Nunavut income tax is 12%."
+accessed = 2026-12-18
+note = "CRA page modified 2026-10-28; the CRA's Corporation tax rates table (modified 2026-10-21) also shows 12%. 12% was also the rate in 2019 (EY Global Tax News, 2019-02-21, third-party), but the start date wasn't researched."

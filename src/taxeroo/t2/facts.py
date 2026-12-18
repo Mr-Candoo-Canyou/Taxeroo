@@ -8,6 +8,7 @@ Keys:
   ``schedule1.other_deductions``: totals of the user's Schedule 1 adjustments. Present only
   when the user entered at least one of that kind, so a rule can tell "none entered" from 0.
 - ``status.<answer>``: the five status answers.
+- ``corporation.jurisdiction``: the two-letter province or territory code (line 750).
 - ``schedule8.cca``, ``schedule8.recapture``, ``schedule8.terminal_loss``: until the
   Schedule 8 task builds rules for them, supplied by the caller (``extra``).
 """
@@ -38,5 +39,6 @@ def build_facts(
         adjustments[key] = adjustments.get(key, Decimal(0)) + adj.amount
     facts |= adjustments
     facts |= {f"status.{k}": v for k, v in asdict(ret.status).items()}
+    facts["corporation.jurisdiction"] = ret.corporation.jurisdiction
     facts |= dict(extra or {})
     return facts
