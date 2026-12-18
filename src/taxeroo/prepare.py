@@ -61,6 +61,10 @@ SCHEDULE4_LINES: tuple[tuple[str, str], ...] = (
     ("sch4.line_102", "102"),
     ("sch4.line_110", "110"),
     ("sch4.line_130", "130"),
+    ("sch4.line_901", "901"),
+    ("sch4.line_902", "902"),
+    ("sch4.line_903", "903"),
+    ("sch4.amount_1r", "1R"),
     ("sch4.line_180", "180"),
 )
 SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
@@ -147,8 +151,15 @@ def prepare(
     sch4 = lines(SCHEDULE4_LINES)
     years: tuple[YearRow, ...] = ()
     applied = engine.evaluate("sch4.line_130")
-    if ret.schedule4 is not None and isinstance(applied, Decimal):
-        years = by_year_of_origin(ret.schedule4, ret.tax_year, applied)
+    current = engine.evaluate("sch4.line_110")
+    back = engine.evaluate("sch4.amount_1r")
+    if (
+        ret.schedule4 is not None
+        and isinstance(applied, Decimal)
+        and isinstance(current, Decimal)
+        and isinstance(back, Decimal)
+    ):
+        years = by_year_of_origin(ret.schedule4, ret.tax_year, applied, current, back)
     t2 = lines(T2_LINES)
     every = (*sch8, *sch1, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})

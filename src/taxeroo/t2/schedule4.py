@@ -9,8 +9,15 @@ tax years)", read from a copy hosted by CCH (third party), and T4012 (2025), cha
   prospector's shares, non-qualified securities, foreign tax additions, farm losses) are nil
   in the MVP profile; "If amount 1L is negative, enter it on line 110 as a positive."
 - Continuity: line 102 = amount 1M (the loss at the end of the previous year) minus line 100
-  (expired); line 180 = line 102 + 105 + 110 − 150 − 140 − 130 − 135 − carrybacks. Lines
-  105, 135, 140, 150 and the carrybacks (901 to 913) aren't supported yet and are nil.
+  (expired); line 180 = amount 1Q − amount 1R, where 1Q = line 102 + 105 + 110 − 150 − 140 −
+  130 − 135 and 1R is the "Total of requests to carry back non-capital losses (total of lines
+  901 to 913)". Lines 105, 135, 140 and 150, and 911 to 913 (Part IV tax), are nil in the MVP
+  profile.
+- Carrybacks, from T4012 (2025), chapter 3, "Losses carryback": "a current-year non-capital
+  loss or farm loss can reduce any kind of income ... for the three previous years", and
+  "Use Schedule 4 to request the carryback of any losses to prior years." Lines 901, 902 and
+  903 are the first, second and third previous tax years. Taxeroo can't see those years'
+  returns, so it doesn't check that they had enough taxable income to absorb the amounts.
 - "A non-capital loss expires after 20 tax years." "A corporation can choose whether or not
   to deduct an available loss from income in a tax year. ... for each type of loss, deduct
   the oldest loss first."
@@ -44,6 +51,19 @@ def sch4(locator: str, quote: str = "") -> Citation:
 
 EXPIRY = sch4("Part 1, note 1", "A non-capital loss expires after 20 tax years")
 OLDEST_FIRST = sch4("introduction", "for each type of loss, deduct the oldest loss first.")
+CARRY_PERIODS = t4012(
+    3,
+    "How to complete Schedule 4, Part 1, Continuity of non-capital losses and request for a "
+    "carryback",
+    "The current-year non-capital loss can reduce any kind of income or taxable dividends "
+    "subject to Part IV (part 4) tax for the 20 following tax years and for the 3 previous tax "
+    "years.",
+)
+CARRYBACK = t4012(
+    3,
+    "Losses, Losses carryback",
+    "Use Schedule 4 to request the carryback of any losses to prior years.",
+)
 
 
 def expired(year_end: dt.date, year: TaxYear) -> bool:
@@ -70,8 +90,18 @@ class YearRow:
     closing: Decimal
 
 
-def by_year_of_origin(sch: Schedule4, year: TaxYear, applied: Decimal) -> tuple[YearRow, ...]:
-    """Apply ``applied`` to the unexpired losses, oldest first."""
+def by_year_of_origin(
+    sch: Schedule4,
+    year: TaxYear,
+    applied: Decimal,
+    current_loss: Decimal = Decimal(0),
+    carried_back: Decimal = Decimal(0),
+) -> tuple[YearRow, ...]:
+    """Apply ``applied`` to the unexpired losses, oldest first.
+
+    A loss this year (line 110) adds a row for this year, less the amount carried back
+    (amount 1R), so the closing balances add up to line 180.
+    """
     rows = []
     left = applied
     for loss in sch.losses:  # sorted oldest first by the reader
@@ -81,6 +111,10 @@ def by_year_of_origin(sch: Schedule4, year: TaxYear, applied: Decimal) -> tuple[
         use = min(loss.balance, left)
         left -= use
         rows.append(YearRow(loss.year_end, loss.balance, Decimal(0), use, loss.balance - use))
+    if current_loss > 0:
+        rows.append(
+            YearRow(year.end, current_loss, Decimal(0), carried_back, current_loss - carried_back)
+        )
     return tuple(rows)
 
 
@@ -104,7 +138,7 @@ def register(rules: RuleSet) -> None:
     @rules.rule(
         "sch4.line_100",
         "Non-capital loss expired",
-        sources=[sch4("Part 1, line 100", "Non-capital loss expired"), EXPIRY],
+        sources=[sch4("Part 1, line 100", "Non-capital loss expired"), EXPIRY, CARRY_PERIODS],
         basis="inferred",
         note="Balances from tax years ending more than 20 years before this year-end; counting "
         "by dates assumes 12-month years in between.",
@@ -154,6 +188,11 @@ def register(rules: RuleSet) -> None:
                 "loss from income in a tax year.",
             ),
             OLDEST_FIRST,
+            t4012(
+                3,
+                "Losses, Applying losses",
+                "for each type of loss, make sure to deduct the oldest available loss first.",
+            ),
         ],
         note='The amount entered, or with apply = "maximum" the lesser of the losses '
         "available (line 102) and net income for tax purposes (line 300); the other "
@@ -173,21 +212,52 @@ def register(rules: RuleSet) -> None:
             )
         return sch.apply
 
+    for index, which in enumerate(("first", "second", "third")):
+        _carryback_line(rules, f"90{index + 1}", which, index)
+
+    @rules.rule(
+        "sch4.amount_1r",
+        "Total of requests to carry back non-capital losses",
+        sources=[
+            sch4(
+                "Part 1, amount 1R",
+                "Total of requests to carry back non-capital losses (total of lines 901 to 913)",
+            ),
+            CARRY_PERIODS,
+        ],
+        basis="inferred",
+        note="Lines 911 to 913 (Part IV tax) are nil in the MVP profile. The total can't be more "
+        "than this year's loss (line 110): the guide gives the 3 previous tax years to the "
+        "current-year loss, and earlier losses can't create or increase it.",
+    )
+    def amount_1r(ctx: Context) -> Decimal:
+        total = sum(_schedule4(ctx).carryback, Decimal(0))
+        current = ctx.amount("sch4.line_110")
+        if total > current:
+            ctx.unsupported(
+                f"schedule4.carryback totals {total}, more than this year's non-capital loss "
+                f"on line 110 ({current}); only the current-year loss can be carried back"
+            )
+        return total
+
     @rules.rule(
         "sch4.line_180",
         "Closing balance of non-capital losses to be carried forward",
         sources=[
             sch4(
                 "Part 1, line 180",
-                "Closing balance of non-capital losses to be carried forward to future tax years",
+                "Closing balance of non-capital losses to be carried forward to future tax years "
+                "(amount 1Q minus amount 1R)",
             )
         ],
-        note="Line 102 + line 110 − line 130; lines 105, 135, 140, 150 and carrybacks are "
-        "nil (not supported yet).",
+        note="Line 102 + line 110 − line 130 − amount 1R; lines 105, 135, 140 and 150 are nil "
+        "(not supported yet).",
     )
     def line_180(ctx: Context) -> Decimal:
-        opening, current, applied = ctx.amounts("sch4.line_102", "sch4.line_110", "sch4.line_130")
-        return opening + current - applied
+        opening, current, applied, back = ctx.amounts(
+            "sch4.line_102", "sch4.line_110", "sch4.line_130", "sch4.amount_1r"
+        )
+        return opening + current - applied - back
 
     @rules.rule(
         "t2.line_331",
@@ -203,3 +273,21 @@ def register(rules: RuleSet) -> None:
     )
     def line_331(ctx: Context) -> Decimal:
         return ctx.amount("sch4.line_130")
+
+
+def _carryback_line(rules: RuleSet, line: str, which: str, index: int) -> None:
+    @rules.rule(
+        f"sch4.line_{line}",
+        f"Non-capital loss carried back to the {which} previous tax year",
+        sources=[
+            sch4(
+                f"Part 1, line {line}",
+                f"{which.capitalize()} previous tax year to reduce taxable income",
+            ),
+            CARRYBACK,
+        ],
+        note=f"The amount entered as schedule4.carryback.{which}_previous_year (zero if left "
+        "out). Taxeroo doesn't check that year's taxable income.",
+    )
+    def carried_back(ctx: Context) -> Decimal:
+        return _schedule4(ctx).carryback[index]

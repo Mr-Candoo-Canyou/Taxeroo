@@ -119,8 +119,11 @@ Read from a copy of the CRA form hosted by a tax publisher: **T2 SCH 4 E (21), c
 - Amount 1M, "Non-capital loss at the end of the previous tax year"; line 100, "Non-capital loss expired" (note 1: "A non-capital loss expires after 20 tax years"); line 102, amount 1M minus line 100.
 - Line 130, "Non-capital losses of previous tax years applied in the current tax year (enter on line 331 of the T2 return)"; line 180, the closing balance to carry forward.
 - From the introduction: "A corporation can choose whether or not to deduct an available loss from income in a tax year", and "for each type of loss, deduct the oldest loss first."
+- Amount 1Q, "Non-capital losses before any request for a carryback"; lines 901, 902 and 903, carrybacks to the "First", "Second" and "Third previous tax year to reduce taxable income" (911 to 913 do the same for Part IV tax); amount 1R, "Total of requests to carry back non-capital losses (total of lines 901 to 913)"; line 180 = 1Q minus 1R.
 
-Line 360 is now max(line 300 − line 331, 0) **(inferred: the other deductions are nil in the MVP profile)**. Counting the 20 tax years by year-end dates is **inferred** and assumes 12-month years in between. Lines 105, 135, 140, 150, the carrybacks (lines 901 to 913) and Parts 2 to 6 other than the year-of-origin balances aren't supported yet.
+The guide's Schedule 4 section adds the carry periods: "The current-year non-capital loss can reduce any kind of income or taxable dividends subject to Part IV (part 4) tax for the 20 following tax years and for the 3 previous tax years." Under "Losses carryback": "Use Schedule 4 to request the carryback of any losses to prior years." Under "Applying losses": "for each type of loss, make sure to deduct the oldest available loss first." ([T4012, ch. 3][t4012-ch3], page modified 2026-05-28.) The CRA's [reassessment page][t2-reassess] (modified 2026-09-11) says the schedule can go "with the return on which you report the loss", or separately to the tax centre.
+
+Line 360 is now max(line 300 − line 331, 0) **(inferred: the other deductions are nil in the MVP profile)**. Counting the 20 tax years by year-end dates is **inferred** and assumes 12-month years in between. Limiting the carrybacks to this year's loss (line 110) is **inferred** from the guide's wording. Lines 105, 135, 140, 150 and 911 to 913, and Parts 2 to 6 other than the year-of-origin balances, aren't supported yet.
 
 ---
 
@@ -356,6 +359,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | sch1 | [T2SCH1 (form page)][sch1] | Not read | — |
 | sch1-cch | [T2 Schedule 1 form, copy hosted by CCH (third-party)][sch1-cch] | T2 SCH 1 E (19), code 1901, 2019 and later tax years; read 2026-12-18 (cached copy) | — |
 | sch4-cch | [T2 Schedule 4 form, copy hosted by CCH (third-party)][sch4-cch] | T2 SCH 4 E (21), code 2101, 2021 and later tax years; read 2026-12-18 | — |
+| t2-reassess | [Requesting a reassessment of your T2 return][t2-reassess] | "Requesting a carryback of a loss or tax credit"; read 2026-12-18 | 2026-09-11 |
 | sch5 | [T2SCH5 Tax Calculation Supplementary – Corporations (form page)][sch5] | 2026 edition listed; PDF not read | 2026-05-15 |
 | sch481 | [T2SCH481 Nunavut Corporation Tax Calculation (form page)][sch481] | Newest edition 2021; PDF not read | 2021-12-13 |
 | rates | [Corporation tax rates][rates] | Current | 2026-10-21 |
@@ -386,6 +390,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [sch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch1.html
 [sch1-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch1_en.pdf
 [sch4-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch4_en.pdf
+[t2-reassess]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/after-you-file-your-corporation-income-tax-return/reassessments-adjustments-your-t2-return/requesting-a-reassessment-your-t2-return.html
 [sch5]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch5.html
 [sch481]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch481.html
 [rates]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html

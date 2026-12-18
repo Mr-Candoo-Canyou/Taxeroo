@@ -220,6 +220,9 @@ class Schedule4:
 
     losses: tuple[LossBalance, ...]
     apply: Decimal | None  # None: apply as much as the year's income allows
+    #: Lines 901, 902 and 903: this year's loss carried back to the first, second and third
+    #: previous tax years.
+    carryback: tuple[Decimal, Decimal, Decimal] = (Decimal(0), Decimal(0), Decimal(0))
 
 
 @dataclass(frozen=True)
@@ -479,7 +482,7 @@ def read_return(path: Path) -> ReturnFile:
 
 
 def _schedule4(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedule4:
-    p.keys("[schedule4]", t, {"apply"}, {"non_capital_losses"})
+    p.keys("[schedule4]", t, {"apply"}, {"non_capital_losses", "carryback"})
     apply_raw = t.get("apply")
     apply: Decimal | None = None
     if apply_raw != "maximum":
@@ -505,7 +508,22 @@ def _schedule4(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedu
                 p.money(f"{where}.balance", loss.get("balance"), positive=True),
             )
         )
-    return Schedule4(tuple(sorted(losses, key=lambda x: x.year_end)), apply)
+    carryback = _carryback(p, t.get("carryback", {}))
+    return Schedule4(tuple(sorted(losses, key=lambda x: x.year_end)), apply, carryback)
+
+
+CARRYBACK_KEYS = ("first_previous_year", "second_previous_year", "third_previous_year")
+
+
+def _carryback(p: _Problems, value: Any) -> tuple[Decimal, Decimal, Decimal]:
+    """``[schedule4.carryback]``: amounts for lines 901, 902 and 903, each zero if left out."""
+    t = p.table("[schedule4.carryback]", value)
+    p.keys("[schedule4.carryback]", t, set(), set(CARRYBACK_KEYS))
+    first, second, third = (
+        p.money(f"schedule4.carryback.{key}", t[key]) if key in t else Decimal(0)
+        for key in CARRYBACK_KEYS
+    )
+    return first, second, third
 
 
 def _schedule8(

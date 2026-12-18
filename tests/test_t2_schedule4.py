@@ -13,7 +13,7 @@ from taxeroo.data_files import load_all
 from taxeroo.engine import Engine, TaxYear, Unsupported
 from taxeroo.inputs import InputError, LossBalance, Schedule4, read_return
 from taxeroo.t2.rules import ruleset
-from taxeroo.t2.schedule4 import by_year_of_origin, expired
+from taxeroo.t2.schedule4 import YearRow, by_year_of_origin, expired
 
 D = Decimal
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,6 +66,48 @@ def test_apply_a_chosen_amount() -> None:
     # Tax on the 20,000 left: 9% federal + 3% Nunavut, all eligible for the SBD.
     assert e.evaluate("t2.line_700") == D(1800)
     assert e.evaluate("t2.line_760") == D(600)
+
+
+def test_carry_back_part_of_a_loss() -> None:
+    """A 19,300 loss this year: 5,000 back to the first previous year and 4,300 to the third
+    (lines 901 and 903). The rest, 10,000, joins the 40,000 brought forward on line 180."""
+    sch = Schedule4(LOSSES, None, (D(5000), D(0), D(4300)))
+    e = engine("-19300", sch)
+    names = ("sch4.line_901", "sch4.line_902", "sch4.line_903", "sch4.amount_1r", "sch4.line_180")
+    assert lines(e, "sch4.line_110", *names) == [
+        D(19300), D(5000), D(0), D(4300), D(9300), D(50000),
+    ]  # fmt: skip
+    rows = by_year_of_origin(sch, CALENDAR_2026, D(0), D(19300), D(9300))
+    assert rows[-1] == YearRow(CALENDAR_2026.end, D(19300), D(0), D(9300), D(10000))
+    assert sum(r.closing for r in rows) == e.evaluate("sch4.line_180")
+
+
+def test_no_carryback_by_default() -> None:
+    e = engine("-19300", Schedule4((), None))
+    assert lines(e, "sch4.amount_1r", "sch4.line_180") == [D(0), D(19300)]
+
+
+def test_cannot_carry_back_more_than_this_years_loss() -> None:
+    """Only the current-year loss goes back 3 years; a profitable year has nothing to carry
+    back, and earlier losses can't be routed through the carryback lines."""
+    for income, back in (("-1000", D("1000.01")), ("25000", D(1))):
+        e = engine(income, Schedule4(LOSSES, None, (D(0), back, D(0))))
+        value = e.evaluate("sch4.amount_1r")
+        assert isinstance(value, Unsupported)
+        assert "only the current-year loss" in value.reason
+        assert isinstance(e.evaluate("sch4.line_180"), Unsupported)
+
+
+def test_carryback_is_read_from_the_return(tmp_path: Path) -> None:
+    path = tmp_path / "return.toml"
+    block = (
+        '[schedule4]\napply = "maximum"\n[schedule4.carryback]\n'
+        "first_previous_year = 1200.50\nthird_previous_year = 300\n"
+    )
+    path.write_text(RETURN.replace(SCH4, block + "\n"), encoding="utf-8")
+    sch = read_return(path).schedule4
+    assert sch is not None
+    assert sch.carryback == (D("1200.50"), D(0), D(300))
 
 
 def test_cannot_apply_more_than_income_or_losses() -> None:
@@ -123,6 +165,14 @@ SCH4 = (
             "appears twice",
         ),
         ("[schedule4]\n", "missing 'apply'"),
+        (
+            '[schedule4]\napply = "maximum"\n[schedule4.carryback]\nfourth_previous_year = 1\n',
+            "unknown key 'fourth_previous_year'",
+        ),
+        (
+            '[schedule4]\napply = "maximum"\n[schedule4.carryback]\nfirst_previous_year = -1\n',
+            "must be zero or more",
+        ),
     ],
 )
 def test_schedule4_input_checks(tmp_path: Path, block: str, message: str) -> None:

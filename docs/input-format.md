@@ -100,7 +100,7 @@ proceeds = 300.00               # proceeds of disposition, but not more than its
 
 ### `[schedule4]`: non-capital losses of previous years
 
-Optional until answered: without it, line 331 and the Schedule 4 lines are missing input. `apply` is required; `[[schedule4.non_capital_losses]]` lists the unused balances by year of origin (Schedule 4, Part 6) and is left out when there are none.
+Optional until answered: without it, line 331 and the Schedule 4 lines are missing input. `apply` is required; `[[schedule4.non_capital_losses]]` lists the unused balances by year of origin (Schedule 4, Part 6) and is left out when there are none; `[schedule4.carryback]` is left out unless this year's loss is carried back.
 
 ```toml
 [schedule4]
@@ -109,11 +109,17 @@ apply = "maximum"               # or an amount, such as 12000.00, for line 130
 [[schedule4.non_capital_losses]]
 year_end = 2024-12-31           # end of the tax year in which the loss arose
 balance = 19300.00              # unused at the end of last year
+
+[schedule4.carryback]           # optional: this year's loss carried back (lines 901 to 903)
+first_previous_year = 5000.00   # line 901; each key is optional and zero if left out
+# second_previous_year = 0.00   # line 902
+# third_previous_year = 0.00    # line 903
 ```
 
 - `apply = "maximum"` applies the lesser of the losses available (line 102) and net income for tax purposes (line 300). An amount applies that much instead, since "A corporation can choose whether or not to deduct an available loss from income in a tax year"; more than the maximum makes line 130 unsupported. Either way the losses are used oldest first, as Schedule 4 says.
 - `year_end` must be before this tax year starts, and each year can appear only once. Balances from a tax year ending more than 20 years before this year-end are treated as expired (line 100): "A non-capital loss expires after 20 tax years." Counting by dates assumes 12-month tax years in between, so enter an already-expired balance yourself if short years make a loss expire sooner.
-- This year's loss (line 110) is worked out from line 300. Net capital losses, farm and restricted farm losses, listed personal property losses, carrybacks (lines 901 to 913), and lines 105, 135, 140 and 150 aren't supported yet. The form, edition and quotes are in `src/taxeroo/t2/schedule4.py`.
+- `[schedule4.carryback]` requests carrying this year's loss back: "a current-year non-capital loss or farm loss can reduce any kind of income ... for the three previous years", and "Use Schedule 4 to request the carryback of any losses to prior years" ([T4012, ch. 3][t4012-ch3], "Losses carryback"). The total can't be more than this year's loss (line 110), and the rest is carried forward on line 180. Taxeroo can't see the earlier returns, so check yourself that each of those years had enough taxable income to absorb its amount.
+- This year's loss (line 110) is worked out from line 300. Net capital losses, farm and restricted farm losses, listed personal property losses, carrybacks against Part IV tax (lines 911 to 913), and lines 105, 135, 140 and 150 aren't supported yet. The form, edition and quotes are in `src/taxeroo/t2/schedule4.py`.
 
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
@@ -142,4 +148,5 @@ account_number,account_name,gifi_code,balance
 The reader keeps exact cents. Rounding to whole dollars for the GIFI happens later, as described in [`data/gifi/README.md`](../data/gifi/README.md#rounding-to-whole-dollars-and-the-totals).
 
 [t4012-ch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-1-page-1-t2-return.html
+[t4012-ch3]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html
 [sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html
