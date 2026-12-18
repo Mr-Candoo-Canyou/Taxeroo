@@ -9,6 +9,7 @@ Keys:
   when the user entered at least one of that kind, so a rule can tell "none entered" from 0.
 - ``status.<answer>``: the five status answers.
 - ``corporation.jurisdiction``: the two-letter province or territory code (line 750).
+- ``payments.instalments``: tax instalments paid for the year (line 840).
 - ``schedule8.cca``, ``schedule8.recapture``, ``schedule8.terminal_loss``: until the
   Schedule 8 task builds rules for them, supplied by the caller (``extra``).
 """
@@ -40,5 +41,6 @@ def build_facts(
     facts |= adjustments
     facts |= {f"status.{k}": v for k, v in asdict(ret.status).items()}
     facts["corporation.jurisdiction"] = ret.corporation.jurisdiction
+    facts["payments.instalments"] = ret.instalments
     facts |= dict(extra or {})
     return facts

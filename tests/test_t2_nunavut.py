@@ -117,3 +117,15 @@ def test_combined_rate_on_sbd_income_is_12_percent(income: str) -> None:
     assert isinstance(federal, Decimal)
     assert isinstance(territorial, Decimal)
     assert federal + territorial == expected
+
+
+def test_summary_lines_and_balance() -> None:
+    """Example: Part I 6,969.60 + Nunavut 2,323.20 = 9,292.80; instalments 6,000 leave a
+    balance owing of 3,292.80."""
+    e = engine(Decimal(77440), changes={"payments.instalments": Decimal(6000)})
+    assert e.evaluate("t2.line_770") == Decimal("9292.80")
+    assert e.evaluate("t2.line_840") == Decimal(6000)
+    assert e.evaluate("t2.line_890") == Decimal(6000)
+    assert e.evaluate("t2.balance") == Decimal("3292.80")
+    refund = engine(Decimal(77440), changes={"payments.instalments": Decimal(10000)})
+    assert refund.evaluate("t2.balance") == Decimal("-707.20")
