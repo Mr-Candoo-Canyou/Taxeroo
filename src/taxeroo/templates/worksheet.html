@@ -124,6 +124,17 @@
 <h2>Schedule 1: net income for income tax purposes</h2>
 {{ lines_table(schedule1) }}
 
+<h2>Schedule 4: non-capital losses</h2>
+{% if schedule4_years %}
+<table>
+  <thead><tr><th>Year of origin (year-end)</th><th class="num">Opening</th><th class="num">Expired</th><th class="num">Applied (oldest first)</th><th class="num">Closing</th></tr></thead>
+  <tbody>
+  {% for y in schedule4_years %}<tr><td>{{ y.year_end }}</td><td class="num">{{ y.opening }}</td><td class="num">{{ y.expired }}</td><td class="num">{{ y.applied }}</td><td class="num">{{ y.closing }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{{ lines_table(schedule4) }}
+
 <h2>T2 return: taxable income, small business deduction, Part I tax, Nunavut tax and summary</h2>
 <p class="meta">Amounts are shown to the cent; the exact values are in the JSON file. A positive balance is owing, a negative one is a refund; the CRA neither charges nor refunds $2 or less.</p>
 {{ lines_table(t2) }}

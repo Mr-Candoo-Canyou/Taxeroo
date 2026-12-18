@@ -19,11 +19,13 @@ from taxeroo.inputs import ReturnFile, read_return, read_trial_balance, scope_pr
 from taxeroo.t2 import schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
+from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
 from taxeroo.t2.schedule8 import ClassResult
 
 #: Worksheet order: (rule, line label). Descriptions come from the rules themselves.
 T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_300", "300"),
+    ("t2.line_331", "331"),
     ("t2.line_360", "360"),
     ("t2.line_400", "400"),
     ("t2.line_405", "405"),
@@ -52,6 +54,14 @@ SCHEDULE8_LINES: tuple[tuple[str, str], ...] = (
     ("sch8.cca", "21"),
     ("sch8.recapture", "19"),
     ("sch8.terminal_loss", "20"),
+)
+SCHEDULE4_LINES: tuple[tuple[str, str], ...] = (
+    ("sch4.amount_1m", "1M"),
+    ("sch4.line_100", "100"),
+    ("sch4.line_102", "102"),
+    ("sch4.line_110", "110"),
+    ("sch4.line_130", "130"),
+    ("sch4.line_180", "180"),
 )
 SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
     ("sch1.amount_a", "A"),
@@ -89,6 +99,8 @@ class Prepared:
     schedule8: tuple[Line, ...]
     schedule8_classes: tuple[ClassResult, ...]
     schedule1: tuple[Line, ...]
+    schedule4: tuple[Line, ...]
+    schedule4_years: tuple[YearRow, ...]
     t2: tuple[Line, ...]
     schedule50: schedule50.Schedule50
     scope_problems: tuple[str, ...]
@@ -132,8 +144,14 @@ def prepare(
         }
         classes = schedule8.compute_all(ret.schedule8, rates, ret.tax_year)
     sch1 = lines(SCHEDULE1_LINES)
+    sch4 = lines(SCHEDULE4_LINES)
+    years: tuple[YearRow, ...] = ()
+    applied = engine.evaluate("sch4.line_130")
+    if ret.schedule4 is not None and isinstance(applied, Decimal):
+        years = by_year_of_origin(ret.schedule4, ret.tax_year, applied)
     t2 = lines(T2_LINES)
-    missing = sorted({key for line in (*sch8, *sch1, *t2) for key in _missing(line.entry.value)})
+    every = (*sch8, *sch1, *sch4, *t2)
+    missing = sorted({key for line in every for key in _missing(line.entry.value)})
     end = ret.tax_year.end
     return Prepared(
         ret=ret,
@@ -142,6 +160,8 @@ def prepare(
         schedule8=sch8,
         schedule8_classes=classes,
         schedule1=sch1,
+        schedule4=sch4,
+        schedule4_years=years,
         t2=t2,
         schedule50=schedule50.build(ret),
         scope_problems=tuple(scope_problems(ret)),

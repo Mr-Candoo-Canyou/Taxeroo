@@ -98,6 +98,23 @@ proceeds = 300.00               # proceeds of disposition, but not more than its
 
 `from_non_arms_length` and `seller_owned_since` apply Regulations 1100(2.2): property bought from a person the corporation doesn't deal with at arm's length, which that person had owned continuously as depreciable property "from a day that was at least 364 days before the end of the taxation year" in which the corporation acquired it, is outside the half-year rule. Taxeroo checks the date. The rule's other cases (reorganizations, and property already under these rules for the seller) aren't handled yet. The calculation is described in `src/taxeroo/t2/schedule8.py` and `docs/research/t2-lines.md`, section 8.
 
+### `[schedule4]`: non-capital losses of previous years
+
+Optional until answered: without it, line 331 and the Schedule 4 lines are missing input. `apply` is required; `[[schedule4.non_capital_losses]]` lists the unused balances by year of origin (Schedule 4, Part 6) and is left out when there are none.
+
+```toml
+[schedule4]
+apply = "maximum"               # or an amount, such as 12000.00, for line 130
+
+[[schedule4.non_capital_losses]]
+year_end = 2024-12-31           # end of the tax year in which the loss arose
+balance = 19300.00              # unused at the end of last year
+```
+
+- `apply = "maximum"` applies the lesser of the losses available (line 102) and net income for tax purposes (line 300). An amount applies that much instead, since "A corporation can choose whether or not to deduct an available loss from income in a tax year"; more than the maximum makes line 130 unsupported. Either way the losses are used oldest first, as Schedule 4 says.
+- `year_end` must be before this tax year starts, and each year can appear only once. Balances from a tax year ending more than 20 years before this year-end are treated as expired (line 100): "A non-capital loss expires after 20 tax years." Counting by dates assumes 12-month tax years in between, so enter an already-expired balance yourself if short years make a loss expire sooner.
+- This year's loss (line 110) is worked out from line 300. Net capital losses, farm and restricted farm losses, listed personal property losses, carrybacks (lines 901 to 913), and lines 105, 135, 140 and 150 aren't supported yet. The form, edition and quotes are in `src/taxeroo/t2/schedule4.py`.
+
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
 ### What Taxeroo can prepare so far

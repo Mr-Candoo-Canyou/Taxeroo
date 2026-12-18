@@ -48,6 +48,9 @@ hedge_accounting_applied = false
 hedge_accounting_discontinued = false
 opening_equity_adjusted = false
 
+[schedule4]                                # non-capital losses of previous years
+apply = "maximum"                          # none to carry forward
+
 [schedule8]
 
 [[schedule8.classes]]

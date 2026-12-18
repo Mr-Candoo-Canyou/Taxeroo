@@ -10,6 +10,8 @@ Keys:
 - ``status.<answer>``: the five status answers.
 - ``corporation.jurisdiction``: the two-letter province or territory code (line 750).
 - ``payments.instalments``: tax instalments paid for the year (line 840).
+- ``schedule4``: non-capital losses brought forward and how much to apply, from
+  ``[schedule4]`` when the return has that section.
 - ``schedule8.classes``: the CCA classes from ``[schedule8]``, when the return has that
   section (an empty tuple means no depreciable property).
 """
@@ -45,5 +47,7 @@ def build_facts(
     facts["payments.instalments"] = ret.instalments
     if ret.schedule8 is not None:
         facts["schedule8.classes"] = ret.schedule8
+    if ret.schedule4 is not None:
+        facts["schedule4"] = ret.schedule4
     facts |= dict(extra or {})
     return facts

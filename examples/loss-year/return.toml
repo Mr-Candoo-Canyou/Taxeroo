@@ -29,6 +29,9 @@ common_shares_percent = 100
 kind = "meals_and_entertainment"
 amount = 1000.00
 
+[schedule4]                                # non-capital losses of previous years
+apply = "maximum"                          # none to carry forward
+
 [schedule8]
 
 [[schedule8.classes]]

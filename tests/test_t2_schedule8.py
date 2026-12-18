@@ -145,7 +145,7 @@ def test_incentive_dates(acquired: str, available: str, kind: str) -> None:
 
 
 def engine(classes: tuple[CcaClass, ...], year: TaxYear = CALENDAR_2026) -> Engine:
-    return Engine(ruleset(), year, {"schedule8.classes": classes}, PARAMETERS)
+    return Engine(ruleset(), year, {"schedule8.classes": classes}, PARAMETERS)  # Schedule 8 only
 
 
 def test_rules_total_the_classes() -> None:

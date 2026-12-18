@@ -23,14 +23,19 @@ def register(rules: RuleSet) -> None:
         "t2.line_360",
         "Taxable income",
         sources=[
-            t4012(3, "Line 360", "Line 360 – Taxable income"),
+            t4012(
+                3,
+                "Line 360",
+                "subtract all the deductions you entered on lines 311 to 352 from the net income",
+            ),
         ],
-        note="Line 300 minus the deductions on lines 311 to 352, plus line 355, and nil for "
-        "a loss (T4012 chapter 3, read in summary only). Those deductions are outside the "
-        "MVP profile, so they are nil here.",
+        note='Line 300 minus the deductions on lines 311 to 352, plus line 355; "If the '
+        'result is a loss, enter "0" on line 360." Of those deductions, only line 331 '
+        "(non-capital losses of previous years) is supported; the others are nil here.",
     )
     def line_360(ctx: Context) -> Decimal:
-        return max(ctx.amount("t2.line_300"), Decimal(0))
+        income, losses = ctx.amounts("t2.line_300", "t2.line_331")
+        return max(income - losses, Decimal(0))
 
     @rules.rule(
         "t2.line_405",

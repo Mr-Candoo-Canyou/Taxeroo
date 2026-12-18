@@ -104,12 +104,23 @@ From [T4012 ch. 3][t4012-ch3]. The headings are text (from the chapter's table o
 | 313, 314 | Cultural gifts; ecological gifts | Out of MVP (nil) |
 | 320 | Taxable dividends deductible under section 112 or 113, or subsection 138(6) | Out of MVP (nil) |
 | 325 | Part VI.1 tax deduction | Out of MVP (nil) |
-| 331–335 | Losses of previous tax years (non-capital, net capital, restricted farm, farm, limited partnership) | Out of MVP (nil); Schedule 4 is the first post-MVP addition |
+| 331–335 | Losses of previous tax years (non-capital, net capital, restricted farm, farm, limited partnership) | Out of MVP (nil); Schedule 4 is the first post-MVP addition. *(2026-12-18: line 331, non-capital losses, now comes from Schedule 4 line 130; lines 332 to 335 stay nil. See below.)* |
 | 340, 350, 352 | Other deductions (credit union allocations, prospector's shares, non-qualified securities) | Out of MVP (nil) |
 | 355 | Section 110.5 additions | Out of MVP (nil) |
 | 360 | Taxable income | "subtract all the deductions you entered on lines 311 to 352 … from the net income for income tax purposes on line 300", add line 355; "If the result is a loss, enter "0" on line 360." (summary) |
 
 In the MVP profile, line 360 = max(line 300, 0) **(inferred)**. A loss year leaves a non-capital loss for Schedule 4, which is out of scope; the engine should still report it so the user knows a carryforward exists.
+
+### Schedule 4, Part 1 (added 2026-12-18, later the same day)
+
+Read from a copy of the CRA form hosted by a tax publisher: **T2 SCH 4 E (21), code 2101, "Corporation Loss Continuity and Application (2021 and later tax years)"** ([copy hosted by CCH, third-party][sch4-cch]). Like the Schedule 1 copy, it is not necessarily the newest edition. What Taxeroo uses from Part 1, non-capital losses:
+
+- Amount 1A, "Net income (loss) for income tax purposes"; amounts 1B to 1F, 1I and 1K are nil in the MVP profile, so 1L is line 300 and "If amount 1L is negative, enter it on line 110 as a positive."
+- Amount 1M, "Non-capital loss at the end of the previous tax year"; line 100, "Non-capital loss expired" (note 1: "A non-capital loss expires after 20 tax years"); line 102, amount 1M minus line 100.
+- Line 130, "Non-capital losses of previous tax years applied in the current tax year (enter on line 331 of the T2 return)"; line 180, the closing balance to carry forward.
+- From the introduction: "A corporation can choose whether or not to deduct an available loss from income in a tax year", and "for each type of loss, deduct the oldest loss first."
+
+Line 360 is now max(line 300 − line 331, 0) **(inferred: the other deductions are nil in the MVP profile)**. Counting the 20 tax years by year-end dates is **inferred** and assumes 12-month years in between. Lines 105, 135, 140, 150, the carrybacks (lines 901 to 913) and Parts 2 to 6 other than the year-of-origin balances aren't supported yet.
 
 ---
 
@@ -344,6 +355,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | t2-form | [T2 Corporation Income Tax Return (form page)][t2-form] | Current PDF `t2-10-26e.pdf`; the PDF itself was refused (robots) | 2026-10-14 |
 | sch1 | [T2SCH1 (form page)][sch1] | Not read | — |
 | sch1-cch | [T2 Schedule 1 form, copy hosted by CCH (third-party)][sch1-cch] | T2 SCH 1 E (19), code 1901, 2019 and later tax years; read 2026-12-18 (cached copy) | — |
+| sch4-cch | [T2 Schedule 4 form, copy hosted by CCH (third-party)][sch4-cch] | T2 SCH 4 E (21), code 2101, 2021 and later tax years; read 2026-12-18 | — |
 | sch5 | [T2SCH5 Tax Calculation Supplementary – Corporations (form page)][sch5] | 2026 edition listed; PDF not read | 2026-05-15 |
 | sch481 | [T2SCH481 Nunavut Corporation Tax Calculation (form page)][sch481] | Newest edition 2021; PDF not read | 2021-12-13 |
 | rates | [Corporation tax rates][rates] | Current | 2026-10-21 |
@@ -373,6 +385,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [t2-form]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2.html
 [sch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch1.html
 [sch1-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch1_en.pdf
+[sch4-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch4_en.pdf
 [sch5]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch5.html
 [sch481]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch481.html
 [rates]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html

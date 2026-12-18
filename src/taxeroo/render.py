@@ -119,6 +119,7 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
         "lines": {
             "schedule8": {line.entry.rule: {"column": line.label} for line in prepared.schedule8},
             "schedule1": {line.entry.rule: {"line": line.label} for line in prepared.schedule1},
+            "schedule4": {line.entry.rule: {"line": line.label} for line in prepared.schedule4},
             "t2": {line.entry.rule: {"line": line.label} for line in prepared.t2},
         },
         "trace": {entry.rule: _entry(entry) for entry in prepared.trace},
@@ -135,6 +136,16 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
             ],
             "findings": list(prepared.gifi_findings),
         },
+        "schedule4_by_year_of_origin": [
+            {
+                "year_end": y.year_end.isoformat(),
+                "opening": exact(y.opening),
+                "expired": exact(y.expired),
+                "applied": exact(y.applied),
+                "closing": exact(y.closing),
+            }
+            for y in prepared.schedule4_years
+        ],
         "schedule8_classes": [
             {
                 "class": c.number,
@@ -209,6 +220,17 @@ def worksheet_html(prepared: Prepared, generated: dt.date | None = None) -> str:
             for c in prepared.schedule8_classes
         ],
         schedule1=[view(line) for line in prepared.schedule1],
+        schedule4=[view(line) for line in prepared.schedule4],
+        schedule4_years=[
+            {
+                "year_end": y.year_end.isoformat(),
+                "opening": money(y.opening),
+                "expired": money(y.expired),
+                "applied": money(y.applied),
+                "closing": money(y.closing),
+            }
+            for y in prepared.schedule4_years
+        ],
         t2=[view(line) for line in prepared.t2],
         gifi_rows=gifi_rows,
         totals={t.code: t for t in statements.totals},

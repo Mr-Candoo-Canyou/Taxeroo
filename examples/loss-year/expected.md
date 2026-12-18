@@ -10,4 +10,6 @@ Calendar 2026, Nunavut, a loss year. Sources: [`../SOURCES.md`](../SOURCES.md).
 
 **T2.** 360 = 0 ("If the result is a loss, enter "0" on line 360", T4012 ch. 3). 400 = 0, so the SBD base is 0 and every Part I line is 0. **700 = 0**, **760 = 0**.
 
-**Summary.** 770 = 0; instalments 2,000; **refund 2,000**. The 19,300 non-capital loss can be carried forward or back on Schedule 4, which Taxeroo doesn't do yet.
+**Schedule 4** (form T2 SCH 4 E (21), Part 1). No losses brought forward. The current-year non-capital loss is the net loss on line 300: **line 110 = 19,300** ("If amount 1L is negative, enter it on line 110 as a positive"). Nothing is applied (line 130 = 0), so **line 180 = 19,300** carries forward. Carrying it back to earlier years (lines 901 to 903) isn't supported yet.
+
+**Summary.** 770 = 0; instalments 2,000; **refund 2,000**.

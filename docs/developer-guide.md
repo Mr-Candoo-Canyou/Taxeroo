@@ -70,8 +70,12 @@ When the CRA publishes a new guide or form edition (for example, the 2026 T4012)
 2. If a rule changes, keep the old one and add a new version with non-overlapping `years`:
 
    ```python
-   rules.add(Rule("t2.line_x", "…", old_formula, (old_cite,), TaxYears(ending_to=dt.date(2026, 12, 31))))
-   rules.add(Rule("t2.line_x", "…", new_formula, (new_cite,), TaxYears(ending_from=dt.date(2027, 1, 1))))
+   rules.add(
+       Rule("t2.line_x", "…", old_formula, (old_cite,), TaxYears(ending_to=dt.date(2026, 12, 31)))
+   )
+   rules.add(
+       Rule("t2.line_x", "…", new_formula, (new_cite,), TaxYears(ending_from=dt.date(2027, 1, 1)))
+   )
    ```
 
    The engine picks the version by the date the tax year ends and refuses overlapping versions.
