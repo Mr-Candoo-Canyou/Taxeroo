@@ -21,6 +21,10 @@ mypy                  # type check
 pytest                # tests
 ```
 
+## How the code fits together
+
+[`docs/developer-guide.md`](./docs/developer-guide.md) walks through the layers and gives the steps for adding a rule, a tax year, a parameter, a province or territory, or an input, with the citation rules applied.
+
 ## Ground rules
 
 These are the project's rules from `NIGHTLY.md`, in short:
