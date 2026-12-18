@@ -271,13 +271,15 @@ When this is done, Taxeroo produces a complete, checked return for the simplest 
 
 ## Open items
 
-- **The general tax reduction (line 638):** the guide says to calculate it "on page 5" ([T4012, ch. 7][t4012-ch7]); that calculation and its rate were not in the text read.
-- **Schedule 1 line numbers** for the common additions and deductions: the guide's chapter says lines "101 to 132 and 401 to 418" hold "the most common additions and subtractions" but the individual lines were not read word for word ([T4012, ch. 3][t4012-ch3]).
-- **The summary section** after line 700 (instalments, balance owing, refund) and the rounding rule for T2 lines.
-- **Provincial and territorial tax for a single jurisdiction**: the provincial section of [T4012, ch. 8][t4012-ch8] was only read in summary tonight. It reportedly names Schedule 500 for Ontario and no separate schedule for Nunavut; neither is confirmed. Since Nunavut is now the first jurisdiction, the Nunavut part comes first.
+*(2026-12-18: the T2 line inventory, [`research/t2-lines.md`](./research/t2-lines.md), answers the first four items as far as the guide allows. Its own "Open items" list what is left, mainly the CRA PDF forms, which the fetch tool cannot read.)*
+
+- **The general tax reduction (line 638):** the guide says to calculate it "on page 5" ([T4012, ch. 7][t4012-ch7]); that calculation and its rate were not in the text read. *(2026-12-18: the rate is 13%, on taxable income taxed at 38% and not eligible for the SBD. The page 5 formula itself is still unread; see [t2-lines.md, section 5](./research/t2-lines.md#5-part-i-tax-lines-550-to-700).)*
+- **Schedule 1 line numbers** for the common additions and deductions: the guide's chapter says lines "101 to 132 and 401 to 418" hold "the most common additions and subtractions" but the individual lines were not read word for word ([T4012, ch. 3][t4012-ch3]). *(2026-12-18: the guide does not give them; they are on the Schedule 1 form, which could not be read. See [t2-lines.md, section 2](./research/t2-lines.md#2-schedule-1-net-income-for-tax-purposes).)*
+- **The summary section** after line 700 (instalments, balance owing, refund) and the rounding rule for T2 lines. *(2026-12-18: lines 700 to 999 are in [t2-lines.md, section 7](./research/t2-lines.md#7-summary-lines-after-700). No rounding rule for T2 lines was found; see [section 1](./research/t2-lines.md#1-return-wide-rules).)*
+- **Provincial and territorial tax for a single jurisdiction**: the provincial section of [T4012, ch. 8][t4012-ch8] was only read in summary tonight. It reportedly names Schedule 500 for Ontario and no separate schedule for Nunavut; neither is confirmed. Since Nunavut is now the first jurisdiction, the Nunavut part comes first. *(2026-12-18: a Nunavut-only corporation with no territorial credits doesn't need Schedule 5 and enters the tax on line 760. Schedule 481 is an optional Nunavut worksheet. Rates are 3% (since July 1, 2019) and 12%. See [t2-lines.md, section 6](./research/t2-lines.md#6-nunavut-territorial-tax).)*
 - **IC97-2 and the worksheet**: whether a non-filed review worksheet, or a filled copy of the CRA's own T2 PDF, falls under IC97-2 ([certification note](./research/certification.md#open-items-to-verify)).
 - **A documented GIFI import layout** (`.gfi` or CSV) accepted by certified software, and whether TaxCycle and Intuit's T2 products are on the CRA's certified list.
-- **Schedule 8 rules for 2026**: the accelerated investment incentive page was read only in part, and any changes proposed after its last update (2025-07-21) were not checked ([Accelerated investment incentive][aii]).
+- **Schedule 8 rules for 2026**: the accelerated investment incentive page was read only in part, and any changes proposed after its last update (2025-07-21) were not checked ([Accelerated investment incentive][aii]). *(2026-12-18: property acquired from 2025 is "reaccelerated investment incentive property", with its own factors in Reg. 1100(2); see [t2-lines.md, section 8](./research/t2-lines.md#8-schedule-8-capital-cost-allowance).)*
 
 ## Sources
 
