@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Command line: ``taxeroo prepare RETURN_DIR [--out DIR] [--set KEY=VALUE ...]``.
+
+``RETURN_DIR`` holds ``return.toml`` and ``trial-balance.csv`` (docs/input-format.md). The
+worksheet (``worksheet.html``) and the results (``results.json``) are written to ``--out``,
+by default ``RETURN_DIR/out``. ``--set`` supplies a fact the inputs don't yet cover, such as
+``schedule8.cca=7200`` until Schedule 8 is built.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from taxeroo.gifi_statements import UnsupportedItems
+from taxeroo.inputs import InputError
+from taxeroo.prepare import prepare
+from taxeroo.render import money, to_json, value_state, worksheet_html
+
+
+def _fact(text: str) -> tuple[str, object]:
+    key, sep, raw = text.partition("=")
+    if not sep or not key:
+        raise argparse.ArgumentTypeError(f"expected KEY=VALUE, not {text!r}")
+    value: object
+    if raw in {"true", "false"}:
+        value = raw == "true"
+    else:
+        try:
+            value = Decimal(raw)
+        except InvalidOperation:
+            value = raw
+    return key, value
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="taxeroo", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("prepare", help="prepare a return and write the worksheet and JSON")
+    run.add_argument("return_dir", type=Path)
+    run.add_argument("--out", type=Path)
+    run.add_argument("--set", dest="facts", type=_fact, action="append", default=[])
+    args = parser.parse_args(argv)
+
+    folder: Path = args.return_dir
+    try:
+        prepared = prepare(
+            folder / "return.toml", folder / "trial-balance.csv", extra_facts=dict(args.facts)
+        )
+    except InputError as e:
+        print(f"{e.path}:", file=sys.stderr)
+        for problem in e.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    except UnsupportedItems as e:
+        print("The trial balance uses items Taxeroo can't handle yet:", file=sys.stderr)
+        for problem in e.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+
+    out: Path = args.out or folder / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "worksheet.html").write_text(worksheet_html(prepared), encoding="utf-8")
+    (out / "results.json").write_text(
+        json.dumps(to_json(prepared), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+    for line in prepared.t2:
+        state, text = value_state(line.entry.value)
+        shown = money(Decimal(text)) if state == "amount" else f"[{state}] {text}"
+        print(f"{line.label:>11}  {line.entry.description:<62} {shown}")
+    for item in prepared.scope_problems:
+        print(f"Outside the MVP profile: {item}")
+    if prepared.missing_inputs:
+        print("Missing inputs: " + ", ".join(prepared.missing_inputs))
+    print(f"Wrote {out / 'worksheet.html'} and {out / 'results.json'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

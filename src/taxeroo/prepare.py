@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Prepare a return end to end: read the inputs, build the GIFI statements, evaluate every
+T2 line, and collect what the outputs need. Nothing here formats anything.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from taxeroo import dates, gifi_statements
+from taxeroo.data_files import Parameter, load_all
+from taxeroo.engine import Engine, MissingInput, TraceEntry, Value
+from taxeroo.gifi import check as gifi_check
+from taxeroo.inputs import ReturnFile, read_return, read_trial_balance, scope_problems
+from taxeroo.t2 import schedule50
+from taxeroo.t2.facts import build_facts
+from taxeroo.t2.rules import ruleset
+
+#: Worksheet order: (rule, line label). Descriptions come from the rules themselves.
+T2_LINES: tuple[tuple[str, str], ...] = (
+    ("t2.line_300", "300"),
+    ("t2.line_360", "360"),
+    ("t2.line_400", "400"),
+    ("t2.line_405", "405"),
+    ("t2.line_410", "410"),
+    ("t2.line_422", "422"),
+    ("t2.line_426", "426"),
+    ("t2.line_428", "428"),
+    ("t2.sbd_base", "—"),
+    ("t2.line_430", "430"),
+    ("t2.line_550", "550"),
+    ("t2.line_608", "608"),
+    ("t2.line_638", "638"),
+    ("t2.line_700", "700"),
+    ("nu.lower_rate_income", "—"),
+    ("nu.tax_at_lower_rate", "—"),
+    ("nu.higher_rate_income", "—"),
+    ("nu.tax_at_higher_rate", "—"),
+    ("nu.tax", "Sch. 5, 260"),
+    ("t2.line_760", "760"),
+    ("t2.line_770", "770"),
+    ("t2.line_840", "840"),
+    ("t2.line_890", "890"),
+    ("t2.balance", "—"),
+)
+SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
+    ("sch1.amount_a", "A"),
+    ("sch1.line_101", "101"),
+    ("sch1.line_102", "102"),
+    ("sch1.line_104", "104"),
+    ("sch1.line_106", "106"),
+    ("sch1.line_107", "107"),
+    ("sch1.line_121", "121"),
+    ("sch1.line_199", "199"),
+    ("sch1.line_500", "500"),
+    ("sch1.amount_b", "B"),
+    ("sch1.line_403", "403"),
+    ("sch1.line_404", "404"),
+    ("sch1.line_499", "499"),
+    ("sch1.line_510", "510"),
+    ("sch1.amount_c", "C"),
+)
+
+DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+
+
+@dataclass(frozen=True)
+class Line:
+    label: str
+    entry: TraceEntry
+
+
+@dataclass(frozen=True)
+class Prepared:
+    ret: ReturnFile
+    statements: gifi_statements.GifiStatements
+    gifi_findings: tuple[str, ...]
+    schedule1: tuple[Line, ...]
+    t2: tuple[Line, ...]
+    schedule50: schedule50.Schedule50
+    scope_problems: tuple[str, ...]
+    missing_inputs: tuple[str, ...]
+    trace: tuple[TraceEntry, ...]
+    filing_due: dt.date
+    balance_due: dt.date
+    balance_due_three_months: dt.date
+
+
+def prepare(
+    return_file: Path,
+    trial_balance_file: Path,
+    *,
+    extra_facts: Mapping[str, object] | None = None,
+    parameters: Mapping[str, Parameter] | None = None,
+) -> Prepared:
+    """Run a return. Raises the input readers' errors for invalid files and
+    :class:`~taxeroo.gifi_statements.UnsupportedItems` for books Taxeroo can't use yet;
+    everything else (missing answers, out-of-scope lines) is reported in the result."""
+    ret = read_return(return_file)
+    statements = gifi_statements.build(read_trial_balance(trial_balance_file))
+    findings = tuple(f"{f.message} ({f.source})" for f in gifi_check(statements.amounts))
+    facts = build_facts(ret, statements, extra_facts)
+    engine = Engine(
+        ruleset(), ret.tax_year, facts, parameters if parameters is not None else load_all(DATA_DIR)
+    )
+
+    def lines(spec: tuple[tuple[str, str], ...]) -> tuple[Line, ...]:
+        for rule, _ in spec:
+            engine.evaluate(rule)
+        by_rule = {t.rule: t for t in engine.trace()}
+        return tuple(Line(label, by_rule[rule]) for rule, label in spec)
+
+    sch1 = lines(SCHEDULE1_LINES)
+    t2 = lines(T2_LINES)
+    missing = sorted({key for line in (*sch1, *t2) for key in _missing(line.entry.value)})
+    end = ret.tax_year.end
+    return Prepared(
+        ret=ret,
+        statements=statements,
+        gifi_findings=findings,
+        schedule1=sch1,
+        t2=t2,
+        schedule50=schedule50.build(ret),
+        scope_problems=tuple(scope_problems(ret)),
+        missing_inputs=tuple(missing),
+        trace=tuple(engine.trace()),
+        filing_due=dates.filing_due(end),
+        balance_due=dates.balance_due(end),
+        balance_due_three_months=dates.balance_due(end, three_months=True),
+    )
+
+
+def _missing(value: Value) -> tuple[str, ...]:
+    return value.inputs if isinstance(value, MissingInput) else ()

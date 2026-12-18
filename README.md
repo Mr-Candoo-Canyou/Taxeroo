@@ -2,7 +2,7 @@
 
 Open-source corporate tax preparation software to help small Canadian corporations and non-profit organizations prepare their federal tax returns. Every calculation is traceable to its CRA source.
 
-**Status:** early development. The research is done and the code skeleton is in place; the calculation engine is being built. Nothing here is ready to use for a real return yet.
+**Status:** early development. Taxeroo can prepare a review worksheet for one kind of return, a T2 for a small Nunavut CCPC with only active business income, except Schedule 8 (capital cost allowance), which is next. Nothing here is ready to use for a real return yet.
 
 ## Principles
 
@@ -21,6 +21,15 @@ python -m pip install -e ".[dev]"
 ruff check . && ruff format --check . && mypy && pytest
 ```
 
+To prepare the fictional example return and write a review worksheet and a JSON file to `examples/nunavut-services/out/`:
+
+```sh
+taxeroo prepare examples/nunavut-services \
+  --set schedule8.cca=7200 --set schedule8.recapture=0 --set schedule8.terminal_loss=0
+```
+
+(`--set` stands in for Schedule 8 until it is built; without it, the worksheet lists those inputs as missing.) The input files are described in [docs/input-format.md](./docs/input-format.md).
+
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the ground rules. Outside contributions can't be merged yet: the contributor licence agreement there is a draft.
 
 ### Dependencies
@@ -29,7 +38,9 @@ Everything that ships with Taxeroo must be under a permissive licence or public 
 
 | Package | Used for | Ships with Taxeroo? | Licence |
 |---|---|---|---|
-| Python standard library | Everything at runtime so far | Yes | PSF License Version 2 |
+| Python standard library | Most of Taxeroo | Yes | PSF License Version 2 |
+| Jinja2 3.1.6 | The HTML review worksheet | Yes | BSD (3-clause licence text) |
+| MarkupSafe 3.0.4 | Used by Jinja2 for escaping | Yes | BSD-3-Clause |
 | setuptools | Building the package | No (build only) | MIT |
 | pytest 9.2.0 | Tests | No (development only) | MIT |
 | Ruff 0.17.8 | Linting and formatting | No (development only) | MIT |

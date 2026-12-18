@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T2 review worksheet – {{ ret.corporation.name }} – {{ ret.tax_year.end }}</title>
+<style>
+  :root { --ink: #1d1d1f; --muted: #5f6368; --rule: #d0d4d9; --soft: #f4f6f8;
+          --warn: #8a4b00; --warn-bg: #fff4e0; --bad: #9b1c1c; --bad-bg: #fdecec; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--ink); background: #fff; margin: 0 auto; max-width: 1100px; padding: 0 16px 48px; }
+  .notice { position: sticky; top: 0; background: var(--bad-bg); color: var(--bad);
+            border-bottom: 1px solid var(--bad); padding: 6px 10px; font-weight: 600; text-align: center; }
+  h1 { font-size: 18pt; margin: 18px 0 4px; }
+  h2 { font-size: 13pt; margin: 28px 0 8px; border-bottom: 2px solid var(--ink); padding-bottom: 3px; }
+  .meta { color: var(--muted); margin: 0 0 12px; }
+  dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 16px; margin: 8px 0; }
+  dl.facts dt { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 5px 6px; vertical-align: top; text-align: left; }
+  th { background: var(--soft); font-weight: 600; font-size: 9.5pt; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.line { white-space: nowrap; font-weight: 600; }
+  .how { font-size: 9pt; color: var(--muted); }
+  .how ul { margin: 2px 0 0; padding-left: 16px; }
+  .src { font-size: 8.5pt; color: var(--muted); }
+  .src a { color: inherit; }
+  .tag { display: inline-block; font-size: 8pt; padding: 0 5px; border-radius: 3px;
+         background: var(--warn-bg); color: var(--warn); border: 1px solid #e6c48f; }
+  .state { color: var(--warn); font-style: italic; }
+  .box { border: 1px solid var(--rule); background: var(--soft); padding: 8px 12px; margin: 8px 0; }
+  .box.warn { background: var(--warn-bg); border-color: #e6c48f; }
+  .box.bad { background: var(--bad-bg); border-color: var(--bad); }
+  .box ul { margin: 4px 0; padding-left: 18px; }
+  @media print {
+    body { max-width: none; padding: 0; font-size: 9.5pt; }
+    .notice { position: fixed; top: 0; left: 0; right: 0; }
+    main { margin-top: 32px; }
+    h2 { break-after: avoid; }
+    tr { break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+  @media (max-width: 700px) { .src, .how { font-size: 8pt; } td, th { padding: 4px 3px; } }
+</style>
+</head>
+<body>
+<div class="notice">Working paper: not a CRA form. Do not file.</div>
+<main>
+<h1>T2 review worksheet</h1>
+<p class="meta">Prepared by Taxeroo {{ version }} on {{ generated }}. Every amount shows how it was calculated and where the rule comes from. Enter the figures in CRA-certified software to file.</p>
+
+<dl class="facts">
+  <dt>Corporation</dt><dd>{{ ret.corporation.name }}</dd>
+  <dt>Business number (line 001)</dt><dd>{{ ret.corporation.business_number }}</dd>
+  <dt>Tax year (lines 060, 061)</dt><dd>{{ ret.tax_year.start }} to {{ ret.tax_year.end }} ({{ ret.tax_year.days }} days)</dd>
+  <dt>Province or territory (line 750)</dt><dd>{{ ret.corporation.jurisdiction }}</dd>
+</dl>
+
+{% if p.scope_problems %}
+<div class="box bad"><strong>Outside what Taxeroo can prepare yet:</strong>
+  <ul>{% for item in p.scope_problems %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.missing_inputs %}
+<div class="box warn"><strong>Missing answers.</strong> These lines can't be calculated until the return supplies:
+  <ul>{% for item in p.missing_inputs %}<li><code>{{ item }}</code></li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.gifi_findings %}
+<div class="box bad"><strong>GIFI checks failed:</strong>
+  <ul>{% for item in p.gifi_findings %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<h2>Due dates</h2>
+<dl class="facts">
+  <dt>File the return by</dt><dd>{{ p.filing_due }} (six months after the tax year-end)</dd>
+  <dt>Pay the balance by</dt><dd>{{ p.balance_due }} (two months after the year-end), or {{ p.balance_due_three_months }} (three months) for a CCPC that meets the conditions in the T2 guide's "Before you start"</dd>
+</dl>
+<p class="src">A due date on a weekend or public holiday moves to the next business day. Source: <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-before-you-start.html">T4012 (2025), Before you start</a>.</p>
+
+{% macro lines_table(rows) %}
+<table>
+  <thead><tr><th>Line</th><th>Description</th><th class="num">Amount</th><th>How it was calculated</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="line">{{ r.label }}</td>
+      <td>{{ r.description }}{% if r.basis == "inferred" %} <span class="tag" title="Formula worked out from the guide's description; the CRA's own calculation hasn't been read">inferred</span>{% endif %}</td>
+      <td class="num">{% if r.state == "amount" %}{{ r.display }}{% else %}<span class="state">{{ r.state | replace("_", " ") }}</span>{% endif %}</td>
+      <td class="how">
+        {% if r.state != "amount" %}<div>{{ r.display }}</div>{% endif %}
+        {% if r.note %}<div>{{ r.note }}</div>{% endif %}
+        {% if r.uses or r.inputs or r.parameters %}<ul>
+          {% for name, shown in r.uses %}<li><code>{{ name }}</code> = {{ shown }}</li>{% endfor %}
+          {% for name, shown in r.inputs %}<li>input <code>{{ name }}</code> = {{ shown }}</li>{% endfor %}
+          {% for use in r.parameters %}{% for s in use.segments %}<li><code>{{ use.key }}</code> = {{ s.value }} ({{ s.start }} to {{ s.end }}, {{ s.days }} days)</li>{% endfor %}{% endfor %}
+        </ul>{% endif %}
+      </td>
+      <td class="src">{% for c in r.sources %}<div><a href="{{ c.url }}">{{ c.document }}</a>, {{ c.locator }}{% if c.quote %}: “{{ c.quote }}”{% endif %}</div>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+<h2>Schedule 1: net income for income tax purposes</h2>
+{{ lines_table(schedule1) }}
+
+<h2>T2 return: taxable income, small business deduction, Part I tax, Nunavut tax and summary</h2>
+<p class="meta">Amounts are shown to the cent; the exact values are in the JSON file. A positive balance is owing, a negative one is a refund; the CRA neither charges nor refunds $2 or less.</p>
+{{ lines_table(t2) }}
+
+<h2>GIFI: Schedules 100 and 125</h2>
+<p class="meta">Whole dollars. Each item is rounded once and every total is built from the rounded items (see <code>data/gifi/README.md</code>).</p>
+{% if p.statements.adjustments %}
+<div class="box warn"><strong>Rounding adjustments</strong> made so the balance sheet balances (largest remainder):
+  <ul>{% for a in p.statements.adjustments %}<li>{{ a.code }}: exact {{ a.exact }}, rounded {{ a.rounded }}, reported {{ a.adjusted }}</li>{% endfor %}</ul></div>
+{% endif %}
+<table>
+  <thead><tr><th>Schedule</th><th>GIFI</th><th>Item</th><th class="num">Amount</th><th>Total or net line: how computed</th></tr></thead>
+  <tbody>
+  {% for g in gifi_rows %}
+    <tr><td>{{ g.schedule }}</td><td class="line">{{ g.code }}</td><td>{{ g.name }}</td><td class="num">{{ g.amount }}</td>
+      <td class="how">{% if g.code in totals %}{{ totals[g.code].formula }}{% if totals[g.code].basis == "inferred" %} <span class="tag">inferred</span>{% endif %}{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Schedule 141: GIFI additional information</h2>
+{% if schedule141 %}
+<table><thead><tr><th>Line</th><th>Answer</th></tr></thead><tbody>
+{% for line, answer in schedule141.items() %}<tr><td class="line">{{ line }}</td><td>{{ "Yes" if answer else "No" }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}
+<div class="box warn">Not answered yet: add a <code>[schedule141]</code> section to <code>return.toml</code>.</div>
+{% endif %}
+
+<h2>Schedule 50: shareholder information</h2>
+{% if p.schedule50.warnings %}<div class="box warn"><ul>{% for w in p.schedule50.warnings %}<li>{{ w }}</li>{% endfor %}</ul></div>{% endif %}
+<table><thead><tr><th>100 Name (type)</th><th>200 BN</th><th>300 SIN</th><th>350 Trust no.</th><th class="num">400 % common</th><th class="num">500 % preferred</th></tr></thead><tbody>
+{% for row in p.schedule50.rows %}
+<tr><td>{{ row.lines.get("100", "") }}</td><td>{{ row.lines.get("200", "") }}</td><td>{{ row.lines.get("300", "") }}</td><td>{{ row.lines.get("350", "") }}</td><td class="num">{{ row.lines.get("400", "") }}</td><td class="num">{{ row.lines.get("500", "") }}</td></tr>
+{% endfor %}
+</tbody></table>
+
+<p class="src">This software does not provide tax or legal advice. Check results against CRA guidance or with a qualified professional.</p>
+</main>
+</body>
+</html>

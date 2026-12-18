@@ -13,10 +13,11 @@ readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-# No runtime dependencies yet. Every runtime dependency must be under a
-# permissive licence or public domain (NIGHTLY.md, Rules: relicensing).
-# Record each one's licence in README.md ("Dependencies") when it is added.
-dependencies = []
+# Every runtime dependency must be under a permissive licence or public domain
+# (NIGHTLY.md, Rules: relicensing). Record each one's licence in README.md.
+dependencies = [
+    "Jinja2>=3.1.6,<4",  # BSD-3-Clause; pulls in MarkupSafe (BSD-3-Clause)
+]
 classifiers = [
     "Development Status :: 1 - Planning",
     "Programming Language :: Python :: 3",
@@ -35,8 +36,11 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[project.scripts]
+taxeroo = "taxeroo.cli:main"
+
 [tool.setuptools.package-data]
-taxeroo = ["py.typed"]
+taxeroo = ["py.typed", "templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
