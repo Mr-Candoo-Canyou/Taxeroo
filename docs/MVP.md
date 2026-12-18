@@ -7,7 +7,7 @@ Proposal, written 2026-12-17. It proposes the first return Taxeroo should suppor
 - Will chose the target on 2026-12-16: a T2 for a small Canadian-controlled private corporation (CCPC). Until Taxeroo is certified, its output is a complete, reviewable return whose figures are entered into certified software to file (`NIGHTLY.md`, Known constraints).
 - Every tax rule, rate and form line links to its source. The [Sources](#sources) table gives each page's edition and date. Line numbers and rates are from the **2025 T2 guide** (T4012) and CRA pages read on 2026-12-17; the build tasks re-check them for the tax year being built.
 - Where something could not be confirmed, the proposal says so. Those points are collected under [Open items](#open-items).
-- Decisions that belong to Will are marked **Decision for Will** and listed in `NIGHTLY.md` under Questions for Will, each with a recommended answer.
+- Decisions that belong to Will are marked **Decision for Will**, each with a recommended answer. *(Decided 2026-12-18: Will answered all six. Each answer is noted after its decision below, and recorded in `NIGHTLY.md` under Known constraints.)*
 - This is a software design proposal. It is not tax advice.
 
 ## Summary
@@ -48,7 +48,7 @@ Each of these is a later milestone. Keeping them out keeps the first version sma
 - **The T2 Short Return.** It is limited to CCPCs with nil net income or a loss, and to tax-exempt corporations, under further conditions ([scope note](./research/scope.md#t2-short-return)). The full T2 covers the same corporations.
 - **Non-profit corporations.** They are outside the e-filing mandate and can file on paper ([certification note](./research/certification.md#1-are-npo-corporations-outside-the-t2-e-filing-mandate)), which makes them a good second milestone, together with the T1044.
 
-**Decision for Will 1 (profile).** *Recommended: the active-business CCPC above.* The alternative is an **investment holding CCPC** whose income is interest, dividends and capital gains from securities. That needs a different set of schedules (3, 6 and Part 1 of 7, the line 604 refundable tax, and the refundable dividend tax accounts) and no SBD. If the first people who will actually use Taxeroo run holding companies, it may be the better first target; otherwise it is a natural second one.
+**Decision for Will 1 (profile).** *Recommended: the active-business CCPC above.* The alternative is an **investment holding CCPC** whose income is interest, dividends and capital gains from securities. That needs a different set of schedules (3, 6 and Part 1 of 7, the line 604 refundable tax, and the refundable dividend tax accounts) and no SBD. If the first people who will actually use Taxeroo run holding companies, it may be the better first target; otherwise it is a natural second one. *(Decided 2026-12-18: the active-business CCPC first.)*
 
 **Decision for Will 2 (first jurisdiction).** The engine treats the jurisdiction as data, but the first one needs its own research and tests. Candidates, from the CRA's rate table ([corporation tax rates][rates]):
 
@@ -59,7 +59,7 @@ Each of these is a later milestone. Keeping them out keeps the first version sma
 | British Columbia | 2% | 12% | $500,000 | No rate change listed |
 | Nova Scotia | 1.5% | 14% | $700,000 | Business limit differs from the federal one |
 
-The lower rate applies to "income eligible for the federal small business deduction" and the higher rate to "all other income" ([corporation tax rates][rates]). *Recommended:* the jurisdiction of the first real users, if Will knows it; otherwise Ontario, for reach, with a stable-rate jurisdiction added soon after as a second test of the data layout.
+The lower rate applies to "income eligible for the federal small business deduction" and the higher rate to "all other income" ([corporation tax rates][rates]). *Recommended:* the jurisdiction of the first real users, if Will knows it; otherwise Ontario, for reach, with a stable-rate jurisdiction added soon after as a second test of the data layout. *(Decided 2026-12-18: **Nunavut** first. How a Nunavut-only corporation calculates and reports territorial tax, and the effective dates of its rates, are for the line-inventory task; see [open items](#open-items).)*
 
 ---
 
@@ -84,9 +84,9 @@ The first pages of the T2 ask questions that decide which schedules are needed: 
 
 **A built-in cross-check.** The CRA states the federal result in net rates: "38% of your taxable income, 28% after the federal tax abatement", a net 15% after the general tax reduction, and a net 9% on income eligible for the SBD ([corporation tax rates][rates]). For the MVP profile, federal Part I tax should therefore come to 9% of SBD-eligible income plus 15% of the rest. The engine computes the lines one by one and the tests check them against this total (see [section 7](#7-testing)). The general tax reduction's own rate was not in the guide text read, so it is left to the line-inventory task rather than inferred from these figures.
 
-**Decision for Will 3 (CCA).** *Recommended: include Schedule 8 as the last MVP step, for a few common classes.* Almost every operating business owns some equipment, so a T2 without CCA is incomplete for most users. But the date-dependent rules above make it the largest single piece of the MVP, so it comes after everything else works. The alternative is to defer it and let users enter CCA from their own calculation, which would break the "every number is traceable" goal for that line.
+**Decision for Will 3 (CCA).** *Recommended: include Schedule 8 as the last MVP step, for a few common classes.* Almost every operating business owns some equipment, so a T2 without CCA is incomplete for most users. But the date-dependent rules above make it the largest single piece of the MVP, so it comes after everything else works. The alternative is to defer it and let users enter CCA from their own calculation, which would break the "every number is traceable" goal for that line. *(Decided 2026-12-18: Schedule 8 is in the MVP.)*
 
-**Decision for Will 4 (tax year).** *Recommended: tax years ending in 2026*, which are filed in 2027 (due six months after year-end; [scope note](./research/scope.md#deadlines)). Build first against the 2025 guide, the latest read, and update when the CRA publishes the 2026 edition. Because rates are dated data, earlier years can be added later for testing against past returns.
+**Decision for Will 4 (tax year).** *Recommended: tax years ending in 2026*, which are filed in 2027 (due six months after year-end; [scope note](./research/scope.md#deadlines)). Build first against the 2025 guide, the latest read, and update when the CRA publishes the 2026 edition. Because rates are dated data, earlier years can be added later for testing against past returns. *(Decided 2026-12-18: tax years ending in 2026.)*
 
 ---
 
@@ -230,7 +230,7 @@ Why Python: decimal arithmetic and TOML are built in; the Canadian projects clos
 - **Rust.** Strong types and fast, can compile to WebAssembly for a browser version. Fewer likely contributors, and slower to write rules in.
 - **Haskell**, as in canadian-income-tax. Its code is GPL, so under the relicensing rule it could only be a separate module anyway ([prior-art note](./research/prior-art.md#6-licence-compatibility-with-taxeroo)). Little reason to share its language.
 
-**Decision for Will 5 (stack and formats).** *Recommended: Python, with TOML for the return file and the `data/` parameter files, and a trial-balance CSV.*
+**Decision for Will 5 (stack and formats).** *Recommended: Python, with TOML for the return file and the `data/` parameter files, and a trial-balance CSV.* *(Decided 2026-12-18: Python and these formats, as recommended. Will is open to suggestions on the language.)*
 
 ---
 
@@ -243,7 +243,7 @@ Every calculation gets tests, using CRA worked examples where they exist (`NIGHT
 3. **GIFI validity checks** from RC4088's list of required items, plus a check that assets equal liabilities plus equity in the balance sheet ([RC4088][rc4088]).
 4. **End-to-end fictional returns.** A few complete returns for fictional corporations, each worked by hand line by line with citations, then reviewed separately before they become regression tests. Never real taxpayer data.
 
-**Decision for Will 6 (cross-checking).** *Question:* can Will, or someone he knows, run the fictional test returns through CRA-certified T2 software, for example a free trial or an accountant's copy? Comparing results with a certified product is the strongest check available, since the CRA publishes few worked examples for these lines. The certified product's results would be recorded only as expected figures for fictional data, and only if its licence allows that use.
+**Decision for Will 6 (cross-checking).** *Question:* can Will, or someone he knows, run the fictional test returns through CRA-certified T2 software, for example a free trial or an accountant's copy? Comparing results with a certified product is the strongest check available, since the CRA publishes few worked examples for these lines. The certified product's results would be recorded only as expected figures for fictional data, and only if its licence allows that use. *(2026-12-18: Will expects to be able to do this eventually.)*
 
 ---
 
@@ -251,19 +251,19 @@ Every calculation gets tests, using CRA worked examples where they exist (`NIGHT
 
 The build tasks are added to `NIGHTLY.md` under Up next, in this order. Each is sized for about one session.
 
-1. **T2 line inventory** (research; does not wait for Will's answers): every line in the MVP profile with its source, filling the gaps found tonight.
-2. **Project skeleton** (existing task; waits for Will's answers to decisions 4–5).
+1. **T2 line inventory**: every line in the MVP profile with its source, filling the gaps found tonight.
+2. **Project skeleton** (existing task; decisions 4–5 answered on 2026-12-18).
 3. **GIFI table** from RC4088 Appendix A, with validity checks.
 4. **Input format**: parse and validate `return.toml` and `trial-balance.csv`, with a fictional example.
 5. **Engine core**: rules, dated parameters with proration by days, missing-input handling, trace.
 6. **GIFI Schedules 100, 125 and 141.**
 7. **Schedules 1 and 7.**
 8. **Federal Part I tax**: lines 300–360, 400–430, 550–700.
-9. **First jurisdiction's tax** (decision 2).
+9. **Nunavut territorial tax** (decision 2).
 10. **Schedule 50.**
 11. **Outputs**: worksheet, JSON, and the GIFI file if a documented layout is found.
 12. **Schedule 8 (CCA)** (decision 3).
-13. **End-to-end fictional returns** and, if possible, a certified-software cross-check (decision 6).
+13. **End-to-end fictional returns** and a certified-software cross-check (decision 6).
 
 When this is done, Taxeroo produces a complete, checked return for the simplest taxable CCPC, and the next milestones (investment income, losses, non-profits on paper, a second jurisdiction) extend it without changing its structure.
 
@@ -274,8 +274,7 @@ When this is done, Taxeroo produces a complete, checked return for the simplest 
 - **The general tax reduction (line 638):** the guide says to calculate it "on page 5" ([T4012, ch. 7][t4012-ch7]); that calculation and its rate were not in the text read.
 - **Schedule 1 line numbers** for the common additions and deductions: the guide's chapter says lines "101 to 132 and 401 to 418" hold "the most common additions and subtractions" but the individual lines were not read word for word ([T4012, ch. 3][t4012-ch3]).
 - **The summary section** after line 700 (instalments, balance owing, refund) and the rounding rule for T2 lines.
-- **Provincial and territorial tax for a single jurisdiction**: the provincial section of [T4012, ch. 8][t4012-ch8] was only read in summary tonight. It reportedly names Schedule 500 for Ontario and no separate schedule for Nunavut; neither is confirmed.
-- **Which jurisdiction has the most corporations** in scope. The suggestion of Ontario for reach rests on its population, not on a corporation count.
+- **Provincial and territorial tax for a single jurisdiction**: the provincial section of [T4012, ch. 8][t4012-ch8] was only read in summary tonight. It reportedly names Schedule 500 for Ontario and no separate schedule for Nunavut; neither is confirmed. Since Nunavut is now the first jurisdiction, the Nunavut part comes first.
 - **IC97-2 and the worksheet**: whether a non-filed review worksheet, or a filled copy of the CRA's own T2 PDF, falls under IC97-2 ([certification note](./research/certification.md#open-items-to-verify)).
 - **A documented GIFI import layout** (`.gfi` or CSV) accepted by certified software, and whether TaxCycle and Intuit's T2 products are on the CRA's certified list.
 - **Schedule 8 rules for 2026**: the accelerated investment incentive page was read only in part, and any changes proposed after its last update (2025-07-21) were not checked ([Accelerated investment incentive][aii]).
