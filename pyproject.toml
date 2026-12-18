@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[build-system]
+# setuptools: MIT (package metadata, checked 2026-12-18).
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taxeroo"
+version = "0.0.1"
+description = "Open-source T2 preparation for small Canadian corporations, with every number traced to its CRA source."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# No runtime dependencies yet. Every runtime dependency must be under a
+# permissive licence or public domain (NIGHTLY.md, Rules: relicensing).
+# Record each one's licence in README.md ("Dependencies") when it is added.
+dependencies = []
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Programming Language :: Python :: 3",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.optional-dependencies]
+# Development tools only: never distributed with Taxeroo.
+# Exact versions keep CI reproducible; update them deliberately.
+dev = [
+    "pytest==9.2.0",  # MIT
+    "ruff==0.17.8",   # MIT
+    "mypy==2.5.0",    # MIT (pulls in pathspec, MPL-2.0)
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+taxeroo = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+    "PT",       # pytest style
+    "DTZ",      # naive datetimes
+    "CPY",      # copyright/licence header
+]
+preview = true  # needed for CPY001
+
+[tool.ruff.lint.flake8-copyright]
+# Every source file carries the SPDX header (NIGHTLY.md, Rules).
+notice-rgx = "SPDX-License-Identifier: GPL-3\\.0-or-later"
+min-file-size = 1
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]

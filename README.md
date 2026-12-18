@@ -2,7 +2,7 @@
 
 Open-source corporate tax preparation software to help small Canadian corporations and non-profit organizations prepare their federal tax returns. Every calculation is traceable to its CRA source.
 
-**Status:** early research. Nothing here is ready to use for a real return yet.
+**Status:** early development. The research is done and the code skeleton is in place; the calculation engine is being built. Nothing here is ready to use for a real return yet.
 
 ## Principles
 
@@ -10,6 +10,32 @@ Open-source corporate tax preparation software to help small Canadian corporatio
 - **Tested:** every calculation has tests, using CRA worked examples where they exist.
 - **Data, not code:** rates and thresholds that change by year or province live in versioned data files.
 - **Honest about limits:** most corporations must file the T2 [electronically, using CRA-certified software](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return.html). Taxeroo plans to get certified and offer e-filing in the future. Until then, it prepares complete returns for review, and their figures are entered into certified software to file. Corporations outside the e-filing mandate, such as non-profits exempt from tax under section 149, can file on paper.
+
+## Development
+
+Taxeroo is written in Python (3.12 or later). Tax rates and thresholds live in [`data/`](./data/README.md) as dated, cited values. To set up and run the checks:
+
+```sh
+python -m venv .venv && . .venv/bin/activate
+python -m pip install -e ".[dev]"
+ruff check . && ruff format --check . && mypy && pytest
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the ground rules. Outside contributions can't be merged yet: the contributor licence agreement there is a draft.
+
+### Dependencies
+
+Everything that ships with Taxeroo must be under a permissive licence or public domain, so that Taxeroo can be relicensed if CRA certification needs it. Licences below are from each package's own metadata.
+
+| Package | Used for | Ships with Taxeroo? | Licence |
+|---|---|---|---|
+| Python standard library | Everything at runtime so far | Yes | PSF License Version 2 |
+| setuptools | Building the package | No (build only) | MIT |
+| pytest 9.2.0 | Tests | No (development only) | MIT |
+| Ruff 0.17.8 | Linting and formatting | No (development only) | MIT |
+| mypy 2.5.0 | Type checking | No (development only) | MIT; it installs pathspec, which is MPL-2.0 |
+
+No GPL or AGPL modules from other projects are included.
 
 ## How work happens here
 
