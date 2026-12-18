@@ -4,7 +4,7 @@
 Keys:
 
 - ``gifi.<code>``: the GIFI amount as filed (whole dollars, RC4088 signs), as a Decimal.
-- ``schedule1.meals_and_entertainment``, ``schedule1.other_additions``,
+- ``schedule1.meals_and_entertainment``, ``schedule1.club_dues``, ``schedule1.other_additions``,
   ``schedule1.other_deductions``: totals of the user's Schedule 1 adjustments. Present only
   when the user entered at least one of that kind, so a rule can tell "none entered" from 0.
 - ``status.<answer>``: the five status answers.
@@ -25,6 +25,7 @@ from taxeroo.inputs import ReturnFile
 
 _ADJUSTMENT_FACTS = {
     "meals_and_entertainment": "schedule1.meals_and_entertainment",
+    "club_dues": "schedule1.club_dues",
     "other_addition": "schedule1.other_additions",
     "other_deduction": "schedule1.other_deductions",
 }

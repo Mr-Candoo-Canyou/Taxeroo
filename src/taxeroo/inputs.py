@@ -46,7 +46,9 @@ SHAREHOLDER_IDENTIFIERS = {
     "trust_number": (re.compile(r"^T\d{8}$"), {"trust"}),
 }
 
-ADJUSTMENT_KINDS = frozenset({"meals_and_entertainment", "other_addition", "other_deduction"})
+ADJUSTMENT_KINDS = frozenset(
+    {"meals_and_entertainment", "club_dues", "other_addition", "other_deduction"}
+)
 
 #: T4012 ch. 1, line 001: "The BN (business number) is a 15-character number composed of
 #: three parts": nine characters that "identify your business", "RC", which "identifies the

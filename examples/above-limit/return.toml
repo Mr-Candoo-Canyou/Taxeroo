@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing: income above the business limit, a reaccelerated
+# investment incentive addition and a non-arm's-length addition. No real corporation,
+# person or business number. Expected results: expected.md and expected.toml.
+format_version = 1
+
+[corporation]
+name = "Example Arctic Logistics Ltd."     # fictional
+business_number = "000000000RC0002"       # fictional
+jurisdiction = "NU"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+
+[[shareholders]]
+name = "Shareholder C (fictional)"
+kind = "individual"
+common_shares_percent = 100
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"
+amount = 8000.00
+note = "Client meals, account 6420"
+
+[schedule141]
+person_identified = true
+has_accounting_designation = true
+connected_with_corporation = false
+involvement = ["review_engagement_report"]
+reservation = false
+notes_prepared = true
+subsequent_events = false
+assets_reevaluated = false
+contingent_liabilities = false
+commitments = false
+joint_venture_or_partnership_investments = false
+impairment_or_fair_value_changes = false
+derecognized_financial_instruments = false
+hedge_accounting_applied = false
+hedge_accounting_discontinued = false
+opening_equity_adjusted = false
+
+[schedule8]
+
+[[schedule8.classes]]
+class = "10"                               # trucks, 30%
+opening_ucc = 140000.00
+property_remaining = true
+
+[[schedule8.classes.additions]]
+description = "New light delivery van (fictional)"
+cost = 90000.00
+acquired = 2026-04-01
+available_for_use = 2026-04-01
+incentive_conditions_met = true            # new, bought at arm's length: RIIP
+
+[[schedule8.classes]]
+class = "8"                                # equipment, 20%
+opening_ucc = 50000.00
+property_remaining = true
+
+[[schedule8.classes.additions]]
+description = "Used forklift bought from the shareholder's other company, which had bought it 3 months earlier (fictional)"
+cost = 12000.00
+acquired = 2026-06-01
+available_for_use = 2026-06-01
+incentive_conditions_met = false           # non-arm's length: neither incentive
+
+[[schedule8.classes.dispositions]]
+description = "Old pallet racking (fictional)"
+proceeds = 2000.00
+
+[payments]
+instalments = 70000.00

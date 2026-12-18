@@ -80,8 +80,13 @@ def test_business_number_may_have_spaces(tmp_path: Path) -> None:
         ("instalments = 6000.00", "instalments = -1", "zero or more"),
         ("instalments = 6000.00", "instalments = 6000.001", "two decimal places"),
         ("amount = 2400.00", "amount = 0", "more than zero"),
-        ('kind = "other_addition"', 'kind = "other_thing"', "must be one of"),
-        ('note = "Golf club membership dues, account 6810"\n', "", "note must be non-empty"),
+        ('kind = "club_dues"', 'kind = "other_thing"', "must be one of"),
+        (
+            'kind = "club_dues"                         # Schedule 1 line 120\namount = 350.00\n'
+            'note = "Golf club membership dues, account 6810"',
+            'kind = "other_addition"\namount = 350.00',
+            "note must be non-empty",
+        ),
         ("common_shares_percent = 40", "common_shares_percent = 41", "101% of the common"),
         ("common_shares_percent = 40", "common_shares_percent = 140", "between 0 and 100"),
         ("common_shares_percent = 40", "", "give common_shares_percent"),

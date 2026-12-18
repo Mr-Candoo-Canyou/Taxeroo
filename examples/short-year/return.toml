@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing: a short tax year (a change of year-end), so the business
+# limit and CCA are prorated, and a terminal loss. No real corporation, person or business
+# number. Expected results: expected.md and expected.toml.
+format_version = 1
+
+[corporation]
+name = "Example Tundra Crafts Ltd."        # fictional
+business_number = "000000000RC0003"       # fictional
+jurisdiction = "NU"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-08-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+
+[[shareholders]]
+name = "Shareholder D (fictional)"
+kind = "individual"
+common_shares_percent = 50
+
+[[shareholders]]
+name = "Shareholder E (fictional)"
+kind = "individual"
+common_shares_percent = 50
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"
+amount = 3000.00
+
+[schedule8]
+
+[[schedule8.classes]]
+class = "8"
+opening_ucc = 20000.00
+property_remaining = true
+
+[[schedule8.classes]]
+class = "10"
+opening_ucc = 8000.00
+property_remaining = false                 # the only vehicle was sold
+
+[[schedule8.classes.dispositions]]
+description = "Delivery van (fictional)"
+proceeds = 5000.00
+
+[payments]
+instalments = 40000.00

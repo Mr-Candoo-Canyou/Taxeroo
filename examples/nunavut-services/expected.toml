@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Expected results, worked by hand (expected.md) and checked by an independent
+# calculation that didn't see Taxeroo's code (2026-12-18). Amounts are exact values
+# rounded to the cent, halves up; GIFI amounts are whole dollars.
+
+[lines]
+"sch1.amount_a" = "67590.00"
+"sch1.line_101" = "9500.00"
+"sch1.line_104" = "6000.00"
+"sch1.line_120" = "350.00"
+"sch1.line_121" = "1200.00"
+"sch1.line_500" = "17050.00"
+"sch1.amount_b" = "84640.00"
+"sch8.cca" = "7200.00"
+"sch1.line_403" = "7200.00"
+"sch8.terminal_loss" = "0.00"
+"sch1.line_404" = "0.00"
+"sch1.line_510" = "7200.00"
+"t2.line_300" = "77440.00"
+"t2.line_360" = "77440.00"
+"t2.line_400" = "77440.00"
+"t2.line_410" = "500000.00"
+"t2.sbd_base" = "77440.00"
+"t2.line_430" = "14713.60"
+"t2.line_550" = "29427.20"
+"t2.line_608" = "7744.00"
+"t2.line_638" = "0.00"
+"t2.line_700" = "6969.60"
+"t2.line_760" = "2323.20"
+"t2.line_770" = "9292.80"
+"t2.line_840" = "6000.00"
+"t2.balance" = "3292.80"
+
+[gifi]
+"9999" = 67590
+"2599" = 107391
+"2621" = 6201

@@ -19,6 +19,10 @@ Per class (Schedule 8 columns, from the 2025 T4012's examples):
 Not supported yet (Unsupported): other classes; dispositions larger than the year's other
 additions when there are AIIP or RIIP additions (how the excess reduces B and B.1 isn't
 settled in the text read); adjustments, assistance and transfers (columns 6 to 8).
+
+Not handled yet: exceptions to the half-year rule in Regulation 1100(2.2), such as some
+property acquired from a non-arm's-length person who had held it for a period before the
+transfer. The half-year rule is applied to every addition that is neither AIIP nor RIIP.
 """
 
 from __future__ import annotations

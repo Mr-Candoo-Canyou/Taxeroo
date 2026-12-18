@@ -37,8 +37,8 @@ def make_engine(
 
 
 def test_example_worked_by_hand(ret: ReturnFile) -> None:
-    """Net income 67,590 (GIFI 9999) + income taxes 9,500 + amortization 6,000 + half of
-    2,400 meals (1,200) + club dues 350 (other additions) - CCA 7,200 = 77,440."""
+    """Net income 67,590 (GIFI 9999) + income taxes 9,500 + amortization 6,000 + club dues
+    350 (line 120) + half of 2,400 meals (1,200) - CCA 7,200 = 77,440."""
     e = make_engine(ret)
     expected = {
         "sch1.amount_a": 67590,
@@ -47,8 +47,9 @@ def test_example_worked_by_hand(ret: ReturnFile) -> None:
         "sch1.line_104": 6000,
         "sch1.line_106": 0,
         "sch1.line_107": 0,
+        "sch1.line_120": 350,
         "sch1.line_121": 1200,
-        "sch1.line_199": 350,
+        "sch1.line_199": 0,
         "sch1.line_500": 17050,
         "sch1.amount_b": 84640,
         "sch1.line_403": 7200,

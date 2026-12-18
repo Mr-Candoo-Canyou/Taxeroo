@@ -60,6 +60,7 @@ SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
     ("sch1.line_104", "104"),
     ("sch1.line_106", "106"),
     ("sch1.line_107", "107"),
+    ("sch1.line_120", "120"),
     ("sch1.line_121", "121"),
     ("sch1.line_199", "199"),
     ("sch1.line_500", "500"),

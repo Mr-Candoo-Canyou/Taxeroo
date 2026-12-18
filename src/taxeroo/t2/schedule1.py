@@ -18,7 +18,7 @@ from decimal import Decimal
 from taxeroo.engine import Context, RuleSet
 from taxeroo.t2.sources import rc4088, sch1, t4012
 
-ADDITIONS = ("101", "102", "104", "106", "107", "121", "199")
+ADDITIONS = ("101", "102", "104", "106", "107", "120", "121", "199")
 DEDUCTIONS = ("403", "404", "499")
 
 
@@ -113,6 +113,17 @@ def register(rules: RuleSet) -> None:
     )
     def line_107(ctx: Context) -> Decimal:
         return ctx.amount("sch8.recapture")
+
+    @rules.rule(
+        "sch1.line_120",
+        "Non-deductible club dues and fees",
+        sources=[sch1("line 120", "Non-deductible club dues and fees")],
+        note="The amount the user enters as club_dues in return.toml.",
+    )
+    def line_120(ctx: Context) -> Decimal:
+        if ctx.has_input("schedule1.club_dues"):
+            return _fact(ctx, "schedule1.club_dues")
+        return Decimal(0)
 
     @rules.rule(
         "sch1.line_121",

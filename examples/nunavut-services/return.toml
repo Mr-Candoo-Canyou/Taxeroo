@@ -36,7 +36,7 @@ amount = 2400.00
 note = "Client meals, account 6420"
 
 [[schedule1.adjustments]]
-kind = "other_addition"
+kind = "club_dues"                         # Schedule 1 line 120
 amount = 350.00
 note = "Golf club membership dues, account 6810"
 

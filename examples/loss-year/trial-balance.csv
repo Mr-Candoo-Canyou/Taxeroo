@@ -1,0 +1,15 @@
+account_number,account_name,gifi_code,balance
+1000,Bank chequing,1002,12100.00
+1200,Accounts receivable,1062,15000.00
+1500,Vehicle,1742,12000.00
+1510,Accumulated amortization - vehicle,1743,-6000.00
+2000,Accounts payable,2621,-9000.00
+2500,Due to shareholder,2781,-40000.00
+3000,Common shares,3500,-100.00
+3100,Retained earnings - opening,3660,-5000.00
+4000,Design fees,8000,-120000.00
+5000,Salaries,9066,110000.00
+5100,Rent,8911,18000.00
+5200,Software subscriptions,9150,9000.00
+6420,Meals and entertainment,8523,1000.00
+6700,Amortization,8670,3000.00

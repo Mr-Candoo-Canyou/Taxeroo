@@ -89,7 +89,7 @@ All from [T4012 ch. 4][t4012-ch4] (text unless marked).
 | 428 | Business limit after assignment | "Deduct from line 426 the amount you assign and enter the result on line 428." | No assignment in the MVP, so = line 426. |
 | 430 | Small business deduction | "Multiply the least of lines 400, 405, 410, and 428 by 19%." "Enter the result on line 430 and at amount L on page 8 of the return." | |
 
-**Schedule 7 (open):** for a CCPC whose only income is active business income, line 400 should equal net income for tax purposes (line 300) **(inferred)**, but the Schedule 7 form, which shows how active business income is built, could not be read. The Schedules 1 and 7 task should treat line 400 = line 300 as a checked assumption (the engine flags any input that would break it, such as interest income) until the form is read.
+**Schedule 7 (open):** for a CCPC whose only income is active business income, line 400 should equal net income for tax purposes (line 300), or nil when that is a loss **(inferred; the rule uses max(line 300, 0))**, but the Schedule 7 form, which shows how active business income is built, could not be read. The Schedules 1 and 7 task should treat line 400 = line 300 as a checked assumption (the engine flags any input that would break it, such as interest income) until the form is read.
 
 ---
 

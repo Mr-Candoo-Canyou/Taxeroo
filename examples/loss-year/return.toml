@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing: a loss year, so no tax and the instalments come back.
+# No real corporation, person or business number. Expected results: expected.md and
+# expected.toml.
+format_version = 1
+
+[corporation]
+name = "Example Polar Design Inc."         # fictional
+business_number = "000000000RC0004"       # fictional
+jurisdiction = "NU"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+
+[[shareholders]]
+name = "Shareholder F (fictional)"
+kind = "individual"
+common_shares_percent = 100
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"
+amount = 1000.00
+
+[schedule8]
+
+[[schedule8.classes]]
+class = "10"                               # the company car, 30%
+opening_ucc = 6000.00
+property_remaining = true
+
+[payments]
+instalments = 2000.00
