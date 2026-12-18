@@ -21,10 +21,13 @@ taxable_capital_over_10_million = false
 
 [[shareholders]]                           # Schedule 50
 name = "Shareholder A (fictional)"
+kind = "individual"
 common_shares_percent = 60
 
 [[shareholders]]
 name = "Shareholder B (fictional)"
+kind = "corporation"
+business_number = "NR"                     # not registered (fictional)
 common_shares_percent = 40
 
 [[schedule1.adjustments]]

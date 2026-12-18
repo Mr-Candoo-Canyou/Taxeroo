@@ -37,6 +37,15 @@ JURISDICTIONS = frozenset(
 #: Jurisdictions Taxeroo can calculate so far (NIGHTLY.md: Nunavut first).
 SUPPORTED_JURISDICTIONS = frozenset({"NU"})
 
+SHAREHOLDER_KINDS = frozenset({"individual", "corporation", "partnership", "trust"})
+#: Schedule 50 (T2 SCH 50 E (19)): line 200 "9 digits, 2 letters, and 4 digits. If not
+#: registered, enter "NR""; line 300 "9 digits"; line 350 "T followed by 8 digits".
+SHAREHOLDER_IDENTIFIERS = {
+    "business_number": (re.compile(r"^(\d{9}[A-Z]{2}\d{4}|NR)$"), {"corporation", "partnership"}),
+    "social_insurance_number": (re.compile(r"^\d{9}$"), {"individual"}),
+    "trust_number": (re.compile(r"^T\d{8}$"), {"trust"}),
+}
+
 ADJUSTMENT_KINDS = frozenset({"meals_and_entertainment", "other_addition", "other_deduction"})
 
 #: T4012 ch. 1, line 001: "The BN (business number) is a 15-character number composed of
@@ -77,8 +86,13 @@ class Status:
 @dataclass(frozen=True)
 class Shareholder:
     name: str
+    kind: str  # individual, corporation, partnership or trust
     common_shares_percent: Decimal
     preferred_shares_percent: Decimal
+    #: At most one of business_number (or partnership account number), social_insurance_number
+    #: and trust_number: Schedule 50 says "Provide only one number ... per shareholder."
+    identifier_kind: str | None = None
+    identifier: str | None = None
 
 
 @dataclass(frozen=True)
@@ -312,16 +326,42 @@ def read_return(path: Path) -> ReturnFile:
     for i, entry in enumerate(entries):
         where = f"shareholders[{i}]"
         sh = p.table(where, entry)
-        p.keys(where, sh, {"name"}, {"common_shares_percent", "preferred_shares_percent"})
+        p.keys(
+            where,
+            sh,
+            {"name", "kind"},
+            {"common_shares_percent", "preferred_shares_percent"} | set(SHAREHOLDER_IDENTIFIERS),
+        )
         if sh and not sh.keys() & {"common_shares_percent", "preferred_shares_percent"}:
             p.add(f"{where}: give common_shares_percent, preferred_shares_percent or both")
+        kind = p.text(f"{where}.kind", sh.get("kind"))
+        if kind and kind not in SHAREHOLDER_KINDS:
+            p.add(f"{where}.kind must be one of {sorted(SHAREHOLDER_KINDS)}")
+        given = sorted(sh.keys() & set(SHAREHOLDER_IDENTIFIERS))
+        identifier_kind = identifier = None
+        if len(given) > 1:
+            p.add(f'{where}: "Provide only one number" (Schedule 50); found {given}')
+        elif given:
+            identifier_kind = given[0]
+            identifier = p.text(f"{where}.{identifier_kind}", sh[identifier_kind]).replace(" ", "")
+            pattern, kinds = SHAREHOLDER_IDENTIFIERS[identifier_kind]
+            if identifier and not pattern.match(identifier):
+                p.add(
+                    f"{where}.{identifier_kind} {identifier!r} doesn't match Schedule 50's format"
+                )
+            if kind in SHAREHOLDER_KINDS and kind not in kinds:
+                label = identifier_kind.replace("_", " ")
+                p.add(f"{where}: a {label} isn't used for a shareholder of kind {kind!r}")
         shareholders.append(
             Shareholder(
                 p.text(f"{where}.name", sh.get("name")),
+                kind,
                 p.percent(f"{where}.common_shares_percent", sh.get("common_shares_percent", 0)),
                 p.percent(
                     f"{where}.preferred_shares_percent", sh.get("preferred_shares_percent", 0)
                 ),
+                identifier_kind,
+                identifier,
             )
         )
     for kind in ("common", "preferred"):

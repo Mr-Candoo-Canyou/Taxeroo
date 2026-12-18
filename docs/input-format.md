@@ -27,6 +27,7 @@ taxable_capital_over_10_million = false
 
 [[shareholders]]
 name = "Shareholder A (fictional)"
+kind = "individual"
 common_shares_percent = 60
 
 [[schedule1.adjustments]]
@@ -46,7 +47,7 @@ instalments = 6000.00
 | `corporation.jurisdiction` | yes | Line 750: the province or territory of the permanent establishment, as a two-letter code (`AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `NT`, `NU`, `ON`, `PE`, `QC`, `SK`, `YT`) |
 | `tax_year.start`, `tax_year.end` | yes | Lines 060 and 061, as dates. The end can't be before the start, and the year can't be longer than 371 days: "A fiscal period cannot be longer than 53 weeks (371 days)" ([T4012, ch. 1][t4012-ch1]) |
 | `status.*` | yes | Five true-or-false answers that decide whether the return fits what Taxeroo can prepare (see below) |
-| `[[shareholders]]` | no | Schedule 50: one entry per shareholder holding 10% or more, with `name` and `common_shares_percent` and/or `preferred_shares_percent` (0 to 100 each; at most 100 in total for each class) |
+| `[[shareholders]]` | no | Schedule 50: one entry per shareholder, with `name`, `kind` (`individual`, `corporation`, `partnership` or `trust`, shown in brackets after the name on line 100), `common_shares_percent` and/or `preferred_shares_percent` (0 to 100 each; at most 100 in total for each class), and at most one of `business_number` (line 200: 9 digits, 2 letters and 4 digits, or `NR` if not registered; also for a partnership account number), `social_insurance_number` (line 300: 9 digits) or `trust_number` (line 350: `T` and 8 digits), as the form says: "Provide only one number ... per shareholder". Only shareholders holding 10% or more of either class go on Schedule 50 |
 | `[[schedule1.adjustments]]` | no | Schedule 1 adjustments that can't be read from the books. `kind` is `meals_and_entertainment` (the amount subject to the 50% limit), `other_addition` or `other_deduction`; `amount` is more than zero, in dollars and cents; `note` explains it and is required for the `other_` kinds |
 | `payments.instalments` | yes | Line 840: tax instalments paid for the year, zero or more |
 
