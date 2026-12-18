@@ -11,6 +11,7 @@ amounts are already whole dollars.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -27,6 +28,7 @@ from taxeroo.engine import (
     Value,
 )
 from taxeroo.prepare import Line, Prepared
+from taxeroo.t2.schedule4 import YearRow
 
 JSON_FORMAT = "taxeroo-results/1"
 
@@ -53,6 +55,17 @@ def exact(value: Decimal) -> str:
 def money(value: Decimal) -> str:
     """Dollars and cents with thousands separators, for display only."""
     return f"{value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP):,}"
+
+
+def _year_row(y: YearRow, fmt: Callable[[Decimal], str]) -> dict[str, str]:
+    """One row of a balance-by-year-of-origin table (Schedules 2 and 4, Part 6)."""
+    return {
+        "year_end": y.year_end.isoformat(),
+        "opening": fmt(y.opening),
+        "expired": fmt(y.expired),
+        "applied": fmt(y.applied),
+        "closing": fmt(y.closing),
+    }
 
 
 def _citation(c: Citation) -> dict[str, str]:
@@ -119,6 +132,7 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
         "lines": {
             "schedule8": {line.entry.rule: {"column": line.label} for line in prepared.schedule8},
             "schedule1": {line.entry.rule: {"line": line.label} for line in prepared.schedule1},
+            "schedule2": {line.entry.rule: {"line": line.label} for line in prepared.schedule2},
             "schedule4": {line.entry.rule: {"line": line.label} for line in prepared.schedule4},
             "t2": {line.entry.rule: {"line": line.label} for line in prepared.t2},
         },
@@ -136,16 +150,8 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
             ],
             "findings": list(prepared.gifi_findings),
         },
-        "schedule4_by_year_of_origin": [
-            {
-                "year_end": y.year_end.isoformat(),
-                "opening": exact(y.opening),
-                "expired": exact(y.expired),
-                "applied": exact(y.applied),
-                "closing": exact(y.closing),
-            }
-            for y in prepared.schedule4_years
-        ],
+        "schedule2_by_year_of_origin": [_year_row(y, exact) for y in prepared.schedule2_years],
+        "schedule4_by_year_of_origin": [_year_row(y, exact) for y in prepared.schedule4_years],
         "schedule8_classes": [
             {
                 "class": c.number,
@@ -220,17 +226,10 @@ def worksheet_html(prepared: Prepared, generated: dt.date | None = None) -> str:
             for c in prepared.schedule8_classes
         ],
         schedule1=[view(line) for line in prepared.schedule1],
+        schedule2=[view(line) for line in prepared.schedule2],
+        schedule2_years=[_year_row(y, money) for y in prepared.schedule2_years],
         schedule4=[view(line) for line in prepared.schedule4],
-        schedule4_years=[
-            {
-                "year_end": y.year_end.isoformat(),
-                "opening": money(y.opening),
-                "expired": money(y.expired),
-                "applied": money(y.applied),
-                "closing": money(y.closing),
-            }
-            for y in prepared.schedule4_years
-        ],
+        schedule4_years=[_year_row(y, money) for y in prepared.schedule4_years],
         t2=[view(line) for line in prepared.t2],
         gifi_rows=gifi_rows,
         totals={t.code: t for t in statements.totals},

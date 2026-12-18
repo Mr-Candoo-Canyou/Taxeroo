@@ -98,6 +98,26 @@ proceeds = 300.00               # proceeds of disposition, but not more than its
 
 `from_non_arms_length` and `seller_owned_since` apply Regulations 1100(2.2): property bought from a person the corporation doesn't deal with at arm's length, which that person had owned continuously as depreciable property "from a day that was at least 364 days before the end of the taxation year" in which the corporation acquired it, is outside the half-year rule. Taxeroo checks the date. The rule's other cases (reorganizations, and property already under these rules for the seller) aren't handled yet. The calculation is described in `src/taxeroo/t2/schedule8.py` and `docs/research/t2-lines.md`, section 8.
 
+### `[schedule2]`: charitable donations
+
+Optional until answered: without it, line 311 is missing input, and so is net income if the books show donations (GIFI 8522). `donations_made` and `apply` are required; `[[schedule2.carried_forward]]` lists unused donations by year of origin (Schedule 2, Part 6) and is left out when there are none.
+
+```toml
+[schedule2]
+donations_made = 3000.00        # line 210: charitable donations made this year
+apply = "maximum"               # or an amount, for line 260 (line 311 of the T2)
+
+[[schedule2.carried_forward]]
+year_end = 2024-12-31           # end of the tax year in which the gifts were made
+balance = 1000.00               # unused at the end of last year
+```
+
+- `donations_made` also goes on line 112 of Schedule 1, which adds it back to net income, as the form says: "include this amount on line 112 of Schedule 1". This assumes the books deducted those gifts, usually as GIFI 8522, Donations. If the books deducted other amounts as donations (a sponsorship, or a gift to someone who isn't a qualified donee), classify them correctly or add them back with an `other_addition`.
+- `apply = "maximum"` claims amount 2H: the least of the donations available, 75% of net income for tax purposes ("The maximum amount of charitable donations that a corporation can deduct is equal to 75% of its net income (line 300)"), and net income itself, never less than zero, since "you cannot claim donations to create or increase a loss" ([T4012, ch. 3][t4012-ch3], line 311). An amount claims that much instead; more than the maximum makes line 311 unsupported. Donations are used "in the order they were made (first-in, first-out rule)".
+- When both `[schedule2]` and `[schedule4]` say `"maximum"`, donations are claimed first and losses take what is left of net income, because donations expire sooner (5 tax years against 20). Enter amounts to choose differently.
+- Balances from a tax year ending more than 5 years before this year-end are treated as expired (line 239): "you can carry forward unused charitable donations and claim them in any of the five following tax years". As for losses, counting by dates assumes 12-month tax years in between.
+- Not supported: gifts of property (the Part 2 additions for capital gains and recapture), gifts of cultural property, ecologically sensitive land and medicine (Parts 3 to 5, lines 313 and 314), donations transferred on an amalgamation or wind-up (line 250), the adjustment after an acquisition of control (line 255), and the provincial food donation credits. The form, edition and quotes are in `src/taxeroo/t2/schedule2.py`.
+
 ### `[schedule4]`: non-capital losses of previous years
 
 Optional until answered: without it, line 331 and the Schedule 4 lines are missing input. `apply` is required; `[[schedule4.non_capital_losses]]` lists the unused balances by year of origin (Schedule 4, Part 6) and is left out when there are none; `[schedule4.carryback]` is left out unless this year's loss is carried back.

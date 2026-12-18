@@ -30,12 +30,13 @@ def register(rules: RuleSet) -> None:
             ),
         ],
         note='Line 300 minus the deductions on lines 311 to 352, plus line 355; "If the '
-        'result is a loss, enter "0" on line 360." Of those deductions, only line 331 '
-        "(non-capital losses of previous years) is supported; the others are nil here.",
+        'result is a loss, enter "0" on line 360." Of those deductions, only lines 311 '
+        "(charitable donations) and 331 (non-capital losses of previous years) are supported; "
+        "the others are nil here.",
     )
     def line_360(ctx: Context) -> Decimal:
-        income, losses = ctx.amounts("t2.line_300", "t2.line_331")
-        return max(income - losses, Decimal(0))
+        income, donations, losses = ctx.amounts("t2.line_300", "t2.line_311", "t2.line_331")
+        return max(income - donations - losses, Decimal(0))
 
     @rules.rule(
         "t2.line_405",

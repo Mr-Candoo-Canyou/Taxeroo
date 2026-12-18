@@ -124,6 +124,17 @@
 <h2>Schedule 1: net income for income tax purposes</h2>
 {{ lines_table(schedule1) }}
 
+<h2>Schedule 2: charitable donations</h2>
+{% if schedule2_years %}
+<table>
+  <thead><tr><th>Year of origin (year-end)</th><th class="num">Opening or made</th><th class="num">Expired</th><th class="num">Applied (first in, first out)</th><th class="num">Closing</th></tr></thead>
+  <tbody>
+  {% for y in schedule2_years %}<tr><td>{{ y.year_end }}</td><td class="num">{{ y.opening }}</td><td class="num">{{ y.expired }}</td><td class="num">{{ y.applied }}</td><td class="num">{{ y.closing }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{{ lines_table(schedule2) }}
+
 <h2>Schedule 4: non-capital losses</h2>
 {% if schedule4_years %}
 <table>

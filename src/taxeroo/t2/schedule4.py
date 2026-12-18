@@ -66,16 +66,17 @@ CARRYBACK = t4012(
 )
 
 
-def expired(year_end: dt.date, year: TaxYear) -> bool:
-    """A loss from a tax year that ended more than 20 years before this one ends has expired.
+def expired(year_end: dt.date, year: TaxYear, after: int = 20) -> bool:
+    """A balance from a tax year that ended more than ``after`` years before this one ends
+    has expired (20 for non-capital losses; Schedule 2 uses 5 for charitable donations).
 
     Inferred from "A non-capital loss expires after 20 tax years": counting by year-end dates
     assumes 12-month tax years in between; short tax years would make a loss expire sooner.
     """
     try:
-        cutoff = year.end.replace(year=year.end.year - 20)
+        cutoff = year.end.replace(year=year.end.year - after)
     except ValueError:  # February 29
-        cutoff = dt.date(year.end.year - 20, 2, 28)
+        cutoff = dt.date(year.end.year - after, 2, 28)
     return year_end < cutoff
 
 
@@ -195,20 +196,21 @@ def register(rules: RuleSet) -> None:
             ),
         ],
         note='The amount entered, or with apply = "maximum" the lesser of the losses '
-        "available (line 102) and net income for tax purposes (line 300); the other "
-        "deductions on lines 311 to 352 are nil in the MVP profile.",
+        "available (line 102) and net income for tax purposes (line 300) less charitable "
+        "donations (line 311), so donations, which expire sooner, are claimed first. The other "
+        "deductions on lines 313 to 352 are nil in the MVP profile.",
     )
     def line_130(ctx: Context) -> Decimal:
         sch = _schedule4(ctx)
-        available, income = ctx.amounts("sch4.line_102", "t2.line_300")
-        room = max(min(available, income), Decimal(0))
+        available, income, donations = ctx.amounts("sch4.line_102", "t2.line_300", "t2.line_311")
+        room = max(min(available, income - donations), Decimal(0))
         if sch.apply is None:
             return room
         if sch.apply > room:
             ctx.unsupported(
                 f"schedule4.apply {sch.apply} is more than can be applied ({room}): losses "
-                "available on line 102, and no more than net income (losses can't create or "
-                "increase a loss)"
+                "available on line 102, and no more than net income less donations (losses "
+                "can't create or increase a loss)"
             )
         return sch.apply
 

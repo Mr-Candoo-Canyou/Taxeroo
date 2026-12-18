@@ -226,6 +226,23 @@ class Schedule4:
 
 
 @dataclass(frozen=True)
+class DonationBalance:
+    """Unused charitable donations brought forward (Schedule 2, Part 6, by year of origin)."""
+
+    year_end: dt.date  # end of the tax year in which the gifts were made
+    balance: Decimal  # unused at the end of the previous tax year
+
+
+@dataclass(frozen=True)
+class Schedule2:
+    """Charitable donations (Schedule 2, Part 1), and how much of them to apply (line 260)."""
+
+    made: Decimal  # line 210: total charitable donations made in the current year
+    carried_forward: tuple[DonationBalance, ...]
+    apply: Decimal | None  # None: apply as much as the limit allows
+
+
+@dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
     tax_year: TaxYear
@@ -236,6 +253,7 @@ class ReturnFile:
     schedule141: Schedule141 | None = None  # None: not answered yet
     schedule8: tuple[CcaClass, ...] | None = None  # None: not answered yet; () no property
     schedule4: Schedule4 | None = None  # None: not answered yet
+    schedule2: Schedule2 | None = None  # None: not answered yet
 
 
 @dataclass(frozen=True)
@@ -336,7 +354,7 @@ def read_return(path: Path) -> ReturnFile:
         "file",
         raw,
         {"format_version", "corporation", "tax_year", "status", "payments"},
-        {"shareholders", "schedule1", "schedule141", "schedule8", "schedule4"},
+        {"shareholders", "schedule1", "schedule141", "schedule8", "schedule4", "schedule2"},
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
         p.add(f"format_version must be {FORMAT_VERSION}")
@@ -465,6 +483,9 @@ def read_return(path: Path) -> ReturnFile:
     schedule4 = None
     if "schedule4" in raw:
         schedule4 = _schedule4(p, p.table("[schedule4]", raw["schedule4"]), start)
+    schedule2 = None
+    if "schedule2" in raw:
+        schedule2 = _schedule2(p, p.table("[schedule2]", raw["schedule2"]), start)
 
     if p.items or start is None or end is None:
         raise InputError(path, p.items)
@@ -478,38 +499,54 @@ def read_return(path: Path) -> ReturnFile:
         schedule141,
         schedule8,
         schedule4,
+        schedule2,
     )
+
+
+def _apply(p: _Problems, where: str, value: Any) -> Decimal | None:
+    """``apply = "maximum"`` (None) or an amount."""
+    if value == "maximum":
+        return None
+    return p.money(where, value)
+
+
+def _by_year(
+    p: _Problems, where: str, value: Any, start: dt.date | None
+) -> list[tuple[dt.date, Decimal]]:
+    """Balances by year of origin: an array of tables with ``year_end`` and ``balance``,
+    each year before this tax year starts and listed once. Sorted oldest first."""
+    rows: list[tuple[dt.date, Decimal]] = []
+    seen: set[dt.date] = set()
+    for i, entry in enumerate(_list(p, where, value)):
+        at = f"{where}[{i}]"
+        row = p.table(at, entry)
+        p.keys(at, row, {"year_end", "balance"}, set())
+        year_end = p.date(f"{at}.year_end", row.get("year_end"))
+        if year_end and start and year_end >= start:
+            p.add(f"{at}.year_end must be before this tax year starts")
+        if year_end in seen:
+            p.add(f"{at}: year {year_end} appears twice")
+        if year_end:
+            seen.add(year_end)
+        balance = p.money(f"{at}.balance", row.get("balance"), positive=True)
+        rows.append((year_end or dt.date.min, balance))
+    return sorted(rows)
+
+
+def _schedule2(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedule2:
+    p.keys("[schedule2]", t, {"donations_made", "apply"}, {"carried_forward"})
+    made = p.money("schedule2.donations_made", t.get("donations_made"))
+    apply = _apply(p, "schedule2.apply", t.get("apply"))
+    rows = _by_year(p, "schedule2.carried_forward", t.get("carried_forward", []), start)
+    return Schedule2(made, tuple(DonationBalance(y, b) for y, b in rows), apply)
 
 
 def _schedule4(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedule4:
     p.keys("[schedule4]", t, {"apply"}, {"non_capital_losses", "carryback"})
-    apply_raw = t.get("apply")
-    apply: Decimal | None = None
-    if apply_raw != "maximum":
-        apply = p.money("schedule4.apply", apply_raw)
-    losses: list[LossBalance] = []
-    seen: set[dt.date] = set()
-    for i, entry in enumerate(
-        _list(p, "schedule4.non_capital_losses", t.get("non_capital_losses", []))
-    ):
-        where = f"schedule4.non_capital_losses[{i}]"
-        loss = p.table(where, entry)
-        p.keys(where, loss, {"year_end", "balance"}, set())
-        year_end = p.date(f"{where}.year_end", loss.get("year_end"))
-        if year_end and start and year_end >= start:
-            p.add(f"{where}.year_end must be before this tax year starts")
-        if year_end in seen:
-            p.add(f"{where}: year {year_end} appears twice")
-        if year_end:
-            seen.add(year_end)
-        losses.append(
-            LossBalance(
-                year_end or dt.date.min,
-                p.money(f"{where}.balance", loss.get("balance"), positive=True),
-            )
-        )
+    apply = _apply(p, "schedule4.apply", t.get("apply"))
+    rows = _by_year(p, "schedule4.non_capital_losses", t.get("non_capital_losses", []), start)
     carryback = _carryback(p, t.get("carryback", {}))
-    return Schedule4(tuple(sorted(losses, key=lambda x: x.year_end)), apply, carryback)
+    return Schedule4(tuple(LossBalance(y, b) for y, b in rows), apply, carryback)
 
 
 CARRYBACK_KEYS = ("first_previous_year", "second_previous_year", "third_previous_year")

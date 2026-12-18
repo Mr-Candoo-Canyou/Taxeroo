@@ -100,7 +100,7 @@ From [T4012 ch. 3][t4012-ch3]. The headings are text (from the chapter's table o
 | Line | Name | In the MVP |
 |---|---|---|
 | 300 | Net income or (loss) for income tax purposes | From Schedule 1. "Show the amount of any loss in brackets." (summary) |
-| 311 | Charitable donations | Out of MVP (nil) |
+| 311 | Charitable donations | Out of MVP (nil). *(2026-12-18: now from Schedule 2, line 260; see below.)* |
 | 313, 314 | Cultural gifts; ecological gifts | Out of MVP (nil) |
 | 320 | Taxable dividends deductible under section 112 or 113, or subsection 138(6) | Out of MVP (nil) |
 | 325 | Part VI.1 tax deduction | Out of MVP (nil) |
@@ -110,6 +110,18 @@ From [T4012 ch. 3][t4012-ch3]. The headings are text (from the chapter's table o
 | 360 | Taxable income | "subtract all the deductions you entered on lines 311 to 352 … from the net income for income tax purposes on line 300", add line 355; "If the result is a loss, enter "0" on line 360." (summary) |
 
 In the MVP profile, line 360 = max(line 300, 0) **(inferred)**. A loss year leaves a non-capital loss for Schedule 4, which is out of scope; the engine should still report it so the user knows a carryforward exists.
+
+### Schedule 2, Parts 1 and 2 (added 2026-12-18, later the same day)
+
+Read from a copy hosted by a tax publisher: **T2 SCH 2 E (20), code 2001, "Charitable Donations and Gifts (2020 and later tax years)"** ([copy hosted by CCH, third-party][sch2-cch]). The CRA's [form page][sch2-page] (modified 2023-11-27) lists a 2023 edition as current, so this copy is one edition behind and its lines are to be checked against the 2023 form. What Taxeroo uses:
+
+- Part 1: amount 1A, "Charitable donations at the end of the previous tax year"; line 239, "Charitable donations expired after five tax years"; line 240 (1A minus 239); line 250, transfers on amalgamation or wind-up (nil); line 210, "Total charitable donations made in the current year", with the note "(include this amount on line 112 of Schedule 1, Net Income (Loss) for Income Tax Purposes)"; line 255, "Adjustment for an acquisition of control" (nil); amount 1D, "Total charitable donations available (amount 1C minus line 255)"; line 260, "Amount applied in the current year against taxable income (cannot be more than amount 2H in Part 2)", "(enter this amount on line 311 of the T2 return)"; line 280, the closing balance (1D minus 260).
+- Part 2: amount 2A, "Net income for tax purposes Note 1 multiplied by 75%"; lines 225 to 235 and amounts 2B to 2F add 25% of taxable capital gains and recapture from gifts of property (nil: the MVP doesn't handle gifts of property); amount 2H, "Maximum allowable deduction for charitable donations (enter amount 1D from Part 1, amount 2G, or net income for tax purposes, whichever is the least)".
+- The [Schedule 1 copy][sch1-cch] confirms line 112 is "Charitable donations and gifts from Schedule 2".
+
+The guide's line 311 section ([T4012, ch. 3][t4012-ch3]) gives the same 75% limit ("equal to 75% of its net income (line 300)"), the order ("Charitable donations are deducted in the order they were made (first-in, first-out rule)"), the loss rule ("If you are reporting nil net income or a loss for the year, you cannot claim donations to create or increase a loss") and the carry-forward ("you can carry forward unused charitable donations and claim them in any of the five following tax years"). The 75% is in `data/ca/charitable_donation_limit_rate.toml`.
+
+**Inferred:** expiry counted by year-end dates (as for losses); and, when both are claimed at the maximum, donations before non-capital losses. The guide doesn't order lines 311 to 352 ("You can deduct losses in any order" is about losses); Taxeroo claims donations first because they expire sooner, and the user can enter amounts instead.
 
 ### Schedule 4, Part 1 (added 2026-12-18, later the same day)
 
@@ -123,7 +135,7 @@ Read from a copy of the CRA form hosted by a tax publisher: **T2 SCH 4 E (21), c
 
 The guide's Schedule 4 section adds the carry periods: "The current-year non-capital loss can reduce any kind of income or taxable dividends subject to Part IV (part 4) tax for the 20 following tax years and for the 3 previous tax years." Under "Losses carryback": "Use Schedule 4 to request the carryback of any losses to prior years." Under "Applying losses": "for each type of loss, make sure to deduct the oldest available loss first." ([T4012, ch. 3][t4012-ch3], page modified 2026-05-28.) The CRA's [reassessment page][t2-reassess] (modified 2026-09-11) says the schedule can go "with the return on which you report the loss", or separately to the tax centre.
 
-Line 360 is now max(line 300 − line 331, 0) **(inferred: the other deductions are nil in the MVP profile)**. Counting the 20 tax years by year-end dates is **inferred** and assumes 12-month years in between. Limiting the carrybacks to this year's loss (line 110) is **inferred** from the guide's wording. Lines 105, 135, 140, 150 and 911 to 913, and Parts 2 to 6 other than the year-of-origin balances, aren't supported yet.
+Line 360 is now max(line 300 − line 311 − line 331, 0) **(inferred: the other deductions are nil in the MVP profile)**. Counting the 20 tax years by year-end dates is **inferred** and assumes 12-month years in between. Limiting the carrybacks to this year's loss (line 110) is **inferred** from the guide's wording. Lines 105, 135, 140, 150 and 911 to 913, and Parts 2 to 6 other than the year-of-origin balances, aren't supported yet.
 
 ---
 
@@ -358,6 +370,8 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | t2-form | [T2 Corporation Income Tax Return (form page)][t2-form] | Current PDF `t2-10-26e.pdf`; the PDF itself was refused (robots) | 2026-10-14 |
 | sch1 | [T2SCH1 (form page)][sch1] | Not read | — |
 | sch1-cch | [T2 Schedule 1 form, copy hosted by CCH (third-party)][sch1-cch] | T2 SCH 1 E (19), code 1901, 2019 and later tax years; read 2026-12-18 (cached copy) | — |
+| sch2-cch | [T2 Schedule 2 form, copy hosted by CCH (third-party)][sch2-cch] | T2 SCH 2 E (20), code 2001, 2020 and later tax years; read 2026-12-18 | — |
+| sch2-page | [T2SCH2 Charitable Donations and Gifts (form page)][sch2-page] | Current edition 2023 (`t2sch2-23e.pdf`); PDF not read | 2023-11-27 |
 | sch4-cch | [T2 Schedule 4 form, copy hosted by CCH (third-party)][sch4-cch] | T2 SCH 4 E (21), code 2101, 2021 and later tax years; read 2026-12-18 | — |
 | t2-reassess | [Requesting a reassessment of your T2 return][t2-reassess] | "Requesting a carryback of a loss or tax credit"; read 2026-12-18 | 2026-09-11 |
 | sch5 | [T2SCH5 Tax Calculation Supplementary – Corporations (form page)][sch5] | 2026 edition listed; PDF not read | 2026-05-15 |
@@ -390,6 +404,8 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [sch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch1.html
 [sch1-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch1_en.pdf
 [sch4-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch4_en.pdf
+[sch2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch2_en.pdf
+[sch2-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch2.html
 [t2-reassess]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/after-you-file-your-corporation-income-tax-return/reassessments-adjustments-your-t2-return/requesting-a-reassessment-your-t2-return.html
 [sch5]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch5.html
 [sch481]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch481.html

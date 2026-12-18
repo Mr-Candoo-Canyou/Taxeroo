@@ -34,6 +34,10 @@ common_shares_percent = 50
 kind = "meals_and_entertainment"
 amount = 3000.00
 
+[schedule2]                                # charitable donations
+donations_made = 0.00                      # none this year or brought forward
+apply = "maximum"
+
 [schedule4]                                # non-capital losses of previous years
 apply = "maximum"                          # none to carry forward
 

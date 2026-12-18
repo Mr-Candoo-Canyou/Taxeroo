@@ -11,7 +11,7 @@ import pytest
 
 from taxeroo.data_files import load_all
 from taxeroo.engine import Engine, TaxYear, Unsupported
-from taxeroo.inputs import InputError, LossBalance, Schedule4, read_return
+from taxeroo.inputs import InputError, LossBalance, Schedule2, Schedule4, read_return
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin, expired
 
@@ -28,6 +28,7 @@ BASE: dict[str, object] = {
     "corporation.jurisdiction": "NU",
     "schedule8.classes": (),
     "payments.instalments": D(0),
+    "schedule2": Schedule2(D(0), (), None),
 }
 LOSSES = (
     LossBalance(dt.date(2020, 12, 31), D(10000)),

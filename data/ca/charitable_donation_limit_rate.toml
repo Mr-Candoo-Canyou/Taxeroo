@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Limit on the charitable donations deduction, as a fraction of net income for tax purposes (Schedule 2, amount 2A; T2 line 311)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.75
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html"
+quote = "The maximum amount of charitable donations that a corporation can deduct is equal to 75% of its net income (line 300)."
+accessed = 2026-12-18
+note = "T4012 (2025 guide), chapter 3, line 311. Schedule 2, T2 SCH 2 E (20), amount 2A: \"Net income for tax purposes Note 1 multiplied by 75%\" (copy hosted by CCH). Income Tax Act s. 110.1 (not readable from this project's sessions). Start date not researched."

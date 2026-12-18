@@ -16,9 +16,10 @@ from __future__ import annotations
 from decimal import Decimal
 
 from taxeroo.engine import Context, RuleSet
+from taxeroo.t2.schedule2 import sch2
 from taxeroo.t2.sources import rc4088, sch1, t4012
 
-ADDITIONS = ("101", "102", "104", "106", "107", "120", "121", "199")
+ADDITIONS = ("101", "102", "104", "106", "107", "112", "120", "121", "199")
 DEDUCTIONS = ("403", "404", "499")
 
 
@@ -113,6 +114,31 @@ def register(rules: RuleSet) -> None:
     )
     def line_107(ctx: Context) -> Decimal:
         return ctx.amount("sch8.recapture")
+
+    @rules.rule(
+        "sch1.line_112",
+        "Charitable donations and gifts from Schedule 2",
+        sources=[
+            sch1("line 112", "Charitable donations and gifts from Schedule 2"),
+            sch2(
+                "Part 1, line 210",
+                "(include this amount on line 112 of Schedule 1, Net Income (Loss) for Income "
+                "Tax Purposes)",
+            ),
+            t4012(
+                3,
+                "Schedule 1",
+                "Charitable donations are deducted (afterward) from net income for tax purposes "
+                "to arrive at taxable income.",
+            ),
+        ],
+        note="Schedule 2, line 210. This assumes the books deducted those gifts (usually GIFI "
+        "8522, Donations). With donations in the books and no [schedule2], it is missing input.",
+    )
+    def line_112(ctx: Context) -> Decimal:
+        if ctx.has_input("schedule2") or _gifi(ctx, "8522"):
+            return ctx.amount("sch2.line_210")
+        return Decimal(0)
 
     @rules.rule(
         "sch1.line_120",

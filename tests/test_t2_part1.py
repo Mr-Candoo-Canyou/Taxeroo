@@ -21,7 +21,7 @@ import pytest
 
 from taxeroo.data_files import load_all
 from taxeroo.engine import Engine, EngineError, TaxYear, Unsupported
-from taxeroo.inputs import Schedule4
+from taxeroo.inputs import Schedule2, Schedule4
 from taxeroo.t2.rules import ruleset
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -35,7 +35,11 @@ STATUS = {
     "status.personal_services_business": False,
     "status.taxable_capital_over_10_million": False,
 }
-NO_CCA: dict[str, object] = {"schedule8.classes": (), "schedule4": Schedule4((), None)}
+NO_CCA: dict[str, object] = {
+    "schedule8.classes": (),
+    "schedule4": Schedule4((), None),
+    "schedule2": Schedule2(Decimal(0), (), None),
+}
 
 
 def engine(

@@ -12,6 +12,8 @@ Keys:
 - ``payments.instalments``: tax instalments paid for the year (line 840).
 - ``schedule4``: non-capital losses brought forward and how much to apply, from
   ``[schedule4]`` when the return has that section.
+- ``schedule2``: charitable donations made and brought forward, and how much to apply,
+  from ``[schedule2]`` when the return has that section.
 - ``schedule8.classes``: the CCA classes from ``[schedule8]``, when the return has that
   section (an empty tuple means no depreciable property).
 """
@@ -49,5 +51,7 @@ def build_facts(
         facts["schedule8.classes"] = ret.schedule8
     if ret.schedule4 is not None:
         facts["schedule4"] = ret.schedule4
+    if ret.schedule2 is not None:
+        facts["schedule2"] = ret.schedule2
     facts |= dict(extra or {})
     return facts

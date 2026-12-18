@@ -48,6 +48,10 @@ hedge_accounting_applied = false
 hedge_accounting_discontinued = false
 opening_equity_adjusted = false
 
+[schedule2]                                # charitable donations
+donations_made = 0.00                      # none this year or brought forward
+apply = "maximum"
+
 [schedule4]                                # non-capital losses of previous years
 apply = "maximum"                          # none to carry forward
 

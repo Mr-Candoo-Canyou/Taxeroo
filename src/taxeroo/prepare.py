@@ -16,7 +16,7 @@ from taxeroo.data_files import Parameter, load_all
 from taxeroo.engine import Engine, MissingInput, TraceEntry, Value
 from taxeroo.gifi import check as gifi_check
 from taxeroo.inputs import ReturnFile, read_return, read_trial_balance, scope_problems
-from taxeroo.t2 import schedule8, schedule50
+from taxeroo.t2 import schedule2, schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
@@ -25,6 +25,7 @@ from taxeroo.t2.schedule8 import ClassResult
 #: Worksheet order: (rule, line label). Descriptions come from the rules themselves.
 T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_300", "300"),
+    ("t2.line_311", "311"),
     ("t2.line_331", "331"),
     ("t2.line_360", "360"),
     ("t2.line_400", "400"),
@@ -67,6 +68,17 @@ SCHEDULE4_LINES: tuple[tuple[str, str], ...] = (
     ("sch4.amount_1r", "1R"),
     ("sch4.line_180", "180"),
 )
+SCHEDULE2_LINES: tuple[tuple[str, str], ...] = (
+    ("sch2.amount_1a", "1A"),
+    ("sch2.line_239", "239"),
+    ("sch2.line_240", "240"),
+    ("sch2.line_210", "210"),
+    ("sch2.amount_1d", "1D"),
+    ("sch2.amount_2a", "2A"),
+    ("sch2.amount_2h", "2H"),
+    ("sch2.line_260", "260"),
+    ("sch2.line_280", "280"),
+)
 SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
     ("sch1.amount_a", "A"),
     ("sch1.line_101", "101"),
@@ -74,6 +86,7 @@ SCHEDULE1_LINES: tuple[tuple[str, str], ...] = (
     ("sch1.line_104", "104"),
     ("sch1.line_106", "106"),
     ("sch1.line_107", "107"),
+    ("sch1.line_112", "112"),
     ("sch1.line_120", "120"),
     ("sch1.line_121", "121"),
     ("sch1.line_199", "199"),
@@ -103,6 +116,8 @@ class Prepared:
     schedule8: tuple[Line, ...]
     schedule8_classes: tuple[ClassResult, ...]
     schedule1: tuple[Line, ...]
+    schedule2: tuple[Line, ...]
+    schedule2_years: tuple[YearRow, ...]
     schedule4: tuple[Line, ...]
     schedule4_years: tuple[YearRow, ...]
     t2: tuple[Line, ...]
@@ -148,6 +163,11 @@ def prepare(
         }
         classes = schedule8.compute_all(ret.schedule8, rates, ret.tax_year)
     sch1 = lines(SCHEDULE1_LINES)
+    sch2 = lines(SCHEDULE2_LINES)
+    gifts: tuple[YearRow, ...] = ()
+    claimed = engine.evaluate("sch2.line_260")
+    if ret.schedule2 is not None and isinstance(claimed, Decimal):
+        gifts = schedule2.by_year_of_origin(ret.schedule2, ret.tax_year, claimed)
     sch4 = lines(SCHEDULE4_LINES)
     years: tuple[YearRow, ...] = ()
     applied = engine.evaluate("sch4.line_130")
@@ -161,7 +181,7 @@ def prepare(
     ):
         years = by_year_of_origin(ret.schedule4, ret.tax_year, applied, current, back)
     t2 = lines(T2_LINES)
-    every = (*sch8, *sch1, *sch4, *t2)
+    every = (*sch8, *sch1, *sch2, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})
     end = ret.tax_year.end
     return Prepared(
@@ -171,6 +191,8 @@ def prepare(
         schedule8=sch8,
         schedule8_classes=classes,
         schedule1=sch1,
+        schedule2=sch2,
+        schedule2_years=gifts,
         schedule4=sch4,
         schedule4_years=years,
         t2=t2,
