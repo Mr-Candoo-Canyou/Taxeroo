@@ -268,3 +268,36 @@ def test_short_year_tests(
 def test_tax_year_cannot_end_before_it_starts() -> None:
     with pytest.raises(ValueError, match="end before"):
         TaxYear(dt.date(2026, 1, 2), dt.date(2026, 1, 1))
+
+
+def test_unsupported_propagates_even_through_amount_or_zero() -> None:
+    from taxeroo.engine import Unsupported
+
+    rules = RuleSet()
+
+    @rules.rule("t.investment", "Investment income", sources=[CITE])
+    def investment(ctx: Context) -> Decimal:
+        ctx.unsupported("investment income needs Schedule 7 Part 1")
+
+    @rules.rule("t.total", "Total", sources=[CITE])
+    def total(ctx: Context) -> Decimal:
+        return ctx.amount_or_zero("t.investment") + Decimal(1)
+
+    @rules.rule("t.has", "Has input", sources=[CITE])
+    def has(ctx: Context) -> Decimal:
+        return Decimal(1) if ctx.has_input("income") else Decimal(0)
+
+    e = engine(rules=rules)
+    assert e.evaluate("t.total") == Unsupported("investment income needs Schedule 7 Part 1")
+    assert e.evaluate("t.has") == Decimal(1)
+    assert engine(rules=rules, facts={}).evaluate("t.has") == Decimal(0)
+
+
+def test_amounts_reports_every_missing_input_together() -> None:
+    rules = RuleSet()
+    for key in ("x", "y"):
+        rules.add(Rule(f"t.{key}", key, lambda ctx, k=key: ctx.input(k), (CITE,)))  # type: ignore[misc]
+    rules.add(Rule("t.sum", "Sum", lambda ctx: sum(ctx.amounts("t.x", "t.y"), Decimal(0)), (CITE,)))
+    assert engine(rules=rules, facts={}).evaluate("t.sum") == MissingInput(("x", "y"))
+    both: dict[str, object] = {"x": Decimal(1), "y": Decimal(2)}
+    assert engine(rules=rules, facts=both).evaluate("t.sum") == Decimal(3)

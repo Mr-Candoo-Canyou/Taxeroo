@@ -7,8 +7,9 @@ Design: ``docs/MVP.md``, section 3. In short:
   least one :class:`Citation`, and the tax years it applies to. A rule whose formula was
   worked out from a description rather than read from the CRA's own calculation is marked
   ``basis="inferred"`` (``docs/research/t2-lines.md``).
-- A rule's value is an amount (:class:`~decimal.Decimal`), :class:`NotApplicable` or
-  :class:`MissingInput`. The engine never turns the last two into zero by itself.
+- A rule's value is an amount (:class:`~decimal.Decimal`), :class:`NotApplicable`,
+  :class:`MissingInput` or :class:`Unsupported`. The engine never turns the last three into
+  zero by itself.
 - Rates and limits come from the dated parameter files in ``data/``. When a value changes
   during the tax year, :meth:`Context.prorated` splits by days, as the CRA requires.
 - Every evaluated rule leaves a :class:`TraceEntry`: its value, the rules, inputs and
@@ -44,13 +45,20 @@ class MissingInput:
     inputs: tuple[str, ...]
 
 
-Value = Decimal | NotApplicable | MissingInput
+@dataclass(frozen=True)
+class Unsupported:
+    """The return needs something Taxeroo can't calculate yet (outside the MVP profile)."""
+
+    reason: str
+
+
+Value = Decimal | NotApplicable | MissingInput | Unsupported
 
 
 class _Stop(Exception):  # control flow, not an error
     """Ends a formula early with a non-amount value."""
 
-    def __init__(self, value: NotApplicable | MissingInput) -> None:
+    def __init__(self, value: NotApplicable | MissingInput | Unsupported) -> None:
         super().__init__(value)
         self.value = value
 
@@ -260,8 +268,28 @@ class Context:
             return value
         raise _Stop(value)
 
+    def amounts(self, *rules: str) -> list[Decimal]:
+        """Several lines' amounts. All are evaluated before stopping, so a missing input
+        anywhere is reported together with the others: unsupported wins, then missing input
+        (every missing fact listed), then not applicable."""
+        values = []
+        for rule in rules:
+            value = self._engine.evaluate(rule)
+            self._usage.rules[rule] = value
+            values.append(value)
+        unsupported = [v for v in values if isinstance(v, Unsupported)]
+        if unsupported:
+            raise _Stop(unsupported[0])
+        if any(isinstance(v, MissingInput) for v in values):
+            raise _Stop(MissingInput(()))  # evaluate() merges the inputs missing below
+        not_applicable = [v for v in values if isinstance(v, NotApplicable)]
+        if not_applicable:
+            raise _Stop(not_applicable[0])
+        return [v for v in values if isinstance(v, Decimal)]
+
     def amount_or_zero(self, rule: str) -> Decimal:
-        """Another line's amount, counting "not applicable" as nil. Missing input still stops."""
+        """Another line's amount, counting "not applicable" as nil. Missing input and
+        unsupported still stop."""
         value = self._engine.evaluate(rule)
         self._usage.rules[rule] = value
         if isinstance(value, Decimal):
@@ -281,6 +309,14 @@ class Context:
     def not_applicable(self, reason: str) -> NoReturn:
         """End this formula: the line doesn't apply."""
         raise _Stop(NotApplicable(reason))
+
+    def unsupported(self, reason: str) -> NoReturn:
+        """End this formula: the return needs something Taxeroo can't calculate yet."""
+        raise _Stop(Unsupported(reason))
+
+    def has_input(self, key: str) -> bool:
+        """Whether the return supplies a fact, without making it a dependency."""
+        return key in self._engine.facts
 
     def parameter(self, key: str) -> Decimal:
         """A parameter's value for the tax year. Fails if it changes during the year: use

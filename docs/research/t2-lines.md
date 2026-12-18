@@ -58,12 +58,16 @@ Research note, written 2026-12-18. It lists every T2 and schedule line that the 
 - Schedule 8 results go to Schedule 1: CCA on line **403**, recapture on line **107**, terminal loss on line **404** ([T4012 ch. 3][t4012-ch3], **summary** only). On Schedule 8 itself these are lines 217, 213 and 215 (text, see [section 8](#8-schedule-8-capital-cost-allowance)).
 - The result is "the net income or loss for income tax purposes, as you calculated on Schedule 1", entered on line 300 ([T4012 ch. 3][t4012-ch3], summary).
 
-### What is still missing
+### The Schedule 1 form (added 2026-12-18, later the same day)
 
-The line numbers and names of the individual common items (provision for income taxes, amortization, interest and penalties on taxes, non-deductible meals and entertainment, club dues, and so on) and of the subtotal and total lines are not in the guide's text. They are on the Schedule 1 form ([form page][sch1]), which could not be read. Until it can:
+The canada.ca PDF can't be fetched, but a copy of the CRA's form hosted by a tax publisher could be: **T2 SCH 1 E (19), code 1901, "2019 and later tax years"** ([copy hosted by CCH, third-party][sch1-cch]). It is not the 2026 edition, so its lines must be checked against the current form when that can be read; the 2025 guide's line 295 for non-compliant short-term rentals (2024 onward) shows the form has changed since. What it gives:
 
-- the Schedules 1 and 7 task names its rules by meaning (for example `sch1.non_deductible_meals`), not by line number;
-- the Schedule 1 form map lists line numbers only where this note has them (101–199, 401–499, 296, 396, and 107, 403, 404 marked "summary") and leaves the others empty with a pointer to this section.
+- **Amount A**: "Net income (loss) after taxes and extraordinary items from line 9999 of Schedule 125." This confirms amount A is GIFI 9999.
+- **Additions**: 101 Provision for income taxes – current; 102 – deferred; 103 Interest and penalties on taxes; 104 Amortization of tangible assets; 105 natural resource assets; 106 intangible assets; 107 Recapture of capital cost allowance from Schedule 8; 110–132 (losses, donations from Schedule 2, taxable capital gains, political contributions, reserves, 120 Non-deductible club dues and fees, **121 Non-deductible meals and entertainment expenses**, 122 automobile expenses, 128 fines and penalties under section 67.6, partnerships, and so on). Lines 201 to 249 and 296 (other additions) total amount D, entered on line 199. **Line 500** is "Total (lines 101 to 199)", and **amount B** is "Amount A plus line 500".
+- **Deductions**: 401 Gain on disposal of assets per financial statements; 402; **403 Capital cost allowance from Schedule 8**; **404 Terminal loss from Schedule 8**; 406–418. Lines 300 to 349 and 396 (other deductions) total amount E, entered on line 499. **Line 510** is "Total (lines 401 to 499)".
+- **Amount C**: "Net income (loss) for income tax purposes (amount B minus line 510)". "Enter amount C on line 300 on page 3 of the T2 return."
+
+The Schedule 1 rules (`src/taxeroo/t2/schedule1.py`) use these line numbers and cite this edition. Which GIFI item feeds lines 101, 102, 104 and 106 (9990, 9995, 8670 with 8459, and 8570) is my reading, marked "inferred" in the rules.
 
 ### Schedule 1 items the MVP profile needs (inferred)
 
@@ -312,7 +316,7 @@ No CRA worked example was found for lines 400 to 430, line 638 or line 700 ([T40
 
 ## Open items
 
-1. **Read the CRA PDFs**: the T2 return (page 5's general tax reduction calculation, amounts A to N on pages 7 and 8, the refund and balance-owing lines), Schedule 1 (individual line numbers), Schedule 5 (Nunavut lines), Schedule 7, Schedule 8 and the full T4012 PDF. The fetch tool is refused for these files. Asked of Will in `NIGHTLY.md`.
+1. **Read the CRA PDFs**: the T2 return (page 5's general tax reduction calculation, amounts A to N on pages 7 and 8, the refund and balance-owing lines), the current Schedule 1 (the 2019 edition has been read from a third-party copy, section 2), Schedule 5 (Nunavut lines), Schedule 7, Schedule 8 and the full T4012 PDF. The fetch tool is refused for these files. Asked of Will in `NIGHTLY.md`.
 2. **Income Tax Act s. 123.4** ("full rate taxable income"), to confirm the line 638 formula. Justice Laws refuses the fetch tool for Act sections; regulations pages work.
 3. **Current versions of Reg. 1100 and Reg. 402.** The versions read ended on 2026-06-17 and 2026-06-14. Also the word-for-word text of Reg. 1100(3), and whether "province" in Reg. 402 includes Nunavut.
 4. **Nunavut's Income Tax Act**: the section that sets the 12% rate, and what Bill 4 (assented to June 11, 2026) changed.
@@ -339,6 +343,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | t4012-pdf | [T4012 full-guide PDF (t4012-25e.pdf)][t4012-pdf] | T4012(E) Rev. 25 | **Not read**: refused (robots) |
 | t2-form | [T2 Corporation Income Tax Return (form page)][t2-form] | Current PDF `t2-10-26e.pdf`; the PDF itself was refused (robots) | 2026-10-14 |
 | sch1 | [T2SCH1 (form page)][sch1] | Not read | — |
+| sch1-cch | [T2 Schedule 1 form, copy hosted by CCH (third-party)][sch1-cch] | T2 SCH 1 E (19), code 1901, 2019 and later tax years; read 2026-12-18 (cached copy) | — |
 | sch5 | [T2SCH5 Tax Calculation Supplementary – Corporations (form page)][sch5] | 2026 edition listed; PDF not read | 2026-05-15 |
 | sch481 | [T2SCH481 Nunavut Corporation Tax Calculation (form page)][sch481] | Newest edition 2021; PDF not read | 2021-12-13 |
 | rates | [Corporation tax rates][rates] | Current | 2026-10-21 |
@@ -364,6 +369,7 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [t4012-pdf]: https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4012/t4012-25e.pdf
 [t2-form]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2.html
 [sch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch1.html
+[sch1-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch1_en.pdf
 [sch5]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch5.html
 [sch481]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch481.html
 [rates]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html

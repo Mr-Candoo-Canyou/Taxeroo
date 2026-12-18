@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Turn the parsed inputs into the flat facts the rules read (``ctx.input(key)``).
+
+Keys:
+
+- ``gifi.<code>``: the GIFI amount as filed (whole dollars, RC4088 signs), as a Decimal.
+- ``schedule1.meals_and_entertainment``, ``schedule1.other_additions``,
+  ``schedule1.other_deductions``: totals of the user's Schedule 1 adjustments. Present only
+  when the user entered at least one of that kind, so a rule can tell "none entered" from 0.
+- ``status.<answer>``: the five status answers.
+- ``schedule8.cca``, ``schedule8.recapture``, ``schedule8.terminal_loss``: until the
+  Schedule 8 task builds rules for them, supplied by the caller (``extra``).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import asdict
+from decimal import Decimal
+
+from taxeroo.gifi_statements import GifiStatements
+from taxeroo.inputs import ReturnFile
+
+_ADJUSTMENT_FACTS = {
+    "meals_and_entertainment": "schedule1.meals_and_entertainment",
+    "other_addition": "schedule1.other_additions",
+    "other_deduction": "schedule1.other_deductions",
+}
+
+
+def build_facts(
+    ret: ReturnFile, statements: GifiStatements, extra: Mapping[str, object] | None = None
+) -> dict[str, object]:
+    facts: dict[str, object] = {f"gifi.{c}": Decimal(a) for c, a in statements.amounts.items()}
+    adjustments: dict[str, Decimal] = {}
+    for adj in ret.adjustments:
+        key = _ADJUSTMENT_FACTS[adj.kind]
+        adjustments[key] = adjustments.get(key, Decimal(0)) + adj.amount
+    facts |= adjustments
+    facts |= {f"status.{k}": v for k, v in asdict(ret.status).items()}
+    facts |= dict(extra or {})
+    return facts
