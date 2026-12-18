@@ -86,13 +86,17 @@ cost = 4000.00
 acquired = 2026-02-01
 available_for_use = 2026-02-01  # must fall in the tax year
 incentive_conditions_met = true
+# from_non_arms_length = true   # optional: bought from a non-arm's-length person
+# seller_owned_since = 2024-05-01  # required with it: since when that person owned it
 
 [[schedule8.classes.dispositions]] # column 9
 description = "Old desk"
 proceeds = 300.00               # proceeds of disposition, but not more than its capital cost
 ```
 
-`incentive_conditions_met` is the user's answer to the conditions shared by the accelerated investment incentive (property acquired after November 20, 2018 and before 2025, available for use before 2028) and the reaccelerated one (acquired after 2024, available for use before 2034): roughly, the property was not previously owned by the corporation or a non-arm's-length person, and it was not acquired by a rollover. The CRA's [Accelerated investment incentive](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html) page states them; Taxeroo works out which incentive applies from the dates. The calculation is described in `src/taxeroo/t2/schedule8.py` and `docs/research/t2-lines.md`, section 8.
+`incentive_conditions_met` is the user's answer to the conditions shared by the accelerated investment incentive (property acquired after November 20, 2018 and before 2025, available for use before 2028) and the reaccelerated one (acquired after 2024, available for use before 2034): roughly, the property was not previously owned by the corporation or a non-arm's-length person, and it was not acquired by a rollover. The CRA's [Accelerated investment incentive](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html) page states them; Taxeroo works out which incentive applies from the dates.
+
+`from_non_arms_length` and `seller_owned_since` apply Regulations 1100(2.2): property bought from a person the corporation doesn't deal with at arm's length, which that person had owned continuously as depreciable property "from a day that was at least 364 days before the end of the taxation year" in which the corporation acquired it, is outside the half-year rule. Taxeroo checks the date. The rule's other cases (reorganizations, and property already under these rules for the seller) aren't handled yet. The calculation is described in `src/taxeroo/t2/schedule8.py` and `docs/research/t2-lines.md`, section 8.
 
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 

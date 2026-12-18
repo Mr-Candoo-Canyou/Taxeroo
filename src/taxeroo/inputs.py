@@ -180,6 +180,10 @@ class Addition:
     #: conditions: not previously owned by the corporation or a non-arm's-length person, and
     #: not acquired by a rollover (docs/input-format.md, [schedule8]).
     incentive_conditions_met: bool
+    #: Regulations 1100(2.2)(e) and (f): bought from a non-arm's-length person, and the day
+    #: from which that person had owned it continuously as depreciable property.
+    from_non_arms_length: bool = False
+    seller_owned_since: dt.date | None = None
 
 
 @dataclass(frozen=True)
@@ -490,8 +494,19 @@ def _schedule8(
                     "available_for_use",
                     "incentive_conditions_met",
                 },
-                set(),
+                {"from_non_arms_length", "seller_owned_since"},
             )
+            nal = p.flag(f"{w}.from_non_arms_length", add.get("from_non_arms_length", False))
+            seller_since = None
+            if "seller_owned_since" in add:
+                seller_since = p.date(f"{w}.seller_owned_since", add["seller_owned_since"])
+                if not nal:
+                    p.add(f"{w}.seller_owned_since: only with from_non_arms_length = true")
+            elif nal:
+                p.add(
+                    f"{w}.seller_owned_since is required with from_non_arms_length = true "
+                    "(Regulations 1100(2.2)(f))"
+                )
             acquired = p.date(f"{w}.acquired", add.get("acquired"))
             available = p.date(f"{w}.available_for_use", add.get("available_for_use"))
             if available and start and end and not start <= available <= end:
@@ -509,6 +524,8 @@ def _schedule8(
                     acquired or dt.date.min,
                     available or dt.date.min,
                     p.flag(f"{w}.incentive_conditions_met", add.get("incentive_conditions_met")),
+                    nal,
+                    seller_since,
                 )
             )
         dispositions = []

@@ -20,9 +20,14 @@ Not supported yet (Unsupported): other classes; dispositions larger than the yea
 additions when there are AIIP or RIIP additions (how the excess reduces B and B.1 isn't
 settled in the text read); adjustments, assistance and transfers (columns 6 to 8).
 
-Not handled yet: exceptions to the half-year rule in Regulation 1100(2.2), such as some
-property acquired from a non-arm's-length person who had held it for a period before the
-transfer. The half-year rule is applied to every addition that is neither AIIP nor RIIP.
+Regulation 1100(2.2) (version from 2026-03-26): property acquired "from a person with whom the
+taxpayer was not dealing at arm's length" (paragraph (e)) that the seller owned continuously,
+as depreciable property, from "a day that was at least 364 days before the end of the
+taxation year" of the buyer in which it was acquired, or from November 12, 1981 (paragraph
+(f)), adds "no amount ... for F" (paragraph (h)): it is outside the half-year rule. Not
+handled: paragraph (a) (reorganizations), paragraph (g) (the seller's own allowance was
+already under these rules), and 1100(2.3) (no amount in G when this corporation is the
+seller in such a transfer).
 """
 
 from __future__ import annotations
@@ -34,7 +39,7 @@ from decimal import Decimal
 from typing import Literal
 
 from taxeroo.engine import Citation, Context, RuleSet, TaxYear, less_than_12_months
-from taxeroo.inputs import CcaClass
+from taxeroo.inputs import Addition, CcaClass
 from taxeroo.t2.sources import sch1, t4012
 
 SUPPORTED_CLASSES = ("8", "10")
@@ -53,6 +58,13 @@ REG_1100_3 = Citation(
     "subsection 1100(3)",
     REG_1100.url,
     "shall not exceed that proportion of the maximum amount otherwise allowable",
+)
+REG_1100_2_2 = Citation(
+    "Income Tax Regulations, section 1100",
+    "version from 2026-03-26 to 2026-06-17",
+    "subsection 1100(2.2), paragraphs (e), (f) and (h)",
+    REG_1100.url,
+    "a day that was at least 364 days before the end of the taxation year",
 )
 AII_PAGE = Citation(
     "CRA, Accelerated investment incentive",
@@ -92,6 +104,16 @@ def incentive_kind(acquired: dt.date, available: dt.date, conditions_met: bool) 
     return "other"
 
 
+def half_year_exempt(add: Addition, year: TaxYear) -> bool:
+    """Regulation 1100(2.2)(e), (f) and (h): a non-arm's-length acquisition from a seller who
+    had owned the property continuously since at least 364 days before the end of the
+    buyer's tax year (or since November 12, 1981) is left out of F, the half-year base."""
+    if not add.from_non_arms_length or add.seller_owned_since is None:
+        return False
+    start_needed = year.end - dt.timedelta(days=364)
+    return add.seller_owned_since <= max(start_needed, dt.date(1981, 11, 12))
+
+
 def factor(kind: Kind, available: dt.date) -> Decimal:
     """Regulation 1100(2), general case (paragraph (a)) of factors A and A.1: AIIP "1/2, for
     property that became available for use by the taxpayer before 2024" and "nil" after
@@ -123,9 +145,12 @@ def compute_class(
     """Schedule 8 columns for one declining-balance class."""
     by_kind: dict[Kind, Decimal] = {"aiip": Decimal(0), "riip": Decimal(0), "other": Decimal(0)}
     enhanced = {"aiip": Decimal(0), "riip": Decimal(0)}
+    exempt = Decimal(0)
     for add in cca.additions:
         kind = incentive_kind(add.acquired, add.available_for_use, add.incentive_conditions_met)
         by_kind[kind] += add.cost
+        if kind == "other" and half_year_exempt(add, year):
+            exempt += add.cost
         if kind != "other":
             enhanced[kind] += factor_for(kind, add.available_for_use) * add.cost
     col2 = cca.opening_ucc
@@ -139,7 +164,9 @@ def compute_class(
         )
     col10 = col2 + col3 - col9
     col15, col16 = enhanced["aiip"], enhanced["riip"]
-    col17 = max(HALF * (col3 - col4 - col5 - col9), Decimal(0))
+    # Column 17's base is F − G of Regulation 1100(2); property under 1100(2.2) adds nothing
+    # to F, so it is left out here.
+    col17 = max(HALF * (col3 - col4 - col5 - exempt - col9), Decimal(0))
     zero = Decimal(0)
     columns = {"2": col2, "3": col3, "4": col4, "5": col5, "9": col9, "10": col10}
     columns |= {"15": col15, "16": col16, "17": col17, "18": rate}
@@ -151,6 +178,8 @@ def compute_class(
         return ClassResult(cca.number, columns, "Terminal loss: no property left in the class.")
     maximum = (col10 + col15 + col16 - col17) * rate
     note = "Maximum CCA claimed."
+    if exempt:
+        note += f" {exempt} of additions is outside the half-year rule (Regulations 1100(2.2))."
     if less_than_12_months(year):
         maximum = maximum * Decimal(year.days) / Decimal(365)
         note = f"Maximum prorated for a short tax year: × {year.days} / 365."
@@ -210,7 +239,7 @@ def register(rules: RuleSet) -> None:
     @rules.rule(
         "sch8.cca",
         "Total capital cost allowance (Schedule 8, column 21 total)",
-        sources=[SCH8_COLUMNS, REG_1100, REG_1100_3, AII_PAGE, FINANCE_2025],
+        sources=[SCH8_COLUMNS, REG_1100, REG_1100_3, REG_1100_2_2, AII_PAGE, FINANCE_2025],
         basis="inferred",
         note="Columns 15 and 16 are taken as A × B and A.1 × B.1 of Regulation 1100(2), with B "
         "and B.1 the year's AIIP and RIIP additions (the T4012 examples agree; the column "

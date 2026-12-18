@@ -73,6 +73,8 @@ cost = 12000.00
 acquired = 2026-06-01
 available_for_use = 2026-06-01
 incentive_conditions_met = false           # non-arm's length: neither incentive
+from_non_arms_length = true
+seller_owned_since = 2026-03-01            # less than 364 days before the year-end: half-year rule
 
 [[schedule8.classes.dispositions]]
 description = "Old pallet racking (fictional)"

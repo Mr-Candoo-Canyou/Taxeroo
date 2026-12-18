@@ -219,3 +219,61 @@ def test_schedule8_input_checks(tmp_path: Path, extra: str, message: str) -> Non
     with pytest.raises(InputError) as e:
         read_return(path)
     assert any(message in p for p in e.value.problems), e.value.problems
+
+
+def nal(cost: str, acquired: str, seller_since: str) -> Addition:
+    day = dt.date.fromisoformat(acquired)
+    return Addition(
+        "bought from a related company (fictional)",
+        D(cost),
+        day,
+        day,
+        False,
+        from_non_arms_length=True,
+        seller_owned_since=dt.date.fromisoformat(seller_since),
+    )
+
+
+@pytest.mark.parametrize(
+    ("seller_since", "exempt"),
+    [
+        # Regulations 1100(2.2)(f): owned "from a day that was at least 364 days before the
+        # end of the taxation year": 2026-12-31 minus 364 days is 2026-01-01.
+        ("2026-01-01", True),
+        ("2026-01-02", False),
+        ("2020-05-01", True),
+        ("2026-03-01", False),
+    ],
+)
+def test_non_arms_length_half_year_exemption(seller_since: str, exempt: bool) -> None:
+    result = compute_class(
+        cca_class("10000", nal("4000", "2026-06-01", seller_since)), D("0.20"), CALENDAR_2026
+    )
+    assert result.columns["17"] == (D(0) if exempt else D(2000))
+    assert result.columns["21"] == (D(2800) if exempt else D(2400))
+
+
+def test_arms_length_purchase_is_never_exempt() -> None:
+    plain = Addition("desk (fictional)", D(4000), dt.date(2026, 6, 1), dt.date(2026, 6, 1), False)
+    result = compute_class(cca_class("10000", plain), D("0.20"), CALENDAR_2026)
+    assert result.columns["17"] == D(2000)
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ("from_non_arms_length = true\n", "seller_owned_since is required"),
+        ("seller_owned_since = 2020-01-01\n", "only with from_non_arms_length"),
+    ],
+)
+def test_non_arms_length_input_checks(tmp_path: Path, fields: str, message: str) -> None:
+    extra = (
+        '\n[[schedule8.classes.additions]]\ndescription = "Press"\ncost = 500\n'
+        "acquired = 2026-06-01\navailable_for_use = 2026-06-01\n"
+        f"incentive_conditions_met = false\n{fields}"
+    )
+    path = tmp_path / "return.toml"
+    path.write_text(RETURN.replace(CLASS_8, CLASS_8 + extra, 1), encoding="utf-8")
+    with pytest.raises(InputError) as e:
+        read_return(path)
+    assert any(message in p for p in e.value.problems), e.value.problems
