@@ -88,6 +88,69 @@ class Adjustment:
     note: str
 
 
+#: Schedule 141, GIFI additional information. Line numbers and questions from RC4088
+#: (Rev. 23), "Completing the GIFI – Additional Information" and Appendix D, Example 3,
+#: and the CRA page "What is Schedule 141":
+#: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html
+SCH141_PART1 = {
+    "person_identified": "111",  # Can you identify the person primarily involved ...?
+    "has_accounting_designation": "095",  # ... a professional designation in accounting?
+    "connected_with_corporation": "097",  # Is that person connected with the corporation?
+}
+SCH141_INVOLVEMENT = {  # Part 2: "Choose one or more"
+    "auditor_report": "300",
+    "review_engagement_report": "301",
+    "compilation_engagement": "302",
+    "accounting_services": "303",
+    "bookkeeping_services": "304",
+    "other": "305",
+}
+SCH141_RESERVATION = "099"  # Part 3, only "If you selected option 300 or 301 in Part 2"
+SCH141_PART4 = {
+    "notes_prepared": "101",
+    "subsequent_events": "104",
+    "assets_reevaluated": "105",
+    "contingent_liabilities": "106",
+    "commitments": "107",
+    "joint_venture_or_partnership_investments": "108",
+    "impairment_or_fair_value_changes": "200",
+    "derecognized_financial_instruments": "250",
+    "hedge_accounting_applied": "255",
+    "hedge_accounting_discontinued": "260",
+    "opening_equity_adjusted": "265",
+}
+SCH141_PREPARER = {  # Part 5: preparer with a designation who is not the Part 1 person
+    "prepared_return_and_financial_information": "310",
+    "client_provided_financial_statements": "311",
+    "client_provided_trial_balance": "312",
+    "client_provided_general_ledger": "313",
+    "other": "314",
+}
+
+
+@dataclass(frozen=True)
+class Schedule141:
+    """The user's answers to Schedule 141, with their line numbers in :meth:`lines`."""
+
+    part1: Mapping[str, bool]  # empty when line 111 is answered "no": only 111 is kept
+    involvement: tuple[str, ...]
+    involvement_other: str
+    reservation: bool | None
+    part4: Mapping[str, bool]
+    preparer: tuple[str, ...]
+    preparer_other: str
+
+    def lines(self) -> dict[str, bool]:
+        """Each answered line: True for "yes" or a ticked box, False for "no"."""
+        out = {SCH141_PART1[k]: v for k, v in self.part1.items()}
+        out |= {SCH141_INVOLVEMENT[k]: True for k in self.involvement}
+        if self.reservation is not None:
+            out[SCH141_RESERVATION] = self.reservation
+        out |= {SCH141_PART4[k]: v for k, v in self.part4.items()}
+        out |= {SCH141_PREPARER[k]: True for k in self.preparer}
+        return dict(sorted(out.items()))
+
+
 @dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
@@ -96,6 +159,7 @@ class ReturnFile:
     shareholders: tuple[Shareholder, ...]
     adjustments: tuple[Adjustment, ...]
     instalments: Decimal
+    schedule141: Schedule141 | None = None  # None: not answered yet
 
 
 @dataclass(frozen=True)
@@ -196,7 +260,7 @@ def read_return(path: Path) -> ReturnFile:
         "file",
         raw,
         {"format_version", "corporation", "tax_year", "status", "payments"},
-        {"shareholders", "schedule1"},
+        {"shareholders", "schedule1", "schedule141"},
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
         p.add(f"format_version must be {FORMAT_VERSION}")
@@ -290,6 +354,10 @@ def read_return(path: Path) -> ReturnFile:
     p.keys("[payments]", pay, {"instalments"}, set())
     instalments = p.money("payments.instalments", pay.get("instalments"))
 
+    schedule141 = None
+    if "schedule141" in raw:
+        schedule141 = _schedule141(p, p.table("[schedule141]", raw["schedule141"]))
+
     if p.items or start is None or end is None:
         raise InputError(path, p.items)
     return ReturnFile(
@@ -299,7 +367,78 @@ def read_return(path: Path) -> ReturnFile:
         tuple(shareholders),
         tuple(adjustments),
         instalments,
+        schedule141,
     )
+
+
+def _schedule141(p: _Problems, t: dict[str, Any]) -> Schedule141:
+    where = "[schedule141]"
+    lists = {"involvement", "involvement_other", "reservation", "preparer", "preparer_other"}
+    p.keys(
+        where,
+        t,
+        {"person_identified", "involvement"} | set(SCH141_PART4),
+        set(SCH141_PART1) | lists,
+    )
+
+    part1: dict[str, bool] = {}
+    identified = p.flag("schedule141.person_identified", t.get("person_identified"))
+    part1["person_identified"] = identified
+    for key in ("has_accounting_designation", "connected_with_corporation"):
+        if identified:
+            # CRA: "If you answer yes to line 111 ..., you need to answer all the
+            # questions in Part 1."
+            if key not in t:
+                p.add(f"schedule141.{key} is required when person_identified is true (line 111)")
+            else:
+                part1[key] = p.flag(f"schedule141.{key}", t[key])
+        elif key in t:
+            p.add(f"schedule141.{key}: leave it out when person_identified is false (line 111)")
+
+    involvement = _choices(p, "schedule141.involvement", t.get("involvement"), SCH141_INVOLVEMENT)
+    if not involvement:
+        p.add('schedule141.involvement: RC4088 says to "Choose one or more" (Part 2)')
+    involvement_other = _other_text(p, "involvement", t, involvement)
+
+    reservation = None
+    audit_or_review = {"auditor_report", "review_engagement_report"} & set(involvement)
+    if audit_or_review:
+        if "reservation" not in t:
+            p.add(
+                "schedule141.reservation (line 099) is required for an audit or review engagement"
+            )
+        else:
+            reservation = p.flag("schedule141.reservation", t["reservation"])
+    elif "reservation" in t:
+        p.add("schedule141.reservation (line 099) applies only to an audit or review engagement")
+
+    part4 = {k: p.flag(f"schedule141.{k}", t.get(k)) for k in SCH141_PART4}
+    preparer = _choices(p, "schedule141.preparer", t.get("preparer", []), SCH141_PREPARER)
+    preparer_other = _other_text(p, "preparer", t, preparer)
+    return Schedule141(
+        part1, involvement, involvement_other, reservation, part4, preparer, preparer_other
+    )
+
+
+def _choices(p: _Problems, where: str, value: Any, allowed: Mapping[str, str]) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        p.add(f"{where} must be a list of choices from {sorted(allowed)}")
+        return ()
+    for v in value:
+        if v not in allowed:
+            p.add(f"{where}: {v!r} is not one of {sorted(allowed)}")
+    if len(set(value)) != len(value):
+        p.add(f"{where} lists a choice twice")
+    return tuple(v for v in dict.fromkeys(value) if v in allowed)
+
+
+def _other_text(p: _Problems, name: str, t: Mapping[str, Any], chosen: tuple[str, ...]) -> str:
+    key = f"{name}_other"
+    if "other" in chosen:
+        return p.text(f"schedule141.{key}", t.get(key))
+    if key in t:
+        p.add(f'schedule141.{key}: only with "other" in {name}')
+    return ""
 
 
 def read_trial_balance(path: Path, gifi: Mapping[str, GifiItem] | None = None) -> TrialBalance:
@@ -375,4 +514,8 @@ def scope_problems(ret: ReturnFile) -> list[str]:
     ]:
         if wrong:
             problems.append(reason)
+    if ret.schedule141 and ret.schedule141.part4["impairment_or_fair_value_changes"]:
+        problems.append(
+            "Schedule 141 line 200 is yes: the amounts on lines 210 to 236 are not supported yet"
+        )
     return problems

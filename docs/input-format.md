@@ -50,6 +50,22 @@ instalments = 6000.00
 | `[[schedule1.adjustments]]` | no | Schedule 1 adjustments that can't be read from the books. `kind` is `meals_and_entertainment` (the amount subject to the 50% limit), `other_addition` or `other_deduction`; `amount` is more than zero, in dollars and cents; `note` explains it and is required for the `other_` kinds |
 | `payments.instalments` | yes | Line 840: tax instalments paid for the year, zero or more |
 
+### `[schedule141]`: GIFI additional information
+
+Optional until answered. A return without it has `schedule141 = None`, which later steps treat as missing input. The lines and questions are from RC4088 ("Completing the GIFI – Additional Information" and Appendix D, Example 3) and the CRA page [What is Schedule 141][sch141-page]; the example return answers exactly as RC4088's Example 3 does.
+
+| Key | Line | Question or meaning |
+|---|---|---|
+| `person_identified` | 111 | Can you identify the person primarily involved with the financial information? (more than 50% involvement, per RC4088's note) |
+| `has_accounting_designation` | 095 | Does that person have a professional designation in accounting? Required when line 111 is yes, left out when it is no ("If you answer yes to line 111 ..., you need to answer all the questions in Part 1") |
+| `connected_with_corporation` | 097 | Is that person connected with the corporation? Same condition |
+| `involvement` | 300–305 | Part 2, "Choose one or more": `auditor_report` (300), `review_engagement_report` (301), `compilation_engagement` (302), `accounting_services` (303), `bookkeeping_services` (304), `other` (305, with `involvement_other` text) |
+| `reservation` | 099 | Has the person expressed a reservation? Only, and then required, "If you selected option 300 or 301 in Part 2" |
+| `notes_prepared`, `subsequent_events`, `assets_reevaluated`, `contingent_liabilities`, `commitments`, `joint_venture_or_partnership_investments` | 101, 104, 105, 106, 107, 108 | Part 4, yes or no: notes to the financial statements prepared; subsequent events; assets re-evaluated; contingent liabilities; commitments; investments in joint ventures or partnerships |
+| `impairment_or_fair_value_changes` | 200 | Yes or no. If yes, RC4088 asks for amounts on lines 210 to 236, which aren't supported yet (`scope_problems()` says so) |
+| `derecognized_financial_instruments`, `hedge_accounting_applied`, `hedge_accounting_discontinued`, `opening_equity_adjusted` | 250, 255, 260, 265 | Yes or no |
+| `preparer` | 310–314 | Part 5, only "If the person who prepared the T2 return has a professional designation in accounting but is not the person identified in Part 1": `prepared_return_and_financial_information` (310), `client_provided_financial_statements` (311), `client_provided_trial_balance` (312), `client_provided_general_ledger` (313), `other` (314, with `preparer_other` text) |
+
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
 ### What Taxeroo can prepare so far
@@ -77,3 +93,4 @@ account_number,account_name,gifi_code,balance
 The reader keeps exact cents. Rounding to whole dollars for the GIFI happens later, as described in [`data/gifi/README.md`](../data/gifi/README.md#rounding-to-whole-dollars-and-the-totals).
 
 [t4012-ch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-1-page-1-t2-return.html
+[sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html

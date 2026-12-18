@@ -37,5 +37,23 @@ kind = "other_addition"
 amount = 350.00
 note = "Golf club membership dues, account 6810"
 
+[schedule141]                              # GIFI additional information
+person_identified = true                   # line 111
+has_accounting_designation = true          # line 095
+connected_with_corporation = false         # line 097
+involvement = ["compilation_engagement"]   # Part 2: line 302
+notes_prepared = true                      # Part 4: line 101
+subsequent_events = false                  # 104
+assets_reevaluated = false                 # 105
+contingent_liabilities = false             # 106
+commitments = true                         # 107
+joint_venture_or_partnership_investments = false  # 108
+impairment_or_fair_value_changes = false   # 200
+derecognized_financial_instruments = false # 250
+hedge_accounting_applied = false           # 255
+hedge_accounting_discontinued = false      # 260
+opening_equity_adjusted = false            # 265
+preparer = ["prepared_return_and_financial_information"]  # Part 5: line 310
+
 [payments]
 instalments = 6000.00

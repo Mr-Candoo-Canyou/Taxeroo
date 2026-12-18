@@ -179,3 +179,101 @@ def test_invalid_trial_balance(tmp_path: Path, rows: str, message: str) -> None:
 
 def test_wrong_header(tmp_path: Path) -> None:
     assert "first row must be" in tb_problems(tmp_path, "account,name,gifi,amount\n")[0]
+
+
+# --- Schedule 141 --------------------------------------------------------------
+
+
+def test_schedule141_matches_rc4088_example_3() -> None:
+    """The example return answers as RC4088's Appendix D, Example 3 does: 111, 095 yes,
+    097 no; 302 (compilation); no 099; 101 and 107 yes, the other Part 4 lines no; 310."""
+    sch = read_return(EXAMPLE / "return.toml").schedule141
+    assert sch is not None
+    assert sch.lines() == {
+        "095": True,
+        "097": False,
+        "101": True,
+        "104": False,
+        "105": False,
+        "106": False,
+        "107": True,
+        "108": False,
+        "111": True,
+        "200": False,
+        "250": False,
+        "255": False,
+        "260": False,
+        "265": False,
+        "302": True,
+        "310": True,
+    }
+
+
+def test_schedule141_is_optional_until_answered(tmp_path: Path) -> None:
+    start = RETURN.index("[schedule141]")
+    text = RETURN[:start] + RETURN[RETURN.index("[payments]") :]
+    assert read_return(write(tmp_path, "r.toml", text)).schedule141 is None
+
+
+SCH141_AUDIT = RETURN.replace(
+    'involvement = ["compilation_engagement"]', 'involvement = ["auditor_report"]'
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "old", "new", "message"),
+    [
+        (RETURN, "has_accounting_designation = true", "", "required when person_identified"),
+        (
+            RETURN,
+            "person_identified = true",
+            "person_identified = false",
+            "leave it out when person_identified is false",
+        ),
+        (RETURN, '["compilation_engagement"]', "[]", "Choose one or more"),
+        (RETURN, '["compilation_engagement"]', '["tax_advice"]', "is not one of"),
+        (RETURN, '["compilation_engagement"]', '["other"]', "involvement_other must be"),
+        (RETURN, "commitments = true", 'commitments = "yes"', "true or false"),
+        (RETURN, "commitments = true", "", "missing 'commitments'"),
+        (SCH141_AUDIT, "notes_prepared", "reservation = true\nnotes_prepared", ""),
+        (SCH141_AUDIT, "", "", "line 099) is required"),
+        (
+            RETURN,
+            "notes_prepared",
+            "reservation = false\nnotes_prepared",
+            "applies only to an audit",
+        ),
+        (
+            RETURN,
+            '["prepared_return_and_financial_information"]',
+            '["prepared_return_and_financial_information", '
+            '"prepared_return_and_financial_information"]',
+            "twice",
+        ),
+    ],
+)
+def test_schedule141_validation(
+    tmp_path: Path, text: str, old: str, new: str, message: str
+) -> None:
+    assert old in text, f"test setup: {old!r}"
+    changed = text.replace(old, new, 1) if old else text
+    path = write(tmp_path, "r.toml", changed)
+    if not message:
+        sch = read_return(path).schedule141
+        assert sch is not None
+        assert sch.lines()["099"] is True
+        assert sch.lines()["300"] is True
+        return
+    with pytest.raises(InputError) as e:
+        read_return(path)
+    assert any(message in p for p in e.value.problems), e.value.problems
+
+
+def test_schedule141_line_200_is_out_of_scope(tmp_path: Path) -> None:
+    text = RETURN.replace(
+        "impairment_or_fair_value_changes = false", "impairment_or_fair_value_changes = true"
+    )
+    problems = scope_problems(read_return(write(tmp_path, "r.toml", text)))
+    assert problems == [
+        "Schedule 141 line 200 is yes: the amounts on lines 210 to 236 are not supported yet"
+    ]
