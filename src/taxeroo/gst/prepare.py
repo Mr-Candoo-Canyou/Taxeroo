@@ -70,7 +70,10 @@ def prepare_gst(path: Path, *, parameters: Mapping[str, Parameter] | None = None
     params = parameters if parameters is not None else load_all(DATA_DIR)
     facts: dict[str, object] = {f"revenue.{k}": v for k, v in ret.revenue.items()}
     facts |= {f"tax.{k}": v for k, v in ret.tax.items()}
-    engine = Engine(ruleset(), ret.period, facts, params)
+    facts["registrant.province"] = ret.province
+    if ret.quick is not None:
+        facts["quick"] = ret.quick
+    engine = Engine(ruleset(ret.method), ret.period, facts, params)
     for rule, _ in LINES:
         engine.evaluate(rule)
     by_rule = {t.rule: t for t in engine.trace()}
@@ -101,7 +104,7 @@ def _warnings(ret: GstReturn, expected: Decimal, engine: Engine) -> list[str]:
     collected = ret.tax["collected"]
     if abs(collected - expected) >= 1:
         warnings.append(
-            f"Line 103 (GST/HST collected or collectible, {money(collected)}) differs from the "
+            f"The GST/HST collected or collectible ({money(collected)}) differs from the "
             f"tax on taxable revenue at the rates entered ({money(expected)}) by "
             f"{money(collected - expected)}. Rounding each invoice to the cent explains only a "
             "few cents; check the revenue split and the tax accounts (Taxeroo's check, not a "

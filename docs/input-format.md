@@ -224,7 +224,7 @@ province = "ON"                  # where the permanent establishment is
 [period]
 start = 2026-01-01
 end = 2026-03-31
-method = "regular"               # "quick" isn't supported yet
+method = "regular"               # or "quick", with a [quick] section
 
 [revenue]                        # for the period, without GST/HST or provincial sales tax
 gst_5 = 0.00                     # taxable supplies at each rate charged
@@ -251,7 +251,25 @@ self_assessed = 0.00             # line 405
 - Line 101 is all the revenue, "including zero-rated and exempt supplies", rounded to the dollar. Line 103 is the GST/HST "you were required to collect" as the books show it; the worksheet warns when it is a dollar or more away from the revenue at the rates entered, or when revenue is entered at an HST rate no province charged during the period.
 - `meals_entertainment_itcs_claimed_in_full`: input tax credits claimed at 100% on meal and entertainment expenses; "once a year you have to add 50% ... of those credits to your net tax" (line 104). Enter them in the period where the yearly adjustment is made, or 0.00 if the ITCs were claimed at 50% as they arose.
 - Lines 105, 108, 109 and 112 to 115 are calculated; a negative line 113 C is the refund on line 114.
-- Not supported: the quick method (next), Quebec, place-of-supply and real-property rules beyond the amounts entered, the 20% add-back for long-haul truck drivers, and due dates.
+- Not supported: Quebec, place-of-supply and real-property rules beyond the amounts entered, the 20% add-back for long-haul truck drivers, and due dates.
+
+### `[quick]`: the quick method
+
+Required when `method = "quick"` ([RC4058](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4058/quick-method-accounting-gst-hst.html)):
+
+```toml
+[quick]
+business_type = "services"                          # or "goods_for_resale" (at least 40% of revenue)
+credit_eligible = true                              # election in effect at the start of the fiscal year, or a new registrant
+eligible_revenue_earlier_this_fiscal_year = 0.00    # including tax, used toward the 1% credit's $30,000
+revenue_over_400000 = false                         # the $400,000 test
+excluded_profession = false                         # bookkeeping, tax or financial consulting, legal, accounting, actuarial
+```
+
+- Taxeroo multiplies the revenue at each rate, with its tax added (revenue × (1 + the rate)), by the remittance rate for the business type, the permanent establishment's province (its column) and the supply's rate (its row), from RC4058's tables in `data/gst-quick/`. When 90% or more of eligible supplies are at GST 5%, or at one HST rate, that row applies to all of them, as RC4058 says. Line 101 is that revenue including tax, without zero-rated or exempt supplies or other revenue.
+- Line 106 is `input_tax_credits`, which under the quick method must be on capital property only ("such as computers and vehicles"), plus, for goods for resale, the credit RC4058 gives where the remittance rate is 0% (for example 2.8% of GST supplies for a permanent establishment in Ontario). `meals_entertainment_itcs_claimed_in_full` must be 0.00.
+- Line 107 adds the 1% credit on what is left of the fiscal year's first $30,000 of eligible revenue including tax, when `credit_eligible` is true.
+- A yes to `revenue_over_400000` or `excluded_profession`, or a period starting before April 1, 2025 (the tables Taxeroo has), is reported as outside what it can prepare. Supplies that aren't eligible for the quick method (such as real property and capital property) aren't supported.
 
 ## `trial-balance.csv`
 

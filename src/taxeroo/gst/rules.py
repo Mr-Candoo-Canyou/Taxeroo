@@ -37,13 +37,19 @@ def _input(ctx: Context, key: str) -> Decimal:
     return value
 
 
-def ruleset() -> RuleSet:
+def ruleset(method: str = "regular") -> RuleSet:
+    """Every GST/HST rule for the method: the quick method replaces lines 101, 103, 104, 106
+    and 107 (``taxeroo.gst.quick``)."""
     rules = RuleSet()
-    register(rules)
+    register(rules, regular=method == "regular")
+    if method == "quick":
+        from taxeroo.gst import quick
+
+        quick.register(rules)
     return rules
 
 
-def register(rules: RuleSet) -> None:
+def register(rules: RuleSet, *, regular: bool = True) -> None:
     def entered(name: str, line: str, description: str, key: str, quote: str) -> None:
         @rules.rule(
             name, description, sources=[instr(line, quote)], note=f"From gst-hst.toml: {key}."
@@ -56,58 +62,61 @@ def register(rules: RuleSet) -> None:
         def formula(ctx: Context) -> Decimal:
             return sum(ctx.amounts(*parts), Decimal(0))
 
-    @rules.rule(
-        "gst.line_101",
-        "Sales and other revenue",
-        sources=[
-            instr(
-                "101",
-                "Enter the total amount of revenue from supplies of property and services, "
-                "including zero-rated and exempt supplies, and other revenue for the reporting "
-                "period.",
-            ),
-            instr("101", "Round off the amount to the nearest dollar."),
-        ],
-        note="Taxable revenue at each rate, zero-rated and exempt supplies and other revenue, "
-        "without GST/HST or provincial sales tax, rounded to the nearest dollar (halves up, "
-        "Taxeroo's choice; the instructions don't say).",
-    )
-    def line_101(ctx: Context) -> Decimal:
-        revenue = sum((_input(ctx, f"revenue.{k}") for k in REVENUE_KEYS), Decimal(0))
-        return revenue.quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    if regular:
 
-    entered(
-        "gst.line_103",
-        "103",
-        "GST/HST collected or collectible",
-        "tax.collected",
-        "Enter all GST/HST you were required to collect as well as all amounts of GST/HST "
-        "collected on your supplies of property and services.",
-    )
+        @rules.rule(
+            "gst.line_101",
+            "Sales and other revenue",
+            sources=[
+                instr(
+                    "101",
+                    "Enter the total amount of revenue from supplies of property and services, "
+                    "including zero-rated and exempt supplies, and other revenue for the reporting "
+                    "period.",
+                ),
+                instr("101", "Round off the amount to the nearest dollar."),
+            ],
+            note="Taxable revenue at each rate, zero-rated and exempt supplies and other revenue, "
+            "without GST/HST or provincial sales tax, rounded to the nearest dollar (halves up, "
+            "Taxeroo's choice; the instructions don't say).",
+        )
+        def line_101(ctx: Context) -> Decimal:
+            revenue = sum((_input(ctx, f"revenue.{k}") for k in REVENUE_KEYS), Decimal(0))
+            return revenue.quantize(Decimal(1), rounding=ROUND_HALF_UP)
 
-    @rules.rule(
-        "gst.line_104",
-        "Adjustments to be added to the net tax",
-        sources=[
-            instr(
-                "104",
-                "Complete this line only if you have to make adjustments to increase the amount "
-                "of your net tax for the reporting period. Enter the total of all adjustments.",
-            ),
-            instr(
-                "104",
-                "once a year you have to add 50% (or 20% for long-haul truck drivers) of those "
-                "credits to your net tax.",
-            ),
-        ],
-        note="50% of the input tax credits claimed in full on meal and entertainment expenses "
-        "(the yearly add-back), plus any other additions entered. The 20% for long-haul "
-        "truck drivers isn't supported.",
-    )
-    def line_104(ctx: Context) -> Decimal:
-        meals = _input(ctx, "tax.meals_entertainment_itcs_claimed_in_full")
-        rate = ctx.parameter("ca/meals_entertainment_itc_addback_rate")
-        return meals * rate + _input(ctx, "tax.other_additions")
+        entered(
+            "gst.line_103",
+            "103",
+            "GST/HST collected or collectible",
+            "tax.collected",
+            "Enter all GST/HST you were required to collect as well as all amounts of GST/HST "
+            "collected on your supplies of property and services.",
+        )
+
+        @rules.rule(
+            "gst.line_104",
+            "Adjustments to be added to the net tax",
+            sources=[
+                instr(
+                    "104",
+                    "Complete this line only if you have to make adjustments to increase the "
+                    "amount of your net tax for the reporting period. Enter the total of all "
+                    "adjustments.",
+                ),
+                instr(
+                    "104",
+                    "once a year you have to add 50% (or 20% for long-haul truck drivers) of those "
+                    "credits to your net tax.",
+                ),
+            ],
+            note="50% of the input tax credits claimed in full on meal and entertainment expenses "
+            "(the yearly add-back), plus any other additions entered. The 20% for long-haul "
+            "truck drivers isn't supported.",
+        )
+        def line_104(ctx: Context) -> Decimal:
+            meals = _input(ctx, "tax.meals_entertainment_itcs_claimed_in_full")
+            rate = ctx.parameter("ca/meals_entertainment_itc_addback_rate")
+            return meals * rate + _input(ctx, "tax.other_additions")
 
     total(
         "gst.line_105",
@@ -117,22 +126,24 @@ def register(rules: RuleSet) -> None:
         "gst.line_103",
         "gst.line_104",
     )
-    entered(
-        "gst.line_106",
-        "106",
-        "Input tax credits (ITCs) for the period",
-        "tax.input_tax_credits",
-        "to the extent they are for consumption, use, or supply in the course of your "
-        "commercial activities.",
-    )
-    entered(
-        "gst.line_107",
-        "107",
-        "Adjustments to be deducted",
-        "tax.other_deductions",
-        "Complete this line if you have adjustments that decrease the amount of your net tax "
-        "for the reporting period. Enter the total of all adjustments.",
-    )
+    if regular:
+        entered(
+            "gst.line_106",
+            "106",
+            "Input tax credits (ITCs) for the period",
+            "tax.input_tax_credits",
+            "to the extent they are for consumption, use, or supply in the course of your "
+            "commercial activities.",
+        )
+        entered(
+            "gst.line_107",
+            "107",
+            "Adjustments to be deducted",
+            "tax.other_deductions",
+            "Complete this line if you have adjustments that decrease the amount of your net tax "
+            "for the reporting period. Enter the total of all adjustments.",
+        )
+
     total(
         "gst.line_108",
         "108",

@@ -27,7 +27,7 @@ JURISDICTIONS = frozenset(
 )
 
 #: Folders of reference tables that are not dated parameters (see data/README.md).
-REFERENCE_FOLDERS = frozenset({"gifi"})
+REFERENCE_FOLDERS = frozenset({"gifi", "gst-quick"})
 
 UNITS = frozenset({"fraction", "CAD", "days"})
 

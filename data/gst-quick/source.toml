@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Where remittance-rates.csv comes from. Checked by tests/test_gst_quick.py.
+title = "RC4058 Quick Method of Accounting for GST/HST"
+url = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4058/quick-method-accounting-gst-hst.html"
+edition = "RC4058(E) Rev. 25"
+date_modified = 2025-07-21
+accessed = 2026-12-19
+#: The tables include column 3 (a permanent establishment where HST at 14% applies), which
+#: Nova Scotia uses "On or after April 1, 2025". Earlier rates weren't researched, so Taxeroo
+#: uses the tables only for reporting periods that start on or after this date.
+effective = 2025-04-01
+rates_file = "remittance-rates.csv"
+method = """
+Transcribed from the HTML page, read word for word in two parts through a fetch tool (a cached
+copy taken 2026-12-18): the tables "GST/HST quick method remittance rates for businesses that
+provide services, based on the province where the permanent establishment (PE) of a business
+is located" (table = services) and "GST/HST quick method remittance rates for businesses that
+purchase goods for resale" (table = goods_for_resale). Rows are the rate on the supply (GST 5%,
+HST 13%, 14%, 15%); columns 1 to 4 are the permanent establishment's: "PE located where GST at
+5% applies", "... HST at 13% ...", "... HST at 14% ...", "... HST at 15% ...". Where the goods
+table shows "0% (and 2.8% credit)" and the like, rate is 0 and credit is the credit.
+"""
+
+[columns]
+# "Applicable rates": the column for a permanent establishment in each province or territory.
+AB = 1
+BC = 1
+MB = 1
+NT = 1
+NU = 1
+SK = 1
+YT = 1
+ON = 2
+NS = 3
+NB = 4
+NL = 4
+PE = 4

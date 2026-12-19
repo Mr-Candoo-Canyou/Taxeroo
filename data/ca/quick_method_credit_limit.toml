@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Eligible supplies per fiscal year on which the GST/HST quick method 1% credit is given"
+unit = "CAD"
+
+[[values]]
+effective = 2025-04-01
+effective_known = false
+value = 30000
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4058/quick-method-accounting-gst-hst.html"
+quote = "you are entitled to a 1% credit on the first $30,000 of revenue from your eligible supplies (including the GST/HST)"
+accessed = 2026-12-19
+note = "RC4058(E) Rev. 25 (modified 2025-07-21): monthly or quarterly filers use it period by period \"until you reach the $30,000 threshold, or the fiscal year ends\". Recorded from the date of the remittance tables Taxeroo uses; the start date wasn't researched."

@@ -29,7 +29,7 @@ taxeroo prepare examples/nunavut-services
 
 The input files are described in [docs/input-format.md](./docs/input-format.md).
 
-Taxeroo also prepares a GST/HST return worksheet for one reporting period, regular method (`taxeroo gst-hst examples/gst-hst-ontario`; input in [docs/input-format.md](./docs/input-format.md#gst-hsttoml-gsthst-return)).
+Taxeroo also prepares a GST/HST return worksheet for one reporting period, by the regular or quick method (`taxeroo gst-hst examples/gst-hst-ontario`; input in [docs/input-format.md](./docs/input-format.md#gst-hsttoml-gsthst-return)).
 
 For bookkeeping in GnuCash, [`gnucash/`](./gnucash/README.md) has a chart of accounts with one account per GIFI item, each coded with its GIFI number (`taxeroo gnucash-template` regenerates it).
 

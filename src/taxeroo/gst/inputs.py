@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 import tomllib
 from dataclasses import dataclass
@@ -35,8 +36,24 @@ TAX_KEYS = (
     "real_property",
     "self_assessed",
 )
+#: The quick method remittance tables Taxeroo has apply from this date (data/gst-quick/).
+QUICK_TABLES_FROM = dt.date(2025, 4, 1)
 #: A GST/HST account: the 9-digit business number, RT and a 4-digit reference number.
 _GST_ACCOUNT = re.compile(r"^(\d{9}) ?RT ?(\d{4})$")
+
+
+BUSINESS_TYPES = frozenset({"services", "goods_for_resale"})
+
+
+@dataclass(frozen=True)
+class QuickMethod:
+    """Answers the quick method needs (RC4058)."""
+
+    business_type: str  # "services" or "goods_for_resale" (at least 40% goods for resale)
+    credit_eligible: bool  # election in effect at the start of the fiscal year, or new registrant
+    eligible_revenue_earlier_this_fiscal_year: Decimal  # used toward the $30,000 of the 1% credit
+    revenue_over_400000: bool  # the $400,000 test
+    excluded_profession: bool  # bookkeeping, tax or financial consulting, legal, accounting...
 
 
 @dataclass(frozen=True)
@@ -48,6 +65,7 @@ class GstReturn:
     method: str
     revenue: dict[str, Decimal]  # REVENUE_KEYS, excluding GST/HST and provincial sales tax
     tax: dict[str, Decimal]  # TAX_KEYS
+    quick: QuickMethod | None = None  # required when method is "quick"
 
 
 def read_gst_return(path: Path) -> GstReturn:
@@ -60,7 +78,7 @@ def read_gst_return(path: Path) -> GstReturn:
         raise InputError(path, [f"not valid TOML: {e}"]) from e
 
     p = _Problems()
-    p.keys("file", raw, {"format_version", "registrant", "period", "revenue", "tax"}, set())
+    p.keys("file", raw, {"format_version", "registrant", "period", "revenue", "tax"}, {"quick"})
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
         p.add(f"format_version must be {FORMAT_VERSION}")
 
@@ -89,6 +107,17 @@ def read_gst_return(path: Path) -> GstReturn:
 
     revenue = _amounts(p, "revenue", raw.get("revenue", {}), REVENUE_KEYS)
     tax = _amounts(p, "tax", raw.get("tax", {}), TAX_KEYS)
+    quick = None
+    if "quick" in raw:
+        quick = _quick(p, raw["quick"])
+    if method == "quick":
+        if quick is None:
+            p.add('[quick] is required when period.method is "quick"')
+        if tax.get("meals_entertainment_itcs_claimed_in_full"):
+            p.add(
+                "tax.meals_entertainment_itcs_claimed_in_full must be 0 under the quick method, "
+                "which allows no input tax credits on operating expenses"
+            )
 
     if p.items or start is None or end is None:
         raise InputError(path, p.items)
@@ -100,6 +129,7 @@ def read_gst_return(path: Path) -> GstReturn:
         method,
         revenue,
         tax,
+        quick,
     )
 
 
@@ -113,11 +143,50 @@ def _amounts(p: _Problems, section: str, value: Any, keys: tuple[str, ...]) -> d
     return amounts
 
 
+def _quick(p: _Problems, value: Any) -> QuickMethod:
+    t = p.table("[quick]", value)
+    keys = {
+        "business_type",
+        "credit_eligible",
+        "eligible_revenue_earlier_this_fiscal_year",
+        "revenue_over_400000",
+        "excluded_profession",
+    }
+    p.keys("[quick]", t, keys, set())
+    business = p.text("quick.business_type", t.get("business_type"))
+    if business and business not in BUSINESS_TYPES:
+        p.add(f"quick.business_type must be one of {sorted(BUSINESS_TYPES)}")
+    earlier = p.money(
+        "quick.eligible_revenue_earlier_this_fiscal_year",
+        t.get("eligible_revenue_earlier_this_fiscal_year"),
+    )
+    if earlier < 0:
+        p.add("quick.eligible_revenue_earlier_this_fiscal_year must not be negative")
+    return QuickMethod(
+        business,
+        p.flag("quick.credit_eligible", t.get("credit_eligible")),
+        earlier,
+        p.flag("quick.revenue_over_400000", t.get("revenue_over_400000")),
+        p.flag("quick.excluded_profession", t.get("excluded_profession")),
+    )
+
+
 def scope_problems(ret: GstReturn) -> list[str]:
     """Reasons this return is outside what Taxeroo can prepare yet."""
     problems = []
-    if ret.method == "quick":
-        problems.append("the quick method isn't supported yet (docs/research/gst-hst.md)")
+    if ret.method == "quick" and ret.quick is not None:
+        if ret.quick.revenue_over_400000:
+            problems.append("the quick method is only for revenue of $400,000 or less (RC4058)")
+        if ret.quick.excluded_profession:
+            problems.append(
+                "the quick method isn't available for bookkeeping, financial or tax consulting, "
+                "tax return preparation, legal, accounting or actuarial services (RC4058)"
+            )
+        if ret.period.start < QUICK_TABLES_FROM:
+            problems.append(
+                f"quick method rates before {QUICK_TABLES_FROM} weren't researched "
+                "(data/gst-quick/source.toml)"
+            )
     if ret.province == "QC":
         problems.append("in Quebec, Revenu Québec administers the GST/HST; not supported")
     return problems

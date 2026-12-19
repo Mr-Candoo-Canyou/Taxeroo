@@ -140,10 +140,13 @@ def test_line_101_is_rounded_to_the_dollar(tmp_path: Path) -> None:
     assert values(prepare_gst(path))["101"] == Decimal(120351)
 
 
-def test_the_quick_method_is_not_supported_yet(tmp_path: Path) -> None:
-    path = write(tmp_path, period={"method": "quick"})
-    (problem,) = prepare_gst(path).scope_problems
-    assert "quick method" in problem
+def test_the_quick_method_needs_its_answers(tmp_path: Path) -> None:
+    path = write(
+        tmp_path, period={"method": "quick"}, tax={"meals_entertainment_itcs_claimed_in_full": 0.0}
+    )
+    with pytest.raises(InputError) as caught:
+        prepare_gst(path)
+    assert any("[quick] is required" in item for item in caught.value.problems)
 
 
 @pytest.mark.parametrize(
