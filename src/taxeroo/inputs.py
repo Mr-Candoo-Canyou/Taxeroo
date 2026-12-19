@@ -249,6 +249,15 @@ class Schedule2:
 
 
 @dataclass(frozen=True)
+class Schedule7:
+    """Answers Schedule 7 needs beyond the books: expenses deducted in the books that relate
+    to the income from property (Canadian interest, GIFI 8092 to 8094), since Part 1's "Total
+    income from property" is net of them."""
+
+    related_expenses: Decimal
+
+
+@dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
     tax_year: TaxYear
@@ -260,6 +269,7 @@ class ReturnFile:
     schedule8: tuple[CcaClass, ...] | None = None  # None: not answered yet; () no property
     schedule4: Schedule4 | None = None  # None: not answered yet
     schedule2: Schedule2 | None = None  # None: not answered yet
+    schedule7: Schedule7 | None = None  # None: not answered yet
 
 
 @dataclass(frozen=True)
@@ -360,7 +370,15 @@ def read_return(path: Path) -> ReturnFile:
         "file",
         raw,
         {"format_version", "corporation", "tax_year", "status", "payments"},
-        {"shareholders", "schedule1", "schedule141", "schedule8", "schedule4", "schedule2"},
+        {
+            "shareholders",
+            "schedule1",
+            "schedule141",
+            "schedule8",
+            "schedule4",
+            "schedule2",
+            "schedule7",
+        },
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
         p.add(f"format_version must be {FORMAT_VERSION}")
@@ -494,6 +512,13 @@ def read_return(path: Path) -> ReturnFile:
     schedule2 = None
     if "schedule2" in raw:
         schedule2 = _schedule2(p, p.table("[schedule2]", raw["schedule2"]), start)
+    schedule7 = None
+    if "schedule7" in raw:
+        t = p.table("[schedule7]", raw["schedule7"])
+        p.keys("[schedule7]", t, {"related_expenses"}, set())
+        schedule7 = Schedule7(p.money("schedule7.related_expenses", t.get("related_expenses")))
+        if schedule7.related_expenses < 0:
+            p.add("schedule7.related_expenses must not be negative")
     if status.first_return:
         _first_return_checks(p, schedule2, schedule4, schedule8)
 
@@ -510,6 +535,7 @@ def read_return(path: Path) -> ReturnFile:
         schedule8,
         schedule4,
         schedule2,
+        schedule7,
     )
 
 

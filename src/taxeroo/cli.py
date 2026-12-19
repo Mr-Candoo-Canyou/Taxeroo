@@ -80,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Outside the MVP profile: {item}")
     if prepared.missing_inputs:
         print("Missing inputs: " + ", ".join(prepared.missing_inputs))
+    for item in prepared.notices:
+        print(f"Note: {item}")
     print(f"Wrote {out / 'worksheet.html'} and {out / 'results.json'}")
     return 0
 

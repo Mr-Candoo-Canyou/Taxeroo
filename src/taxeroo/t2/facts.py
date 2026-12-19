@@ -14,6 +14,8 @@ Keys:
   ``[schedule4]`` when the return has that section.
 - ``schedule2``: charitable donations made and brought forward, and how much to apply,
   from ``[schedule2]`` when the return has that section.
+- ``schedule7.related_expenses``: expenses related to the income from property, from
+  ``[schedule7]`` when the return has that section.
 - ``schedule8.classes``: the CCA classes from ``[schedule8]``, when the return has that
   section (an empty tuple means no depreciable property).
 """
@@ -53,5 +55,7 @@ def build_facts(
         facts["schedule4"] = ret.schedule4
     if ret.schedule2 is not None:
         facts["schedule2"] = ret.schedule2
+    if ret.schedule7 is not None:
+        facts["schedule7.related_expenses"] = ret.schedule7.related_expenses
     facts |= dict(extra or {})
     return facts

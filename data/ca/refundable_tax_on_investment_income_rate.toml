@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Refundable tax on a CCPC's investment income (T2 line 604), 10 2/3%"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.1066666666666666666666666667
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html"
+quote = "An additional refundable tax of 10 2/3% (ten and two thirds percent) is levied on the investment income (other than deductible dividends) of a corporation that is a CCPC (Canadian-controlled private corporation) throughout a tax year"
+accessed = 2026-12-18
+note = "T4012 (2025 guide, modified 2026-05-28), chapter 7, line 604; Income Tax Act s. 123.3 (not read). 10 2/3% is 32/300, which has no exact decimal form, so it is stored to 28 significant digits; the error is below 1e-27 of the base. The T2 form (T2 E (22), page 8, copy hosted by CCH) prints \"10 2/3% of whichever is less: amount D or amount G\". The start date wasn't researched."

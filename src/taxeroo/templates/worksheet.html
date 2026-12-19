@@ -66,6 +66,10 @@
 <div class="box warn"><strong>Missing answers.</strong> These lines can't be calculated until the return supplies:
   <ul>{% for item in p.missing_inputs %}<li><code>{{ item }}</code></li>{% endfor %}</ul></div>
 {% endif %}
+{% if p.notices %}
+<div class="box warn"><strong>Please note:</strong>
+  <ul>{% for item in p.notices %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
 {% if ret.status.first_return %}
 <div class="box warn"><strong>First return after incorporation.</strong> Also needed with this return:
   <ul>

@@ -143,6 +143,21 @@ first_previous_year = 5000.00   # line 901; each key is optional and zero if lef
 - `[schedule4.carryback]` requests carrying this year's loss back: "a current-year non-capital loss or farm loss can reduce any kind of income ... for the three previous years", and "Use Schedule 4 to request the carryback of any losses to prior years" ([T4012, ch. 3][t4012-ch3], "Losses carryback"). The total can't be more than this year's loss (line 110), and the rest is carried forward on line 180. Taxeroo can't see the earlier returns, so check yourself that each of those years had enough taxable income to absorb its amount.
 - This year's loss (line 110) is worked out from line 300. Net capital losses, farm and restricted farm losses, listed personal property losses, carrybacks against Part IV tax (lines 911 to 913), and lines 105, 135, 140 and 150 aren't supported yet. The form, edition and quotes are in `src/taxeroo/t2/schedule4.py`.
 
+### `[schedule7]`: income from property (Canadian interest)
+
+Needed only when the books show interest from Canadian sources: GIFI **8092** (Canadian bonds and debentures), **8093** (Canadian mortgage loans) or **8094** (other Canadian sources, such as bank interest). Without it, those returns are missing input.
+
+```toml
+[schedule7]
+related_expenses = 0.00         # expenses in the books that relate to the interest
+```
+
+- The interest is income from property, not business income. Schedule 7, Part 1 makes it aggregate investment income (line 092, T2 line 440), and Part 6 takes it out of the income eligible for the small business deduction (amount W, "Net property income"). It is taxed at the full rates, plus the refundable tax on a CCPC's investment income: "An additional refundable tax of 10 2/3% (ten and two thirds percent) is levied on the investment income" (line 604; [T4012, ch. 7][t4012-ch7]). Line 450 shows the refundable portion of Part I tax. Research: [`docs/research/investment-income.md`](./research/investment-income.md).
+- `related_expenses` is what the books deducted to earn the interest, such as interest paid on money borrowed to invest, since Schedule 7 uses income from property "net of related expenses". Usually 0.00. Expenses larger than the interest (a loss from property) aren't supported yet.
+- Interest that pertains to the business itself, such as interest charged on overdue customer accounts, can be business income rather than income from property; classify it with business revenue, not 8092 to 8094.
+- Not supported yet: GIFI 8090 (investment revenue, which may hold dividends; classify interest under 8092 to 8094), foreign interest (8091), dividends (8095 to 8103), rents, capital gains, and the refundable dividend tax on hand with the dividend refund (line 784). When line 450 is more than zero, or the books show dividends declared (GIFI 3700 or 3701), the worksheet says so: a refund must then be claimed in certified software.
+- Schedule 7's line 745 (adjusted aggregate investment income) is on the worksheet: next year's return needs it for `investment_income_over_50000_last_year`.
+
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
 ### What Taxeroo can prepare so far
@@ -201,3 +216,4 @@ account_number,account_name,gifi_code,balance
 [t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
 [rc4088]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html
 [sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html
+[t4012-ch7]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html

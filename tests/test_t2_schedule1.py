@@ -98,12 +98,19 @@ def tb(*rows: tuple[str, str]) -> TrialBalance:
     )
 
 
-def test_investment_income_is_unsupported_for_line_400(ret: ReturnFile) -> None:
-    books = tb(("1001", "1000"), ("8094", "-100"), ("8000", "-900"))
+@pytest.mark.parametrize("code", ["8090", "8091", "8095", "8141", "8210"])
+def test_other_investment_income_is_unsupported_for_line_400(ret: ReturnFile, code: str) -> None:
+    books = tb(("1001", "1000"), (code, "-100"), ("8000", "-900"))
     e = make_engine(ret, books)
     value = e.evaluate("t2.line_400")
     assert isinstance(value, Unsupported)
-    assert "8094" in value.reason
+    assert code in value.reason
+
+
+def test_canadian_interest_needs_the_related_expenses_answer(ret: ReturnFile) -> None:
+    books = tb(("1001", "1000"), ("8094", "-100"), ("8000", "-900"))
+    e = make_engine(ret, books)
+    assert e.evaluate("t2.line_400") == MissingInput(("schedule7.related_expenses",))
 
 
 def test_a_loss_gives_nil_active_business_income(ret: ReturnFile) -> None:

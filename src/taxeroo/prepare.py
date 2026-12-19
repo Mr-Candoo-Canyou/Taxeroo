@@ -35,6 +35,10 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_311", "311"),
     ("t2.line_331", "331"),
     ("t2.line_360", "360"),
+    ("sch7.line_032", "Sch. 7, 032"),
+    ("sch7.line_092", "Sch. 7, 092"),
+    ("sch7.amount_w", "Sch. 7, W"),
+    ("sch7.line_745", "Sch. 7, 745"),
     ("t2.line_400", "400"),
     ("t2.line_405", "405"),
     ("t2.line_410", "410"),
@@ -44,7 +48,10 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_428", "428"),
     ("t2.sbd_base", "—"),
     ("t2.line_430", "430"),
+    ("t2.line_440", "440"),
+    ("t2.line_450", "450"),
     ("t2.line_550", "550"),
+    ("t2.line_604", "604"),
     ("t2.line_608", "608"),
     ("t2.line_638", "638"),
     ("t2.line_700", "700"),
@@ -136,6 +143,9 @@ class Prepared:
     filing_due: dt.date
     balance_due: dt.date
     balance_due_three_months: dt.date
+    #: Things the user must know that no line shows, such as a refund Taxeroo can't
+    #: calculate yet.
+    notices: tuple[str, ...] = ()
 
 
 def prepare(
@@ -217,7 +227,36 @@ def prepare(
         filing_due=dates.filing_due(end),
         balance_due=dates.balance_due(end),
         balance_due_three_months=dates.balance_due(end, three_months=True),
+        notices=_notices(engine.evaluate("t2.line_450"), statements),
     )
+
+
+#: GIFI 3700 "Dividends declared" and 3701 "Cash dividends" (RC4088, Appendix A).
+DIVIDENDS_DECLARED = ("3700", "3701")
+
+
+def _notices(line_450: Value, statements: gifi_statements.GifiStatements) -> tuple[str, ...]:
+    """What the worksheet must tell the user about the refundable dividend tax on hand and the
+    dividend refund, which Taxeroo doesn't calculate yet (docs/research/investment-income.md,
+    section 5)."""
+    notices = []
+    if isinstance(line_450, Decimal) and line_450 > 0:
+        notices.append(
+            f"Line 450, the refundable portion of Part I tax ({line_450:,.2f}), adds to the "
+            "non-eligible refundable dividend tax on hand (NERDTOH, line 545), which is "
+            "refunded at 38 1/3% of taxable dividends paid. Taxeroo doesn't keep RDTOH "
+            "balances or calculate the dividend refund (line 784) yet: keep this figure for "
+            "next year, and if the corporation paid taxable dividends this year, claim the "
+            "refund in certified software (Schedule 3, Part 3)."
+        )
+    if any(statements.amounts.get(code, 0) for code in DIVIDENDS_DECLARED):
+        notices.append(
+            "The books show dividends declared (GIFI 3700 or 3701). Taxeroo doesn't prepare "
+            "Schedule 3 or the dividend refund (line 784) yet. If the corporation has a "
+            "refundable dividend tax on hand balance (lines 530 and 545) from this year or "
+            "earlier years, the refund must be claimed in certified software."
+        )
+    return tuple(notices)
 
 
 def _t2_lines(jurisdiction: str) -> tuple[tuple[str, str], ...]:

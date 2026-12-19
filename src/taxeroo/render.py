@@ -144,6 +144,7 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
         },
         "scope_problems": list(prepared.scope_problems),
         "missing_inputs": list(prepared.missing_inputs),
+        "notices": list(prepared.notices),
         "lines": {
             "schedule8": {line.entry.rule: {"column": line.label} for line in prepared.schedule8},
             "schedule1": {line.entry.rule: {"line": line.label} for line in prepared.schedule1},

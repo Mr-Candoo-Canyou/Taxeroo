@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Taxable income (line 360), the small business deduction (lines 405 to 430) and federal
-Part I tax (lines 550 to 700) for the MVP profile.
+"""Taxable income (line 360), the small business deduction (lines 405 to 430), the
+refundable portion of Part I tax (line 450) and federal Part I tax (lines 550 to 700).
 
 Sources and the reasoning behind the inferred formulas: docs/research/t2-lines.md,
-sections 3 to 5. In the MVP profile the deductions between lines 300 and 360, the business
+sections 3 to 5, and docs/research/investment-income.md for lines 450 and 604. The business
 limit reductions and assignments, and every Part I addition and credit other than the
-abatement, the small business deduction and the general tax reduction are nil.
+refundable tax on investment income, the abatement, the small business deduction and the
+general tax reduction are nil.
 """
 
 from __future__ import annotations
@@ -226,6 +227,77 @@ def register(rules: RuleSet) -> None:
         return ctx.amount("t2.line_360") * ctx.parameter("ca/basic_rate")
 
     @rules.rule(
+        "t2.line_604",
+        "Refundable tax on CCPC's investment income",
+        sources=[
+            t4012(
+                7,
+                "Line 604",
+                "An additional refundable tax of 10 2/3% (ten and two thirds percent) is levied "
+                "on the investment income (other than deductible dividends) of a corporation "
+                "that is a CCPC (Canadian-controlled private corporation) throughout a tax year",
+            ),
+            t2form("page 8, amount D", "Aggregate investment income from line 440 on page 6"),
+            t2form(
+                "page 8, amount F",
+                "Amount from line 400, 405, 410, or 428 on page 4, whichever is the least",
+            ),
+            t2form("page 8, line 604", "10 2/3% of whichever is less: amount D or amount G"),
+        ],
+        note="10 2/3% of the lesser of aggregate investment income (line 440, amount D) and "
+        "taxable income minus the SBD amount (amount G = E − F).",
+    )
+    def line_604(ctx: Context) -> Decimal:
+        aii = ctx.amount("t2.line_440")
+        if aii == 0:
+            return Decimal(0)
+        if ctx.input("status.ccpc_throughout_year") is not True:
+            ctx.unsupported("line 604 is for a CCPC throughout the tax year")
+        taxable, sbd_base = ctx.amounts("t2.line_360", "t2.sbd_base")
+        amount_g = max(taxable - sbd_base, Decimal(0))
+        rate = ctx.parameter("ca/refundable_tax_on_investment_income_rate")
+        return rate * min(aii, amount_g)
+
+    @rules.rule(
+        "t2.line_450",
+        "Refundable portion of Part I tax",
+        sources=[
+            t2form(
+                "page 6, line 450",
+                "Refundable portion of Part I tax – Amount E, L, or M, whichever is the least.",
+            ),
+            t2form(
+                "page 6, amount M",
+                "Part I tax payable minus investment tax credit refund (line 700 minus line "
+                "780 from page 9).",
+            ),
+            t4012(
+                7,
+                "Line 604",
+                "The additional tax may be part of the refundable portion of Part I (part 1) "
+                "tax on line 450",
+            ),
+        ],
+        basis="inferred",
+        note="The least of E (30 2/3% of line 440, less a foreign tax credit adjustment), L "
+        "(30 2/3% of taxable income minus the SBD amount and foreign tax credit gross-ups) "
+        "and M (line 700 minus line 780). With no foreign income and no investment tax credit "
+        "refund, those adjustments and line 780 are nil. It adds to the non-eligible "
+        "refundable dividend tax on hand (line 545), which Taxeroo doesn't track yet.",
+    )
+    def line_450(ctx: Context) -> Decimal:
+        aii = ctx.amount("t2.line_440")
+        if aii == 0:
+            return Decimal(0)
+        if ctx.input("status.ccpc_throughout_year") is not True:
+            ctx.unsupported("line 450 is for a CCPC throughout the tax year")
+        taxable, sbd_base, part1 = ctx.amounts("t2.line_360", "t2.sbd_base", "t2.line_700")
+        rate = ctx.parameter("ca/refundable_portion_rate")
+        amount_e = rate * aii
+        amount_l = rate * max(taxable - sbd_base, Decimal(0))
+        return max(min(amount_e, amount_l, part1), Decimal(0))
+
+    @rules.rule(
         "t2.line_608",
         "Federal tax abatement",
         sources=[
@@ -276,15 +348,14 @@ def register(rules: RuleSet) -> None:
             t2form("page 5, amount I", "Amount H multiplied by 13%"),
         ],
         note="Amount H × 13%, where H is taxable income (A) minus G, the total of amounts B "
-        "to F. Only E, the income eligible for the SBD, arises in the MVP profile; B and C "
-        "(Schedule 27), D (personal services business income) and F (aggregate investment "
-        "income) are nil.",
+        "to F. E is the income eligible for the SBD and F aggregate investment income (line "
+        "440); B and C (Schedule 27) and D (personal services business income) are nil.",
     )
     def line_638(ctx: Context) -> Decimal:
         if ctx.input("status.ccpc_throughout_year") is not True:
             ctx.unsupported("line 638 is for CCPCs; line 639 isn't supported yet")
-        taxable, sbd_base = ctx.amounts("t2.line_360", "t2.sbd_base")
-        amount_h = max(taxable - sbd_base, Decimal(0))
+        taxable, sbd_base, aii = ctx.amounts("t2.line_360", "t2.sbd_base", "t2.line_440")
+        amount_h = max(taxable - sbd_base - aii, Decimal(0))
         return amount_h * ctx.parameter("ca/general_tax_reduction_rate")
 
     @rules.rule(
@@ -301,13 +372,14 @@ def register(rules: RuleSet) -> None:
             ),
             t2form("page 8, line 700", "Part I tax payable – Amount I minus amount K"),
         ],
-        note="Line 550 minus the abatement (608), the SBD (430, amount J on page 8) and the "
-        "general tax reduction (638). On the form, amount I adds lines 602 and 604 and other "
-        "additions to line 550, and amount K totals the deductions and credits; all of them "
-        "other than 608, 430 and 638 are nil in the MVP profile.",
+        note="Line 550 plus the refundable tax on investment income (604), minus the "
+        "abatement (608), the SBD (430, amount J on page 8) and the general tax reduction "
+        "(638). On the form, amount I adds lines 602 and 604 and other additions to line 550, "
+        "and amount K totals the deductions and credits; all of them other than 604, 608, 430 "
+        "and 638 are nil here.",
     )
     def line_700(ctx: Context) -> Decimal:
-        base, abatement, sbd, gtr = ctx.amounts(
-            "t2.line_550", "t2.line_608", "t2.line_430", "t2.line_638"
+        base, refundable, abatement, sbd, gtr = ctx.amounts(
+            "t2.line_550", "t2.line_604", "t2.line_608", "t2.line_430", "t2.line_638"
         )
-        return base - abatement - sbd - gtr
+        return base + refundable - abatement - sbd - gtr

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Rate in the refundable portion of Part I tax (T2 line 450, amounts A and L), 30 2/3%"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.3066666666666666666666666667
+source = "https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf"
+quote = "30 2/3%"
+accessed = 2026-12-18
+note = "T2 return, T2 E (22), page 6, read from a copy hosted by CCH (third party): amount A is aggregate investment income from Schedule 7 (line 440) times 30 2/3%, and amount L is taxable income less the small business deduction amount (and foreign tax credit gross-ups) times 30 2/3%; line 450 is the least of amounts E, L and M. Income Tax Act s. 129(4) (not read). 30 2/3% is 92/300, stored to 28 significant digits. The start date wasn't researched."
