@@ -123,6 +123,12 @@ def test_invalid_toml(tmp_path: Path) -> None:
             "taxable_capital_over_10_million = true",
             "$10 million",
         ),
+        (
+            "investment_income_over_50000_last_year = false",
+            "investment_income_over_50000_last_year = true",
+            "passive income",
+        ),
+        ("specified_corporate_income = false", "specified_corporate_income = true", "specified"),
     ],
 )
 def test_scope(tmp_path: Path, old: str, new: str, reason: str) -> None:

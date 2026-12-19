@@ -71,7 +71,8 @@ def test_trace_marks_inferred_rules(ret: ReturnFile) -> None:
     entries = {t.rule: t for t in e.trace()}
     assert entries["sch1.line_101"].basis == "inferred"
     assert entries["sch1.line_121"].basis == "stated"
-    assert entries["t2.line_400"].basis == "inferred"
+    assert entries["t2.line_400"].basis == "stated"  # Schedule 7, Part 6, amount DD
+    assert "amount DD" in " ".join(s.locator for s in entries["t2.line_400"].sources)
     assert "line 9999 of Schedule 125" in entries["sch1.amount_a"].sources[0].quote
 
 

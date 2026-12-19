@@ -83,6 +83,12 @@ class Status:
     first_return: bool
     personal_services_business: bool
     taxable_capital_over_10_million: bool
+    #: Adjusted aggregate investment income for tax years that ended in the preceding
+    #: calendar year was more than $50,000 (T2 line 417).
+    investment_income_over_50000_last_year: bool
+    #: Income from providing property or services to a private corporation in which the
+    #: corporation, a shareholder or a non-arm's-length person has an interest (T4012 ch. 4).
+    specified_corporate_income: bool
 
 
 @dataclass(frozen=True)
@@ -394,6 +400,8 @@ def read_return(path: Path) -> ReturnFile:
         "first_return",
         "personal_services_business",
         "taxable_capital_over_10_million",
+        "investment_income_over_50000_last_year",
+        "specified_corporate_income",
     }
     p.keys("[status]", st, status_keys, set())
     status = Status(**{k: p.flag(f"status.{k}", st.get(k)) for k in sorted(status_keys)})
@@ -808,6 +816,15 @@ def scope_problems(ret: ReturnFile) -> list[str]:
         (s.first_return, "a first return (Schedule 101) is not supported yet"),
         (s.personal_services_business, "a personal services business is not supported"),
         (s.taxable_capital_over_10_million, "taxable capital over $10 million is not supported"),
+        (
+            s.investment_income_over_50000_last_year,
+            "the passive income business limit reduction (investment income over $50,000 "
+            "last year) is not supported yet",
+        ),
+        (
+            s.specified_corporate_income,
+            "specified corporate income (Schedule 7, Part 7) is not supported yet",
+        ),
     ]:
         if wrong:
             problems.append(reason)

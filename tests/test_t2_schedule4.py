@@ -25,6 +25,8 @@ BASE: dict[str, object] = {
     "status.first_return": False,
     "status.personal_services_business": False,
     "status.taxable_capital_over_10_million": False,
+    "status.investment_income_over_50000_last_year": False,
+    "status.specified_corporate_income": False,
     "corporation.jurisdiction": "NU",
     "schedule8.classes": (),
     "payments.instalments": D(0),

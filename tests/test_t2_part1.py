@@ -34,6 +34,8 @@ STATUS = {
     "status.first_return": False,
     "status.personal_services_business": False,
     "status.taxable_capital_over_10_million": False,
+    "status.investment_income_over_50000_last_year": False,
+    "status.specified_corporate_income": False,
 }
 NO_CCA: dict[str, object] = {
     "schedule8.classes": (),
@@ -106,6 +108,8 @@ def test_a_loss_gives_no_tax() -> None:
     [
         ("status.associated_or_related", True),
         ("status.taxable_capital_over_10_million", True),
+        ("status.investment_income_over_50000_last_year", True),  # line 417
+        ("status.specified_corporate_income", True),  # Schedule 7, Part 7
         ("status.ccpc_throughout_year", False),
         ("gifi.8094", Decimal(-100)),  # interest income: not active business income
     ],

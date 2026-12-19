@@ -24,6 +24,8 @@ associated_or_related = false
 first_return = false
 personal_services_business = false
 taxable_capital_over_10_million = false
+investment_income_over_50000_last_year = false
+specified_corporate_income = false
 
 [[shareholders]]
 name = "Shareholder A (fictional)"
@@ -46,7 +48,7 @@ instalments = 6000.00
 | `corporation.business_number` | yes | Line 001. Nine digits, `RC`, four digits, with or without spaces (`123456789RC0001` or `123456789 RC 0001`). "The BN (business number) is a 15-character number composed of three parts", and "The "RC" identifies the corporation income tax program" ([T4012, ch. 1][t4012-ch1]) |
 | `corporation.jurisdiction` | yes | Line 750: the province or territory of the permanent establishment, as a two-letter code (`AB`, `BC`, `MB`, `NB`, `NL`, `NS`, `NT`, `NU`, `ON`, `PE`, `QC`, `SK`, `YT`) |
 | `tax_year.start`, `tax_year.end` | yes | Lines 060 and 061, as dates. The end can't be before the start, and the year can't be longer than 371 days: "A fiscal period cannot be longer than 53 weeks (371 days)" ([T4012, ch. 1][t4012-ch1]) |
-| `status.*` | yes | Five true-or-false answers that decide whether the return fits what Taxeroo can prepare (see below) |
+| `status.*` | yes | Seven true-or-false answers that decide whether the return fits what Taxeroo can prepare (see below) |
 | `[[shareholders]]` | no | Schedule 50: one entry per shareholder, with `name`, `kind` (`individual`, `corporation`, `partnership` or `trust`, shown in brackets after the name on line 100), `common_shares_percent` and/or `preferred_shares_percent` (0 to 100 each; at most 100 in total for each class), and at most one of `business_number` (line 200: 9 digits, 2 letters and 4 digits, or `NR` if not registered; also for a partnership account number), `social_insurance_number` (line 300: 9 digits) or `trust_number` (line 350: `T` and 8 digits), as the form says: "Provide only one number ... per shareholder". Only shareholders holding 10% or more of either class go on Schedule 50 |
 | `[[schedule1.adjustments]]` | no | Schedule 1 adjustments that can't be read from the books. `kind` is `meals_and_entertainment` (the amount subject to the 50% limit, line 121), `club_dues` (non-deductible club dues and fees, line 120), `other_addition` or `other_deduction` (lines 296 and 396); `amount` is more than zero, in dollars and cents; `note` explains it and is required for the `other_` kinds |
 | `payments.instalments` | yes | Line 840: tax instalments paid for the year, zero or more |
@@ -145,7 +147,17 @@ Unknown keys are errors, so a typo can't silently drop an answer. Amounts are re
 
 ### What Taxeroo can prepare so far
 
-A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction other than Nunavut, a corporation that was not a CCPC throughout the year, related or associated corporations, a first return, a personal services business, or taxable capital over $10 million.
+A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction other than Nunavut, or any `[status]` answer other than the one shown in the example above.
+
+| Status answer | Question |
+|---|---|
+| `ccpc_throughout_year` | Was the corporation a Canadian-controlled private corporation throughout the tax year? |
+| `associated_or_related` | Is it related to or associated with any other corporation? |
+| `first_return` | Is this its first return? (The first return needs Schedule 101.) |
+| `personal_services_business` | Does it carry on a personal services business? |
+| `taxable_capital_over_10_million` | Was its total taxable capital employed in Canada more than $10 million for the previous tax year? The T2 uses "total taxable capital employed in Canada for the prior year" for line 415 when the corporation was not associated in either year ([T2 form copy, line 415][t2-cch]). |
+| `investment_income_over_50000_last_year` | Was its adjusted aggregate investment income more than $50,000 for the tax years that ended in the preceding calendar year? Line 417 uses "the total adjusted aggregate investment income of the corporation and all associated corporations for each tax year that ended in the preceding calendar year", and anything over $50,000 reduces the business limit. This year's books can't show it. |
+| `specified_corporate_income` | Did it earn income from providing property or services to another private corporation in which it, one of its shareholders, or a person who doesn't deal at arm's length with either "holds a direct or indirect interest"? Such income is not "eligible for the SBD (small business deduction) unless certain conditions are met" ([T4012, ch. 4][t4012-ch4], "Specified corporate income"). |
 
 ## `trial-balance.csv`
 
@@ -169,4 +181,6 @@ The reader keeps exact cents. Rounding to whole dollars for the GIFI happens lat
 
 [t4012-ch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-1-page-1-t2-return.html
 [t4012-ch3]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html
+[t4012-ch4]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html
+[t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
 [sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html

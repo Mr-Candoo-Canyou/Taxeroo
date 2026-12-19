@@ -13,7 +13,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from taxeroo.engine import Context, RuleSet, shorter_than_51_weeks
-from taxeroo.t2.sources import t4012
+from taxeroo.t2.sources import t2form, t4012
 
 DAYS_IN_YEAR = Decimal(365)
 
@@ -28,6 +28,10 @@ def register(rules: RuleSet) -> None:
                 "Line 360",
                 "subtract all the deductions you entered on lines 311 to 352 from the net income",
             ),
+            t2form(
+                "page 3, amount C", 'Subtotal (amount A minus amount B) (if negative, enter "0")'
+            ),
+            t2form("line 360", "Taxable income (amount C plus amount D)"),
         ],
         note='Line 300 minus the deductions on lines 311 to 352, plus line 355; "If the '
         'result is a loss, enter "0" on line 360." Of those deductions, only lines 311 '
@@ -41,7 +45,14 @@ def register(rules: RuleSet) -> None:
     @rules.rule(
         "t2.line_405",
         "Taxable income for the small business deduction",
-        sources=[t4012(4, "Line 405", "is usually the amount entered on line 360.")],
+        sources=[
+            t4012(4, "Line 405", "is usually the amount entered on line 360."),
+            t2form(
+                "line 405",
+                "Taxable income from line 360 on page 3, minus 100/28 of the amount on line 632* "
+                "on page 8, minus 4 times the amount on line 636** on page 8",
+            ),
+        ],
         note="The reductions for foreign tax credits (lines 632 and 636) and exempt income "
         "don't arise in the MVP profile.",
     )
@@ -59,6 +70,9 @@ def register(rules: RuleSet) -> None:
                 "associated with any other corporation is $500,000.",
             ),
             t4012(4, "Line 410", "based on the number of days in the tax year divided by 365"),
+            t2form(
+                "line 410, note 1", "For CCPCs that are not associated, enter $500,000 on line 410."
+            ),
         ],
         note="Prorated when the tax year is shorter than 51 weeks.",
     )
@@ -79,24 +93,54 @@ def register(rules: RuleSet) -> None:
                 "Lines 422 and 426",
                 "the greater of its taxable capital business limit reduction and its passive "
                 "income business limit reduction for the year.",
-            )
+            ),
+            t2form("line 422", "The greater of amount E and amount G"),
+            t2form(
+                "line 415, footnote ***",
+                "(total taxable capital employed in Canada for the prior year minus $10,000,000) "
+                "x 0.225%.",
+            ),
+            t2form(
+                "line 417, footnote ****",
+                "Enter the total adjusted aggregate investment income of the corporation and all "
+                "associated corporations",
+            ),
+            t2form(
+                "line 417, footnote ****",
+                "for each tax year that ended in the preceding calendar year.",
+            ),
         ],
-        basis="inferred",
         note="Nil in the MVP profile: taxable capital employed in Canada is $10 million or "
-        "less (the reduction starts above that) and there is no investment income, which "
-        "line 400 already checks.",
+        "less, so amount E is nil, and adjusted aggregate investment income for the tax years "
+        "that ended in the preceding calendar year is $50,000 or less, so amount G is nil. "
+        "Both are status answers.",
     )
     def line_422(ctx: Context) -> Decimal:
         if ctx.input("status.taxable_capital_over_10_million") is not False:
             ctx.unsupported("taxable capital over $10 million reduces the business limit")
-        ctx.amount("t2.line_400")  # unsupported if there is investment income
+        if ctx.input("status.investment_income_over_50000_last_year") is not False:
+            ctx.unsupported(
+                "investment income over $50,000 in the tax years that ended in the preceding "
+                "calendar year reduces the business limit (line 417)"
+            )
         return Decimal(0)
 
     @rules.rule(
         "t2.line_426",
         "Reduced business limit",
-        sources=[t4012(4, "Lines 422 and 426")],
-        note="Line 410 minus line 422 (the guide's wording was read in summary only).",
+        sources=[
+            t4012(
+                4,
+                "Line 426",
+                "Enter the greater amount of the reduction on line 422 and the resulting reduced "
+                "business limit on line 426.",
+            ),
+            t2form(
+                "line 426",
+                'Reduced business limit (amount C minus amount H) (if negative, enter "0")',
+            ),
+        ],
+        note="Line 410 minus line 422.",
     )
     def line_426(ctx: Context) -> Decimal:
         limit, reduction = ctx.amounts("t2.line_410", "t2.line_422")
@@ -121,7 +165,11 @@ def register(rules: RuleSet) -> None:
         "t2.sbd_base",
         "Income eligible for the small business deduction (least of lines 400, 405, 410, 428)",
         sources=[
-            t4012(4, "Line 430", "Multiply the least of lines 400, 405, 410, and 428 by 19%.")
+            t4012(4, "Line 430", "Multiply the least of lines 400, 405, 410, and 428 by 19%."),
+            t2form(
+                "line 430",
+                "Small business deduction – Amount A, B, C, or K, whichever is the least",
+            ),
         ],
     )
     def sbd_base(ctx: Context) -> Decimal:
@@ -197,18 +245,25 @@ def register(rules: RuleSet) -> None:
                 "income eligible for the small "
                 "business deduction and Canadian manufacturing and processing profits",
             ),
+            t2form("page 5, amount A", "Taxable income from line 360 on page 3"),
+            t2form(
+                "page 5, amount E",
+                "Amount from line 400, 405, 410, or 428 on page 4, whichever is the least",
+            ),
+            t2form("page 5, amount H", 'Amount A minus amount G (if negative, enter "0")'),
+            t2form("page 5, amount I", "Amount H multiplied by 13%"),
         ],
-        basis="inferred",
-        note="13% of taxable income (line 360) minus the income eligible for the SBD (the "
-        "least of lines 400, 405, 410 and 428). The guide excludes SBD income, M&P profits, "
-        "investment income and personal services business income; only SBD income arises in "
-        "the MVP profile. The page 5 calculation itself hasn't been read.",
+        note="Amount H × 13%, where H is taxable income (A) minus G, the total of amounts B "
+        "to F. Only E, the income eligible for the SBD, arises in the MVP profile; B and C "
+        "(Schedule 27), D (personal services business income) and F (aggregate investment "
+        "income) are nil.",
     )
     def line_638(ctx: Context) -> Decimal:
         if ctx.input("status.ccpc_throughout_year") is not True:
             ctx.unsupported("line 638 is for CCPCs; line 639 isn't supported yet")
         taxable, sbd_base = ctx.amounts("t2.line_360", "t2.sbd_base")
-        return (taxable - sbd_base) * ctx.parameter("ca/general_tax_reduction_rate")
+        amount_h = max(taxable - sbd_base, Decimal(0))
+        return amount_h * ctx.parameter("ca/general_tax_reduction_rate")
 
     @rules.rule(
         "t2.line_700",
@@ -222,11 +277,12 @@ def register(rules: RuleSet) -> None:
                 "On line 700, enter the amount of Part I (part 1) tax "
                 "payable that you determined at amount N of page 7.",
             ),
+            t2form("page 8, line 700", "Part I tax payable – Amount I minus amount K"),
         ],
-        basis="inferred",
-        note="Amount A (line 550) minus the abatement (608), the SBD (430) and the general "
-        "tax reduction (638). The other additions (amounts B to E and J) and credits are nil "
-        "in the MVP profile. The guide doesn't list which lines make up amount M.",
+        note="Line 550 minus the abatement (608), the SBD (430, amount J on page 8) and the "
+        "general tax reduction (638). On the form, amount I adds lines 602 and 604 and other "
+        "additions to line 550, and amount K totals the deductions and credits; all of them "
+        "other than 608, 430 and 638 are nil in the MVP profile.",
     )
     def line_700(ctx: Context) -> Decimal:
         base, abatement, sbd, gtr = ctx.amounts(

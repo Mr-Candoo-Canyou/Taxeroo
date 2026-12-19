@@ -19,6 +19,8 @@ associated_or_related = false
 first_return = false
 personal_services_business = false
 taxable_capital_over_10_million = false
+investment_income_over_50000_last_year = false
+specified_corporate_income = false
 
 [[shareholders]]
 name = "Shareholder F (fictional)"

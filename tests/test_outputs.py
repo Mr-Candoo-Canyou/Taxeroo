@@ -77,7 +77,8 @@ def test_json(prepared: Prepared) -> None:
     line_700 = data["trace"]["t2.line_700"]
     assert line_700["state"] == "amount"
     assert Decimal(line_700["value"]) == Decimal("6969.60")
-    assert line_700["basis"] == "inferred"
+    assert line_700["basis"] == "stated"  # page 8 of the T2 form: amount I minus amount K
+    assert data["trace"]["t2.line_890"]["basis"] == "inferred"
     assert Decimal(line_700["rules_used"]["t2.line_550"]) == Decimal("29427.20")
     assert data["lines"]["t2"]["t2.line_700"] == {"line": "700"}
     rate = data["trace"]["t2.line_550"]["parameters_used"][0]

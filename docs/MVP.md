@@ -33,6 +33,8 @@ Proposal, written 2026-12-17. It proposes the first return Taxeroo should suppor
 | A permanent establishment in one province or territory, not Quebec or Alberta | Quebec and Alberta need separate provincial returns. Schedule 5 is needed for more than one jurisdiction, for provincial credits, or for other taxes; otherwise provincial or territorial tax goes directly on line 760. | [scope note](./research/scope.md#provincial-and-territorial-tax), citing [T4012, ch. 8][t4012-ch8] |
 | Only active business income carried on in Canada | Line 400 is the "Income from active business carried on in Canada" calculated on Schedule 7. Investment income brings in the refundable tax on CCPC investment income ("10 2/3%", line 604) and the passive-income limit on the SBD. | [T4012, ch. 4][t4012-ch4]; [T4012, ch. 7][t4012-ch7] |
 | Taxable capital employed in Canada of $10 million or less | "If your taxable capital employed in Canada is more than $10 million, file the appropriate schedule with your return", and the business limit starts to shrink. | [T4012, ch. 4][t4012-ch4] |
+| No adjusted aggregate investment income over $50,000 for the tax years that ended in the preceding calendar year *(added 2026-12-18)* | Line 417 reduces the business limit by last year's investment income, which this year's books don't show, so it is a status answer. | [T2 form copy, line 417][t2-cch] |
+| No specified corporate income *(added 2026-12-18)* | Income from services or property provided to a private corporation in which the CCPC, a shareholder or a non-arm's-length person has an interest is not "eligible for the SBD (small business deduction) unless certain conditions are met". | [T4012, ch. 4][t4012-ch4] |
 | Not the corporation's first return | The first return needs Schedule 101, the opening balance sheet. | [scope note](./research/scope.md#2-gifi-general-index-of-financial-information) |
 | Tax years of any length | For a year shorter than 51 weeks, the guide prorates the business limit, "based on the number of days in the tax year divided by 365". Any other short-year effect on the MVP lines (for example on CCA) is for the line-inventory task to find. | [T4012, ch. 4][t4012-ch4] |
 
@@ -305,6 +307,7 @@ All pages were read on 2026-12-17, some from cached copies taken between 2026-10
 
 [t4012-ch2]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-2-page-2-t2-return.html
 [t4012-ch3]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html
+[t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
 [t4012-ch4]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html
 [t4012-ch7]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html
 [t4012-ch8]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-8-page-9-t2-return.html

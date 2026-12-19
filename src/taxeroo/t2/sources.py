@@ -44,6 +44,30 @@ def sch1(locator: str, quote: str = "") -> Citation:
     )
 
 
+#: The T2 return and Schedule 7, read like Schedule 1 from copies hosted by CCH: the T2 is
+#: the 2022 edition and Schedule 7 the 2021 edition. The CRA lists 2026 editions of both, so
+#: their wording is still to be checked against those (t2-lines.md, open items).
+T2_EDITION = "T2 E (22), code 2102, 2021 and later tax years (copy hosted by CCH)"
+T2_URL = "https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf"
+SCH7_EDITION = "T2 SCH 7 E (21), code 1902, 2019 and later tax years (copy hosted by CCH)"
+SCH7_URL = "https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch7_en.pdf"
+
+
+def t2form(locator: str, quote: str = "") -> Citation:
+    return Citation("T2 Corporation Income Tax Return", T2_EDITION, locator, T2_URL, quote)
+
+
+def sch7(locator: str, quote: str = "") -> Citation:
+    return Citation(
+        "T2 Schedule 7, Aggregate Investment Income and Income Eligible for the Small "
+        "Business Deduction",
+        SCH7_EDITION,
+        locator,
+        SCH7_URL,
+        quote,
+    )
+
+
 RC4088_URL = (
     "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/"
     "rc4088/general-index-financial-information-gifi.html"
