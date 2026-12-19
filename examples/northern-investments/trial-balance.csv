@@ -1,0 +1,22 @@
+account_number,account_name,gifi_code,balance
+1000,Bank chequing,1002,130149.75
+1100,Term deposits,1181,250000.00
+1200,Accounts receivable,1062,45000.00
+1500,Office equipment,1740,30000.00
+1510,Accumulated amortization - equipment,1741,-12000.00
+2000,Accounts payable,2621,-15000.00
+2100,Income taxes payable,2680,-10000.00
+3000,Common shares,3500,-100.00
+3100,Retained earnings - opening,3660,-300000.00
+3200,Dividends declared,3700,20000.00
+4000,Design revenue,8000,-420000.00
+4100,Interest on term deposits,8094,-18500.00
+4110,Interest on Canadian bonds,8092,-1200.00
+5000,Salaries,9066,210000.00
+5400,Rent,8911,30000.00
+5600,Office supplies,8811,8000.00
+5700,Professional fees,8860,6000.00
+6420,Meals and entertainment,8523,3000.00
+6700,Amortization,8670,4000.00
+6900,Bank charges,8715,650.25
+9000,Income tax expense,9990,40000.00

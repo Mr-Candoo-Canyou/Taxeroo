@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Expected results, worked by hand (expected.md) and checked by an independent
+# calculation that didn't see Taxeroo's code (2026-12-19). Amounts are exact values
+# rounded to the cent, halves up; GIFI amounts are whole dollars.
+
+[lines]
+"sch1.amount_a" = "138050.00"
+"sch1.line_101" = "40000.00"
+"sch1.line_104" = "4000.00"
+"sch1.line_121" = "1500.00"
+"sch1.line_500" = "45500.00"
+"sch1.amount_b" = "183550.00"
+"sch8.cca" = "3600.00"
+"sch1.line_403" = "3600.00"
+"sch1.line_510" = "3600.00"
+"t2.line_300" = "179950.00"
+"sch7.line_032" = "19400.00"
+"sch7.line_092" = "19400.00"
+"sch7.amount_w" = "19400.00"
+"sch7.line_745" = "19400.00"
+"t2.line_311" = "0.00"
+"t2.line_331" = "0.00"
+"t2.line_360" = "179950.00"
+"t2.line_400" = "160550.00"
+"t2.line_405" = "179950.00"
+"t2.line_410" = "500000.00"
+"t2.line_428" = "500000.00"
+"t2.sbd_base" = "160550.00"
+"t2.line_430" = "30504.50"
+"t2.line_440" = "19400.00"
+"t2.line_450" = "5949.33"
+"t2.line_550" = "68381.00"
+"t2.line_604" = "2069.33"
+"t2.line_608" = "17995.00"
+"t2.line_638" = "0.00"
+"t2.line_700" = "21950.83"
+"nt.tax_at_lower_rate" = "3211.00"
+"nt.tax_at_higher_rate" = "2231.00"
+"t2.line_760" = "5442.00"
+"t2.line_770" = "27392.83"
+"sch3.line_460" = "20000.00"
+"sch3.line_465" = "0.00"
+"sch3.line_470" = "20000.00"
+"t2.line_530" = "0.00"
+"t2.line_535" = "4500.00"
+"t2.line_575" = "1200.00"
+"t2.line_545" = "9249.33"
+"t2.dividend_refund_cc" = "0.00"
+"t2.dividend_refund_ff" = "7666.67"
+"t2.dividend_refund_ii" = "0.00"
+"t2.line_784" = "7666.67"
+"t2.line_840" = "30000.00"
+"t2.line_890" = "37666.67"
+"t2.balance" = "-10273.83"
+
+[gifi]
+"9999" = 138050
+"2599" = 443150
+"8299" = 439700
+"9368" = 261650
+"3499" = 25000
+"3849" = 418050
+"3620" = 418150

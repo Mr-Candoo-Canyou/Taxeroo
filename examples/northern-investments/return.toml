@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing: a Northwest Territories CCPC with interest from Canadian
+# term deposits and bonds, expenses related to it, non-eligible dividends paid, and
+# non-eligible refundable dividend tax on hand brought forward. No real corporation, person
+# or business number. Expected results: expected.md and expected.toml.
+format_version = 1
+
+[corporation]
+name = "Example Northern Design Ltd."       # fictional
+business_number = "000000000RC0007"         # fictional
+jurisdiction = "NT"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+investment_income_over_50000_last_year = false
+specified_corporate_income = false
+
+[[shareholders]]
+name = "Shareholder H (fictional)"
+kind = "individual"
+common_shares_percent = 100
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"
+amount = 3000.00
+note = "Client meals, account 6420"
+
+[schedule141]
+person_identified = true
+has_accounting_designation = true
+connected_with_corporation = false
+involvement = ["review_engagement_report"]
+reservation = false
+notes_prepared = true
+subsequent_events = false
+assets_reevaluated = false
+contingent_liabilities = false
+commitments = false
+joint_venture_or_partnership_investments = false
+impairment_or_fair_value_changes = false
+derecognized_financial_instruments = false
+hedge_accounting_applied = false
+hedge_accounting_discontinued = false
+opening_equity_adjusted = false
+
+[schedule2]                                 # charitable donations
+donations_made = 0.00
+apply = "maximum"
+
+[schedule4]                                 # non-capital losses of previous years
+apply = "maximum"
+
+[schedule7]                                 # income from property
+related_expenses = 300.00                   # investment counsel fee, in account 5700
+
+[schedule3]                                 # dividends paid and last year's RDTOH
+taxable_dividends_paid = 20000.00           # non-eligible, paid 2026-11-30
+eligible_dividends_paid = 0.00
+erdtoh_end_of_previous_year = 0.00          # last year's line 530
+nerdtoh_end_of_previous_year = 4500.00      # last year's line 545
+erdtoh_refund_previous_year = 0.00          # line 570: last year's dividend refund from ERDTOH (its CC + II)
+nerdtoh_refund_previous_year = 1200.00      # line 575: last year's dividend refund from NERDTOH (its FF)
+
+[schedule8]
+
+[[schedule8.classes]]
+class = "8"                                 # office equipment, 20%
+opening_ucc = 18000.00
+property_remaining = true
+
+[payments]
+instalments = 30000.00
