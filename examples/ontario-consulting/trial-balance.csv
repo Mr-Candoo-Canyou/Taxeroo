@@ -1,0 +1,21 @@
+account_number,account_name,gifi_code,balance
+1000,Bank chequing,1002,666099.60
+1200,Accounts receivable,1062,156000.00
+1500,Furniture and fixtures,1787,60000.00
+1510,Accumulated amortization - furniture,1788,-25000.00
+2000,Accounts payable,2621,-38000.00
+2100,Income taxes payable,2680,-20000.00
+3000,Common shares,3500,-100.00
+3100,Retained earnings - opening,3660,-250000.00
+4000,Consulting revenue,8000,-1450000.00
+5000,Salaries,9066,620000.00
+5100,Employer portion of benefits,8622,52000.00
+5400,Rent,8911,72000.00
+5500,Insurance,8690,6400.00
+5600,Office supplies,8811,9500.00
+5700,Accounting fees,8862,12000.00
+6420,Meals and entertainment,8523,6000.40
+6600,Donations,8522,5000.00
+6700,Amortization,8670,7000.00
+6900,Bank charges,8715,1100.00
+9000,Income tax expense,9990,110000.00

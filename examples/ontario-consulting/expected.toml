@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Expected results, worked by hand (expected.md) and checked by an independent
+# calculation that didn't see Taxeroo's code (2026-12-18). Amounts are exact values
+# rounded to the cent, halves up; GIFI amounts are whole dollars.
+
+[lines]
+"sch1.amount_a" = "549000.00"
+"sch1.line_101" = "110000.00"
+"sch1.line_104" = "7000.00"
+"sch1.line_112" = "5000.00"
+"sch1.line_121" = "3000.20"
+"sch1.line_500" = "125000.20"
+"sch1.amount_b" = "674000.20"
+"sch8.cca" = "8500.00"
+"sch1.line_403" = "8500.00"
+"sch1.line_510" = "8500.00"
+"t2.line_300" = "665500.20"
+"sch2.amount_2a" = "499125.15"
+"sch2.line_260" = "5000.00"
+"t2.line_311" = "5000.00"
+"t2.line_331" = "0.00"
+"t2.line_360" = "660500.20"
+"t2.line_400" = "665500.20"
+"t2.line_405" = "660500.20"
+"t2.line_410" = "500000.00"
+"t2.line_428" = "500000.00"
+"t2.sbd_base" = "500000.00"
+"t2.line_430" = "95000.00"
+"t2.line_550" = "250990.08"
+"t2.line_608" = "66050.02"
+"t2.line_638" = "20865.03"
+"t2.line_700" = "69075.03"
+"on.taxable_income" = "660500.20"
+"on.basic_tax" = "75957.52"
+"on.business_limit" = "500000.00"
+"on.amount_2h" = "500000.00"
+"on.domestic_factor" = "1.00"
+"on.small_business_income" = "500000.00"
+"on.small_business_deduction" = "44020.55"
+"on.tax" = "31936.98"
+"t2.line_760" = "31936.98"
+"t2.line_770" = "101012.01"
+"t2.line_840" = "95000.00"
+"t2.balance" = "6012.01"
+
+[gifi]
+"9999" = 549000
+"2599" = 857100
+"8299" = 1450000
+"9368" = 791000
+"3849" = 799000
+"3620" = 799100

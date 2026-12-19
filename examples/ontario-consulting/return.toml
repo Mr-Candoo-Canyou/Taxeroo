@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing: an Ontario CCPC above the business limit in calendar 2026,
+# when Ontario's small business deduction rate changed on July 1. It also has a charitable
+# donation and a reaccelerated investment incentive addition. No real corporation, person
+# or business number. Expected results: expected.md and expected.toml.
+format_version = 1
+
+[corporation]
+name = "Example Lakeshore Consulting Inc."  # fictional
+business_number = "000000000RC0006"         # fictional
+jurisdiction = "ON"
+
+[tax_year]
+start = 2026-01-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = false
+personal_services_business = false
+taxable_capital_over_10_million = false
+investment_income_over_50000_last_year = false
+specified_corporate_income = false
+
+[[shareholders]]
+name = "Shareholder F (fictional)"
+kind = "individual"
+common_shares_percent = 70
+
+[[shareholders]]
+name = "Shareholder G (fictional)"
+kind = "individual"
+common_shares_percent = 30
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"
+amount = 6000.40
+note = "Client meals, account 6420"
+
+[schedule141]
+person_identified = true
+has_accounting_designation = true
+connected_with_corporation = false
+involvement = ["review_engagement_report"]
+reservation = false
+notes_prepared = true
+subsequent_events = false
+assets_reevaluated = false
+contingent_liabilities = false
+commitments = false
+joint_venture_or_partnership_investments = false
+impairment_or_fair_value_changes = false
+derecognized_financial_instruments = false
+hedge_accounting_applied = false
+hedge_accounting_discontinued = false
+opening_equity_adjusted = false
+
+[schedule2]                                 # charitable donations
+donations_made = 5000.00                    # to a registered charity, account 6600
+apply = "maximum"
+
+[schedule4]                                 # non-capital losses of previous years
+apply = "maximum"                           # none to carry forward
+
+[schedule8]
+
+[[schedule8.classes]]
+class = "8"                                 # furniture, 20%
+opening_ucc = 20000.00
+property_remaining = true
+
+[[schedule8.classes.additions]]
+description = "New boardroom furniture (fictional)"
+cost = 15000.00
+acquired = 2026-09-15
+available_for_use = 2026-09-15
+incentive_conditions_met = true             # new, bought at arm's length: RIIP
+
+[payments]
+instalments = 95000.00
