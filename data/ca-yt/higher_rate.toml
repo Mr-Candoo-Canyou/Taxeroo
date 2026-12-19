@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Yukon higher rate of corporate income tax, on all other taxable income earned in Yukon"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.12
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/yukon-territorial-corporation-tax.html"
+quote = "The higher rate of tax is 12%. The higher rate applies to taxable income earned in the Yukon that does not qualify for the small business deduction."
+accessed = 2026-12-19
+note = "CRA Yukon page, modified 2026-10-28; the CRA's Corporation tax rates table (modified 2026-10-21) has Yukon with the other jurisdictions. The start date and Yukon's Income Tax Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."

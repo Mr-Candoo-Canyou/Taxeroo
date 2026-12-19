@@ -115,8 +115,8 @@ def test_invalid_toml(tmp_path: Path) -> None:
     [
         (
             'jurisdiction = "NU"',
-            'jurisdiction = "YT"',
-            "only BC, MB, NB, NL, NS, NT, NU, ON, PE, SK",
+            'jurisdiction = "QC"',
+            "only BC, MB, NB, NL, NS, NT, NU, ON, PE, SK, YT",
         ),
         ("ccpc_throughout_year = true", "ccpc_throughout_year = false", "CCPC"),
         ("associated_or_related = false", "associated_or_related = true", "associated"),

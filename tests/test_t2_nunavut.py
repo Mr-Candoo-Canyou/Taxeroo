@@ -99,10 +99,10 @@ def test_a_rate_change_during_the_year_is_prorated_by_days() -> None:
 
 
 def test_other_jurisdictions_are_unsupported() -> None:
-    e = engine(Decimal(1000), changes={"corporation.jurisdiction": "YT"})
+    e = engine(Decimal(1000), changes={"corporation.jurisdiction": "QC"})
     value = e.evaluate("t2.line_760")
     assert isinstance(value, Unsupported)
-    assert "YT" in value.reason
+    assert "QC" in value.reason
 
 
 def test_a_loss_gives_no_territorial_tax() -> None:

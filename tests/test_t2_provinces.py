@@ -42,6 +42,7 @@ PROVINCES = {
     "MB": ("mb", "0", "0.12", "230", "Manitoba"),
     "NB": ("nb", "0.025", "0.14", "225", "New Brunswick"),
     "NL": ("nl", "0.02", "0.15", "200", "Newfoundland and Labrador"),
+    "YT": ("yt", "0", "0.12", "245", "Yukon"),
 }
 
 
@@ -88,6 +89,7 @@ def test_income_within_the_business_limit(code: str) -> None:
         ("MB", "12000"),  # 0 + 12% × 100,000
         ("NB", "26500"),  # 12,500 + 14,000
         ("NL", "25000"),  # 10,000 + 15,000
+        ("YT", "12000"),  # 0 + 12% × 100,000
     ],
 )
 def test_income_above_the_business_limit(code: str, expected: str) -> None:

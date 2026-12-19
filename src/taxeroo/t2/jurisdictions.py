@@ -57,8 +57,9 @@ def register(rules: RuleSet) -> None:
         'not need to complete Schedule 5,"). An Ontario corporation claiming the Ontario '
         "small business deduction completes Part 2 of Schedule 5, whose line 290 goes to line "
         "255 and, when positive, to line 760. A corporation that qualifies for a provincial "
-        "credit (British Columbia's training tax credit or Manitoba's paid work experience "
-        "tax credit, say) must claim it in certified software; Taxeroo doesn't.",
+        "credit (British Columbia's training tax credit, Manitoba's paid work experience tax "
+        "credit or a manufacturing and processing credit, say) must claim it in certified "
+        "software; Taxeroo doesn't.",
     )
     def line_760(ctx: Context) -> Decimal:
         jurisdiction = ctx.input("corporation.jurisdiction")

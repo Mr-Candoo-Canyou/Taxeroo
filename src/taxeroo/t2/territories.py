@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Provincial or territorial tax at a lower and a higher rate, for a corporation whose only
-permanent establishment is in Nunavut, the Northwest Territories, British Columbia,
+permanent establishment is in Nunavut, the Northwest Territories, Yukon, British Columbia,
 Manitoba, New Brunswick, Newfoundland and Labrador, Prince Edward Island, Nova Scotia or
 Saskatchewan. Sources: docs/research/t2-lines.md,
 section 6. T2 line 760 is in ``jurisdictions``.
@@ -17,9 +17,10 @@ section 6. T2 line 760 is in ``jurisdictions``.
 
 These jurisdictions have the same structure and the federal $500,000 business limit, so
 each is a :class:`Territory` (the name predates the provinces) and gets the same rules
-under its own prefix (``nu.``, ``bc.`` and so on). Yukon has the same two rates but more
-credits (manufacturing and processing, research and development, the business carbon price
-rebate), so it isn't included yet. Prince Edward Island, Nova Scotia and Saskatchewan have
+under its own prefix (``nu.``, ``bc.`` and so on). Yukon's business carbon price rebate
+"no longer applies to tax years ending after March 31, 2025" (CRA Yukon pages), so its
+remaining credits (manufacturing and processing profits, research and development) are as
+specialized as the provinces'. Prince Edward Island, Nova Scotia and Saskatchewan have
 business limits above the federal one: their lower rate applies up to their own limit
 (``own_limit``). Ontario has its own module.
 """
@@ -200,6 +201,32 @@ NEW_BRUNSWICK = _province(
     "The lower rate of New Brunswick corporation income tax is 2.5%.",
     "The higher rate of New Brunswick corporation income tax is 14%.",
 )
+_YT_PAGE = "yukon-territorial-corporation-tax.html"
+_YT_TITLE = "CRA, Yukon – Territorial corporation tax"
+YUKON = Territory(
+    "YT",
+    "Yukon",
+    "yt",
+    "ca-yt",
+    "245",
+    _cra(_YT_PAGE, _YT_TITLE, "2026-10-28", "The lower rate of Yukon income tax is 0%."),
+    _cra(
+        _YT_PAGE,
+        _YT_TITLE,
+        "2026-10-28",
+        "The higher rate of tax is 12%. The higher rate applies to taxable income earned in the "
+        "Yukon that does not qualify for the small business deduction.",
+    ),
+    (
+        _cra(
+            _YT_PAGE,
+            _YT_TITLE,
+            "2026-10-28",
+            "On line 245 of Schedule 5, Tax Calculation Supplementary – Corporations, enter the "
+            "amount of tax calculated.",
+        ),
+    ),
+)
 PRINCE_EDWARD_ISLAND = _province(
     "PE",
     "Prince Edward Island",
@@ -269,6 +296,7 @@ TERRITORIES = {
     for t in (
         NUNAVUT,
         NORTHWEST_TERRITORIES,
+        YUKON,
         BRITISH_COLUMBIA,
         MANITOBA,
         NEW_BRUNSWICK,
