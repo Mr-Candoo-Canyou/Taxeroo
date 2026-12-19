@@ -275,6 +275,37 @@ excluded_profession = false                         # bookkeeping, tax or financ
 - Line 107 adds the 1% credit on what is left of the fiscal year's first $30,000 of eligible revenue including tax, when `credit_eligible` is true.
 - A yes to `revenue_over_400000` or `excluded_profession`, or a period starting before April 1, 2025 (the tables Taxeroo has), is reported as outside what it can prepare. Supplies that aren't eligible for the quick method (such as real property and capital property) aren't supported.
 
+## `t5.toml` (T5 slips for dividends)
+
+The dividends a corporation paid in one calendar year, one entry per T5 slip, prepared with `taxeroo t5 DIR`, which writes `t5.html` and `t5.json` to `DIR/out`. The worksheet gives each slip's boxes 10, 11, 12, 24, 25 and 26 and the T5 Summary's lines 10 to 26 and 31, to enter in the CRA's T5 Web Forms or on the slips. A complete example is in [`examples/t5-dividends/`](../examples/t5-dividends/t5.toml); research and sources are in [`docs/research/t5.md`](./research/t5.md).
+
+```toml
+format_version = 1
+
+[payer]
+name = "Example Tundra Holdings Ltd."
+account = "000000000RZ0001"     # the information-return program account (RZ)
+year = 2026                     # the calendar year the dividends were paid
+
+[[slips]]
+recipient_type = 1              # box 23: 1 individual, 2 joint account, 3 corporation,
+                                # 4 association, trust, club or partnership, 5 government
+name = "Sample, Avery"
+other_dividends = 12000.00      # box 10: dividends other than eligible dividends
+eligible_dividends = 0.00       # box 24: eligible dividends (optional, like other_dividends)
+
+[[slips]]
+recipient_type = 2
+name = "Sample, Jordan"
+second_name = "Sample, Casey"   # required for a joint account, and only for one
+eligible_dividends = 4000.00
+```
+
+- Each slip needs `other_dividends`, `eligible_dividends` or both; a missing one is 0.00. Amounts are the dividends actually paid (or deemed paid), in dollars and cents.
+- Boxes 11 and 25 add the gross-up (15% and 38%), and boxes 12 and 26 are the dividend tax credit (9.0301% of box 11 and 15.0198% of box 25), each rounded to the cent. They are filled only for recipient types 1 and 2 ("individuals resident in Canada"), left blank for corporations (3) and governments (5), and reported as unsupported for type 4, which may or may not be an individual.
+- The worksheet warns when a slip totals less than $50 (no slip is required for "amounts paid to one recipient when the total amount for the year is less than $50") and when there are more than 5 slips (they must be filed by Internet). It shows the due date, the last day of February after the year, and the next weekday when that falls on a weekend.
+- Not asked for: SINs, business numbers and addresses, which the slips need but the calculation doesn't; enter them in the CRA's form. Not supported: other T5 income (interest, foreign income, capital gains dividends and the rest), recipients who aren't resident in Canada, years before 2019, and the XML file for Internet File Transfer.
+
 ## `trial-balance.csv`
 
 The year-end trial balance **before closing entries**, one row per account, with the GIFI item the account belongs to:

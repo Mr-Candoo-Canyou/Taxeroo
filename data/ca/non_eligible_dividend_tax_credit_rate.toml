@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Federal dividend tax credit on dividends other than eligible dividends, as a share of the taxable amount (T5 box 12)"
+unit = "fraction"
+
+[[values]]
+effective = 2019-01-01
+value = 0.090301
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html"
+quote = "the amount you enter in box 12 is 9/13 of the taxable gross-up amount, or 9.0301% of the amount you entered in box 11."
+accessed = 2026-12-19
+note = "T4015(E) Rev. 26, T5 Guide – Return of Investment Income 2026 (modified 2026-10-22). Box 12, for dividends paid in 2019 or later."

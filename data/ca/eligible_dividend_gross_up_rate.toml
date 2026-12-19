@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Gross-up on eligible dividends paid to individuals resident in Canada (T5 box 25 = box 24 plus this share of it)"
+unit = "fraction"
+
+[[values]]
+effective = 2012-01-01
+value = 0.38
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html"
+quote = "The taxable gross-up amount is equal to 38% of the amount of dividends reported in box 24 that were paid in 2012 and subsequent tax years."
+accessed = 2026-12-19
+note = "T4015(E) Rev. 26, T5 Guide – Return of Investment Income 2026 (modified 2026-10-22). Box 25: complete it \"only for individuals resident in Canada\", not for dividends paid to a corporation."

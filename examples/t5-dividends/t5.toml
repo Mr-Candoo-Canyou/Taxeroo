@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# FICTIONAL T5 slips for dividends a corporation paid in 2026. No real payer, recipient or
+# account number. Format: docs/input-format.md, "t5.toml".
+format_version = 1
+
+[payer]
+name = "Example Tundra Holdings Ltd."   # fictional
+account = "000000000RZ0001"             # fictional RZ program account
+year = 2026                              # the calendar year the dividends were paid
+
+[[slips]]
+recipient_type = 1                       # T4015 box 23: an individual
+name = "Sample, Avery"
+other_dividends = 12000.00               # box 10: dividends other than eligible dividends
+
+[[slips]]
+recipient_type = 2                       # a joint account: one slip, both names
+name = "Sample, Jordan"
+second_name = "Sample, Casey"
+other_dividends = 333.33
+eligible_dividends = 4000.00             # box 24: eligible dividends
+
+[[slips]]
+recipient_type = 3                       # a corporation: boxes 10 and 24 only
+name = "Example Spruce Investments Inc."
+eligible_dividends = 25000.00
+
+[[slips]]
+recipient_type = 1
+name = "Example, Riley"
+other_dividends = 40.00                  # under $50 for the year: no slip required

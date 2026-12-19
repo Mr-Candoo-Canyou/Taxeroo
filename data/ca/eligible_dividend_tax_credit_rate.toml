@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Federal dividend tax credit on eligible dividends, as a share of the taxable amount (T5 box 26)"
+unit = "fraction"
+
+[[values]]
+effective = 2012-01-01
+value = 0.150198
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html"
+quote = "For the years 2012 and later, the amount you enter is 15.0198% of the amount entered in box 25 or 6/11 of the taxable gross-up amount"
+accessed = 2026-12-19
+note = "T4015(E) Rev. 26, T5 Guide – Return of Investment Income 2026 (modified 2026-10-22). Box 26."

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Gross-up on dividends other than eligible dividends paid to individuals resident in Canada (T5 box 11 = box 10 plus this share of it)"
+unit = "fraction"
+
+[[values]]
+effective = 2019-01-01
+value = 0.15
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html"
+quote = "For dividends paid in 2019 or later, the taxable gross-up amount is 15% of the amount of dividends reported in box 10."
+accessed = 2026-12-19
+note = "T4015(E) Rev. 26, T5 Guide – Return of Investment Income 2026 (modified 2026-10-22). Box 11: complete it \"only for individuals resident in Canada (other than a trust that is a registered charity)\"."

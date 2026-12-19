@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Command line: ``taxeroo prepare RETURN_DIR [--out DIR] [--set KEY=VALUE ...]``, and
-``taxeroo gnucash-template [--out FILE]``, which writes a GnuCash account hierarchy template
-of the GIFI items (``taxeroo.gnucash``).
+"""Command line: ``taxeroo prepare RETURN_DIR [--out DIR] [--set KEY=VALUE ...]``,
+``taxeroo gst-hst DIR`` and ``taxeroo t5 DIR`` (GST/HST returns and T5 dividend slips, from
+``DIR/gst-hst.toml`` and ``DIR/t5.toml``), and ``taxeroo gnucash-template [--out FILE]``, which
+writes a GnuCash account hierarchy template of the GIFI items (``taxeroo.gnucash``).
 
 ``RETURN_DIR`` holds ``return.toml`` and ``trial-balance.csv`` (docs/input-format.md). The
 worksheet (``worksheet.html``) and the results (``results.json``) are written to ``--out``,
@@ -49,12 +50,17 @@ def main(argv: list[str] | None = None) -> int:
     gst = sub.add_parser("gst-hst", help="prepare a GST/HST return from DIR/gst-hst.toml")
     gst.add_argument("dir", type=Path)
     gst.add_argument("--out", type=Path)
+    t5 = sub.add_parser("t5", help="prepare T5 dividend slips from DIR/t5.toml")
+    t5.add_argument("dir", type=Path)
+    t5.add_argument("--out", type=Path)
     xea = sub.add_parser("gnucash-template", help="write a GnuCash chart of accounts of GIFI items")
     xea.add_argument("--out", type=Path, default=Path("acctchrt_gifi.gnucash-xea"))
     args = parser.parse_args(argv)
 
     if args.command == "gst-hst":
         return _gst_hst(args.dir, args.out)
+    if args.command == "t5":
+        return _t5(args.dir, args.out)
     if args.command == "gnucash-template":
         args.out.write_text(gnucash.template(), encoding="utf-8")
         print(f"Wrote {args.out}")
@@ -127,6 +133,40 @@ def _gst_hst(folder: Path, out: Path | None) -> int:
     for item in (*prepared.scope_problems, *prepared.warnings):
         print(f"Note: {item}")
     print(f"Wrote {target / 'gst-hst.html'} and {target / 'gst-hst.json'}")
+    return 0
+
+
+def _t5(folder: Path, out: Path | None) -> int:
+    """``taxeroo t5 DIR``: the T5 worksheet and JSON for DIR/t5.toml."""
+    from taxeroo.t5.prepare import prepare_t5
+    from taxeroo.t5.prepare import to_json as t5_json
+    from taxeroo.t5.prepare import worksheet_html as t5_html
+
+    try:
+        prepared = prepare_t5(folder / "t5.toml")
+    except InputError as e:
+        print(f"{e.path}:", file=sys.stderr)
+        for problem in e.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    target = out or folder / "out"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "t5.html").write_text(t5_html(prepared), encoding="utf-8")
+    (target / "t5.json").write_text(
+        json.dumps(t5_json(prepared), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    for line in prepared.summary:
+        state, text = value_state(line.entry.value)
+        if state != "amount":
+            shown = f"[{state}] {text}"
+        elif line.label == "31":
+            shown = text
+        else:
+            shown = money(Decimal(text))
+        print(f"{line.label:>4}  {line.entry.description:<65} {shown}")
+    for item in (*prepared.scope_problems, *prepared.warnings):
+        print(f"Note: {item}")
+    print(f"File by {prepared.due}. Wrote {target / 't5.html'} and {target / 't5.json'}")
     return 0
 
 

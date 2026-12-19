@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T5 review worksheet – {{ ret.payer }} – {{ ret.year }}</title>
+{% include "_style.html" %}
+</head>
+<body>
+<div class="notice">Working paper: not a CRA form. Do not file.</div>
+<main>
+{% from "_macros.html" import lines_table %}
+<h1>T5 slips and T5 Summary: review worksheet</h1>
+<p class="meta">Prepared by Taxeroo {{ version }} on {{ generated }}. Dividends only. Every box shows how it was calculated and its source. Check each figure before entering it in the CRA's T5 Web Forms or on the slips.</p>
+<dl class="facts">
+  <dt>Payer</dt><dd>{{ ret.payer }}</dd>
+  <dt>Account number</dt><dd>{{ ret.account }}</dd>
+  <dt>Calendar year</dt><dd>{{ ret.year }}</dd>
+  <dt>File by</dt><dd>{{ p.due }}, the last day of February after the calendar year{% if p.on_time_by != p.due %}. That's a weekend, so a return received or postmarked by {{ p.on_time_by }} is on time{% endif %} (a public holiday recognized by the CRA also moves it; holidays aren't checked). Source: <a href="{{ guide }}">T4015, chapter 1, Due date</a>.</dd>
+  <dt>Slips</dt><dd>{{ slips | length }}</dd>
+</dl>
+{% if p.scope_problems %}
+<div class="box bad"><strong>Outside what Taxeroo can prepare yet:</strong>
+  <ul>{% for item in p.scope_problems %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.warnings %}
+<div class="box warn"><strong>Please check:</strong>
+  <ul>{% for item in p.warnings %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+<h2>Slips</h2>
+<table>
+  <thead><tr><th>Slip</th><th>Recipient</th><th>Type (box 23)</th>{% for box in boxes %}<th class="num">Box {{ box }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for s in slips %}<tr><td class="line">{{ s.number }}</td><td>{{ s.name }}</td><td>{{ s.type }}</td>{% for cell in s.cells %}<td class="num">{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table>
+<p class="meta">"blank": leave the box empty on this slip (boxes 11, 12, 25 and 26 are only for individuals resident in Canada).</p>
+<h2>T5 Summary</h2>
+{{ lines_table(summary) }}
+{% for s in slips %}
+<h2>Slip {{ s.number }}: {{ s.name }}</h2>
+{{ lines_table(s.lines) }}
+{% endfor %}
+</main>
+</body>
+</html>
