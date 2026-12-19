@@ -241,6 +241,10 @@ The second jurisdiction, chosen because it has Nunavut's shape. The CRA's [North
 
 Yukon was considered too: "The lower rate of Yukon income tax is 0%" and "The higher rate of tax is 12%", with a $500,000 Yukon business limit and the tax on Schedule 5 line 245 ([CRA Yukon page][yt-cra], modified 2026-10-28). It was left out for now because its credits (manufacturing and processing profits, research and development, the business carbon price rebate) are common enough that assuming none could overstate tax.
 
+### Ontario (added 2026-12-18)
+
+Ontario's calculation is different (basic income tax less an Ontario small business deduction, through Schedule 500 and Schedule 5) and has its own note: [`ontario.md`](./ontario.md).
+
 ### Nunavut credits (out of the MVP)
 
 - Nunavut political contribution tax credit: non-refundable, for contributions to candidates for the Legislative Assembly; 100% of the first $100 plus 50% of the next $800, so at most $500. "On line 899 of Schedule 5, enter the total amount of qualifying contributions. On line 725, enter the amount of the credit you are claiming." ([T4012 ch. 8][t4012-ch8]). Claiming it would require Schedule 5.
