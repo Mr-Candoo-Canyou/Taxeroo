@@ -285,6 +285,15 @@ The guide's examples show Schedule 8's columns (text, [T4012 ch. 3][t4012-ch3]):
 - Column 21 "CCA (for declining balance method, the result of column 10 plus column 15 plus column 16 minus column 17, multiplied by column 18, or a lower amount)" (line 217)
 - Column 22 "UCC at the end of the year (column 10 minus column 21)" (line 220)
 
+### The 2020 form (added 2026-12-18, later the same day)
+
+A third-party copy of the form was read: **T2 SCH 8 E (20), code 2001, "(2020 and later tax years)"** ([copy hosted by CCH, third-party][sch8-cch]). It is two editions out of date: the CRA's [form page][sch8-page] (modified 2026-05-25) lists a 2026 edition, and the 2020 form has 18 columns, from before RIIP, so its column numbers don't match the guide's 22-column examples that Taxeroo follows. Taxeroo's columns are unchanged. Three things in it are still useful:
+
+- Its column 10, "Proceeds of disposition available to reduce the UCC of AIIP and ZEV (column 8 plus column 6 minus column 3 plus column 4 minus column 7) (if negative, enter "0")", and column 11, "Net capital cost additions of AIIP and ZEV acquired during the year (column 4 minus column 10) (if negative, enter "0")", show how proceeds beyond the year's other additions reduced the enhanced first-year amount. That is the case Taxeroo leaves unsupported (dispositions larger than the other additions when there are AIIP or RIIP additions). How the current form splits such proceeds between AIIP and RIIP is still to be read, so the case stays unsupported.
+- Its half-year column has the same shape as the guide's column 17: "0.5 multiplied by the result of column 3 minus column 4 minus column 6 plus column 7 minus column 8" (if negative, nil), with "(formerly known as the half-year rule or 50% rule)".
+- Note 14: "If the tax year is shorter than 365 days, prorate the CCA claim." Reg. 1100(3) says "less than 12 months". The two tests differ only for a 365-day year that is less than 12 months because it spans February 29, and there the proration, 365/365, changes nothing.
+- The totals: "Enter the total of column 15 on line 107 of Schedule 1", column 16 "on line 404", column 17 "on line 403" (recapture, terminal loss and CCA in the 2020 numbering), as Taxeroo does.
+
 ### First-year factors (Reg. 1100(2))
 
 The CCA formula is "A(B) + A.1(B.1) − 0.5(C)" ([Reg. 1100(2)][reg-1100], version in force 2026-03-26 to 2026-06-17; a newer version exists and must be checked). A applies to AIIP and A.1 to RIIP. Quoted factors (text):
@@ -387,6 +396,8 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | t2-cch | [T2 return, copy hosted by CCH (third-party)][t2-cch] | T2 E (22), code 2102, 2021 and later tax years; read 2026-12-18 | — |
 | sch7-cch | [T2 Schedule 7 form, copy hosted by CCH (third-party)][sch7-cch] | T2 SCH 7 E (21), code 1902, 2019 and later tax years; read 2026-12-18 | — |
 | sch7-page | [T2SCH7 (form page)][sch7-page] | Current edition 2026 (`t2sch7-26e.pdf`); PDF not read | 2026-11-06 |
+| sch8-cch | [T2 Schedule 8 form, copy hosted by CCH (third-party)][sch8-cch] | T2 SCH 8 E (20), code 2001, 2020 and later tax years (superseded); read 2026-12-18 | — |
+| sch8-page | [T2SCH8 Capital Cost Allowance (form page)][sch8-page] | Current edition 2026 (`t2sch8-26e.pdf`); PDF not read | 2026-05-25 |
 | sch2-cch | [T2 Schedule 2 form, copy hosted by CCH (third-party)][sch2-cch] | T2 SCH 2 E (20), code 2001, 2020 and later tax years; read 2026-12-18 | — |
 | sch2-page | [T2SCH2 Charitable Donations and Gifts (form page)][sch2-page] | Current edition 2023 (`t2sch2-23e.pdf`); PDF not read | 2023-11-27 |
 | sch4-cch | [T2 Schedule 4 form, copy hosted by CCH (third-party)][sch4-cch] | T2 SCH 4 E (21), code 2101, 2021 and later tax years; read 2026-12-18 | — |
@@ -424,6 +435,8 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
 [sch7-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch7_en.pdf
 [sch7-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch7.html
+[sch8-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch8_en.pdf
+[sch8-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch8.html
 [sch2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch2_en.pdf
 [sch2-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch2.html
 [t2-reassess]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/after-you-file-your-corporation-income-tax-return/reassessments-adjustments-your-t2-return/requesting-a-reassessment-your-t2-return.html
