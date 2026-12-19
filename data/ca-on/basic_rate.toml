@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Ontario basic rate of corporate income tax, on Ontario taxable income (Schedule 500, amount 1B)"
+unit = "fraction"
+
+[[values]]
+effective = 2011-07-01
+value = 0.115
+source = "https://www.ontario.ca/laws/statute/07t11"
+quote = "11.5 per cent multiplied by the ratio of the number of days in the taxation year that are after June 30, 2011"
+accessed = 2026-12-18
+note = "Taxation Act, 2007, S.O. 2007, c. 11, Sched. A, s. 29(2)(c), read in the e-Laws consolidation from 2024-05-16; the basic rate is the sum of day-weighted clauses, so a straddling year is split by days. Not changed by S.O. 2026, c. 2, Sched. 15. The CRA confirms the current rate: \"The Ontario basic income tax rate is 11.5%.\" (https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/ontario-provincial-corporation-tax.html, modified 2026-10-20). The earlier 12% (July 1, 2010 to June 30, 2011) and 14% rates aren't recorded. See docs/research/ontario.md, section 1."

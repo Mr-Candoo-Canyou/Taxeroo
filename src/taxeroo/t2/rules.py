@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from taxeroo.engine import RuleSet
 from taxeroo.t2 import (
+    jurisdictions,
+    ontario,
     part1,
     schedule1,
     schedule2,
@@ -27,6 +29,8 @@ def ruleset() -> RuleSet:
         schedule7,
         part1,
         territories,
+        ontario,
+        jurisdictions,
         summary,
     ):
         module.register(rules)

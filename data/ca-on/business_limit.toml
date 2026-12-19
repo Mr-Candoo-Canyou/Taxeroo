@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Ontario business limit for a corporation that is not associated with another corporation"
+unit = "CAD"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 500000
+source = "https://www.ontario.ca/laws/statute/07t11"
+quote = "a corporation's Ontario business limit for a taxation year is $500,000 unless the corporation is associated"
+accessed = 2026-12-18
+note = "Taxation Act, 2007, s. 31(5), read in the e-Laws consolidation from 2024-05-16; not changed by S.O. 2026, c. 2. Schedule 500 itself starts from T2 line 410 (amount 2C), so this value is used only to check that the Ontario and federal limits agree. Its start date wasn't researched."

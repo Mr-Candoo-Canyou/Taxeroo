@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Territorial tax for a corporation whose only permanent establishment is in Nunavut or
-the Northwest Territories, and T2 line 760. Sources: docs/research/t2-lines.md, section 6.
+the Northwest Territories. Sources: docs/research/t2-lines.md, section 6. T2 line 760 is in
+``jurisdictions``.
 
 - The whole of taxable income is deemed earned in the territory (Income Tax Regulations
   402(1)).
@@ -144,29 +145,6 @@ def lines(territory: Territory) -> tuple[tuple[str, str], ...]:
 def register(rules: RuleSet) -> None:
     for territory in TERRITORIES.values():
         _register(rules, territory)
-
-    @rules.rule(
-        "t2.line_760",
-        "Net provincial and territorial tax payable",
-        sources=[
-            t4012(8, "Line 760", "enter your provincial or territorial tax payable on line 760"),
-            t4012(
-                8,
-                "Provincial and territorial tax",
-                "the corporation is claiming provincial or territorial tax credits, or rebates",
-            ),
-        ],
-        note="No territorial credits are claimed in the MVP profile, so Schedule 5 isn't "
-        "required and the tax goes on line 760 directly (T4012 chapter 8, confirmed word for "
-        'word: "If your provincial or territorial jurisdiction is not Quebec or Alberta, and '
-        'you do not need to complete Schedule 5,").',
-    )
-    def line_760(ctx: Context) -> Decimal:
-        jurisdiction = ctx.input("corporation.jurisdiction")
-        territory = TERRITORIES.get(str(jurisdiction))
-        if territory is None:
-            ctx.unsupported(f"territorial or provincial tax for {jurisdiction} isn't supported yet")
-        return ctx.amount(f"{territory.prefix}.tax")
 
 
 def _register(rules: RuleSet, t: Territory) -> None:

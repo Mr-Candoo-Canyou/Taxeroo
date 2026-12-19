@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Ontario small business deduction rate, applied to Ontario small business income (Schedule 500, Part 2; Taxation Act, 2007, s. 31(4))"
+unit = "fraction"
+
+[[values]]
+effective = 2020-01-01
+value = 0.083
+source = "https://www.ontario.ca/laws/statute/07t11"
+quote = "8.3 per cent multiplied by the ratio of the number of days in the taxation year that are after December 31, 2019"
+accessed = 2026-12-18
+note = "Taxation Act, 2007, s. 31(4)(e) (2019, c. 15, Sched. 38, s. 2), read in the e-Laws consolidation from 2024-05-16. From July 1, 2026 the clause reads \"that are after December 31, 2019 and before July 1, 2026\" (S.O. 2026, c. 2, Sched. 15, s. 2: https://www.ontario.ca/laws/statute/s26002). The rate is the sum of day-weighted clauses, so a straddling year is split by days. Lower rate 3.2% (11.5% minus 8.3%). The earlier 8% (2018 and 2019) isn't recorded."
+
+[[values]]
+effective = 2026-07-01
+value = 0.093
+source = "https://www.ontario.ca/laws/statute/s26002"
+quote = "9.3 per cent multiplied by the ratio of the number of days in the taxation year that are after June 30, 2026"
+accessed = 2026-12-18
+note = "Plan to Protect Ontario Act (Budget Measures), 2026, S.O. 2026, c. 2 (assented to 2026-04-24), Sched. 15, s. 2, adding s. 31(4)(f) to the Taxation Act, 2007; in force July 1, 2026 (Sched. 15, s. 9(4): \"Sections 1 and 2 come into force on July 1, 2026.\"). The CRA: \"the small business deduction rate (9.3% effective July 1, 2026) for the year, resulting in a lower tax rate of 2.2%.\" (https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/ontario-provincial-corporation-tax/ontario-small-business-deduction.html, modified 2026-10-20)."

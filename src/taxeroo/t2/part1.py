@@ -147,6 +147,23 @@ def register(rules: RuleSet) -> None:
         return max(limit - reduction, Decimal(0))
 
     @rules.rule(
+        "t2.business_limit_assigned",
+        "Business limit assigned under subsection 125(3.2) (page 4, amount J)",
+        sources=[
+            t4012(
+                4,
+                "Line 428",
+                "Deduct from line 426 the amount you assign and enter the result on line 428.",
+            )
+        ],
+        note="Nil: no business limit is assigned in the MVP profile (no associated "
+        "corporations, no specified corporate income). Ontario's business limit is reduced by "
+        "the same amount (Schedule 500, amount 2F).",
+    )
+    def business_limit_assigned(ctx: Context) -> Decimal:
+        return Decimal(0)
+
+    @rules.rule(
         "t2.line_428",
         "Business limit after assignment",
         sources=[
@@ -156,10 +173,11 @@ def register(rules: RuleSet) -> None:
                 "Deduct from line 426 the amount you assign and enter the result on line 428.",
             )
         ],
-        note="No business limit is assigned in the MVP profile (no associated corporations).",
+        note="Line 426 minus the business limit assigned (amount J).",
     )
     def line_428(ctx: Context) -> Decimal:
-        return ctx.amount("t2.line_426")
+        reduced, assigned = ctx.amounts("t2.line_426", "t2.business_limit_assigned")
+        return reduced - assigned
 
     @rules.rule(
         "t2.sbd_base",

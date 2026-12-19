@@ -23,7 +23,7 @@ from taxeroo.inputs import (
     read_trial_balance,
     scope_problems,
 )
-from taxeroo.t2 import schedule2, schedule8, schedule50, territories
+from taxeroo.t2 import jurisdictions, schedule2, schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
@@ -40,6 +40,7 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_410", "410"),
     ("t2.line_422", "422"),
     ("t2.line_426", "426"),
+    ("t2.business_limit_assigned", "—"),
     ("t2.line_428", "428"),
     ("t2.sbd_base", "—"),
     ("t2.line_430", "430"),
@@ -47,7 +48,7 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_608", "608"),
     ("t2.line_638", "638"),
     ("t2.line_700", "700"),
-    # The territory's own lines go here (territories.lines).
+    # The province's or territory's own lines go here (jurisdictions.lines).
     ("t2.line_760", "760"),
     ("t2.line_770", "770"),
     ("t2.line_840", "840"),
@@ -220,12 +221,9 @@ def prepare(
 
 
 def _t2_lines(jurisdiction: str) -> tuple[tuple[str, str], ...]:
-    """T2_LINES with the territory's own lines before line 760."""
-    territory = territories.TERRITORIES.get(jurisdiction)
-    if territory is None:
-        return T2_LINES
+    """T2_LINES with the province's or territory's own lines before line 760."""
     at = T2_LINES.index(("t2.line_760", "760"))
-    return T2_LINES[:at] + territories.lines(territory) + T2_LINES[at:]
+    return T2_LINES[:at] + jurisdictions.lines(jurisdiction) + T2_LINES[at:]
 
 
 OPENING_BALANCES = "opening-balances.csv (Schedule 101, the opening balance sheet)"

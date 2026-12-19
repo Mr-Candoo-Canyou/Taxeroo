@@ -41,7 +41,7 @@ Shared citations live in `t2/sources.py` (`t4012()`, `sch1()`, `rc4088()`). Rese
 ## Adding or changing a rule
 
 1. **Find the source** and read it word for word. Record anything new in the relevant research note (`docs/research/t2-lines.md` for T2 lines).
-2. **Write the rule** in the module for its schedule or page (`t2/schedule1.py`, `t2/part1.py`, `t2/territories.py`, …), inside that module's `register()`:
+2. **Write the rule** in the module for its schedule or page (`t2/schedule1.py`, `t2/part1.py`, `t2/territories.py`, `t2/ontario.py`, …), inside that module's `register()`:
 
    ```python
    @rules.rule(
@@ -95,6 +95,14 @@ Nunavut and the Northwest Territories (`t2/territories.py`, `data/ca-nu/`, `data
 2. Add `data/ca-xx/lower_rate.toml`, `higher_rate.toml` and `business_limit.toml`.
 3. Add a `Territory` to `TERRITORIES` in `t2/territories.py` (its rules get the prefix you give it), and add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`. A province with its own small business rules, surtaxes or common credits needs its own module.
 4. Test with the CRA's [Dual tax rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates.html) examples and combined federal-plus-provincial rates.
+
+A province with its own calculation gets its own module. **Ontario** (`t2/ontario.py`, `data/ca-on/`, research in [`docs/research/ontario.md`](./research/ontario.md)) is the model: its rules follow Schedule 500 amount by amount (`on.taxable_income` is 1A, `on.small_business_deduction` is 2O and Schedule 5 line 402, `on.tax` is Schedule 5 line 290), its rates are dated parameters prorated by days, and the module exports `LINES` for the worksheet. To add such a module:
+
+1. Write the rules under the jurisdiction's own prefix, each refusing (`ctx.unsupported`) when the return's jurisdiction is another one, and ending in a `<prefix>.tax` rule for the net tax.
+2. Register the module in `t2/rules.py`, and add its code to `TAX_RULES` and `lines()` in `t2/jurisdictions.py`, which owns line 760 and picks the jurisdiction's rules and worksheet lines.
+3. Add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`, and test as above (Ontario's tests are in `tests/test_t2_ontario.py`, including a rate change in the middle of the year).
+
+Where a provincial amount is defined from a federal line but deliberately leaves something out (Ontario's business limit starts from line 410, not 428, because it ignores the passive income reduction), use the federal pieces it shares (`t2.business_limit_assigned`) rather than the federal total, so the difference stays visible.
 
 Quebec and Alberta have their own corporate returns and are a different kind of project.
 
