@@ -52,7 +52,7 @@ This matches the Act: basic income tax is "calculated by multiplying its Ontario
 | 2C | T2 line 410 (business limit) |
 | 2D | T2 line 415 (the taxable capital amount) |
 | 2E | Taxable capital reduction. The 2020 copy shows 2C × 2D with a figure of 11,250 beside it, read as 2C × 2D ÷ 11,250 **(inferred)**, which matches the Act's formula for tax years beginning before April 7, 2022, "A × (B/$11,250) × C/E" ([s. 31(5.5)][on-ta]). For tax years beginning on or after April 7, 2022 the Act uses "A × (B/$90,000)" ([s. 31(5.5.1)][on-ta]), as the federal line 415 now does (t2-lines.md, section 3) |
-| 2F | T2 line 515 (the 2020 copy's label wasn't quoted; **inferred** to be the business limit assigned under subsection 125(3.2), since the Act reduces the Ontario business limit by what the corporation "assigns to another corporation all or any portion of its business limit for a taxation year under subsection 125 (3.2)" ([s. 31(5.6)][on-ta]) and [ontario.ca][on-cit] says the same) |
+| 2F | T2 line 515: the business limit assigned under subsection 125(3.2). *(Confirmed later on 2026-12-18 from the T2 E (22) copy: page 4's amount J is "Business limit the CCPC assigns under subsection 125(3.2) (from line 515 below)", and line 515 totals the assignments on line 505; `investment-income.md`, sources.)* This matches the Act reduces the Ontario business limit by what the corporation "assigns to another corporation all or any portion of its business limit for a taxation year under subsection 125 (3.2)" ([s. 31(5.6)][on-ta]) and [ontario.ca][on-cit] says the same) |
 | 2G | 2C − 2E − 2F |
 | 2H | The least of 2A, 2B and 2G ("whichever is the least") |
 | 2I | Ontario domestic factor: Ontario taxable income (1A) ÷ taxable income for all provinces and territories |
@@ -110,7 +110,7 @@ No CRA worked example for Ontario was found. Hand-worked cases for a calendar 20
 
 ## Open items
 
-1. **Read a current Schedule 500** (2023 edition or later) to confirm line 2E's divisor (90,000), the label of line 2F (T2 line 515, inferred to be the business limit assigned under 125(3.2)) and how a 2026 form splits the rate. Added to the CRA-files question in `NIGHTLY.md`.
+1. **Read a current Schedule 500** (2023 edition or later) to confirm line 2E's divisor (90,000) and how a 2026 form splits the rate. (Line 2F's T2 line 515 is now confirmed as the business limit assigned under 125(3.2), from the T2 E (22) copy.) Added to the CRA-files question in `NIGHTLY.md`.
 2. **Short tax years:** whether the Taxation Act prorates the Ontario business limit for a year shorter than 51 weeks, or only Schedule 500's use of line 410 does.
 3. **Schedule 5, 2026 edition:** re-check the Ontario line numbers (read from the 2021 edition).
 4. **Whether Schedule 5 is required** for an Ontario-only CCPC whose only Ontario item is the OSBD (section 3).

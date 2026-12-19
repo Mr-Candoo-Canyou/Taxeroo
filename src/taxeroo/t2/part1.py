@@ -154,7 +154,11 @@ def register(rules: RuleSet) -> None:
                 4,
                 "Line 428",
                 "Deduct from line 426 the amount you assign and enter the result on line 428.",
-            )
+            ),
+            t2form(
+                "page 4, amount J",
+                "Business limit the CCPC assigns under subsection 125(3.2) (from line 515 below)",
+            ),
         ],
         note="Nil: no business limit is assigned in the MVP profile (no associated "
         "corporations, no specified corporate income). Ontario's business limit is reduced by "

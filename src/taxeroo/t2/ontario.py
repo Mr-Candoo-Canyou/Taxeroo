@@ -235,8 +235,8 @@ def register(rules: RuleSet) -> None:
         ],
         basis="inferred",
         note="T2 line 410 (2C), minus the taxable capital reduction (2E) and the business "
-        "limit assigned under subsection 125(3.2) (2F, read as T2 line 515, page 4 amount J; "
-        "the 2020 form copy's label for line 515 wasn't quoted). Starting from line 410, "
+        "limit assigned under subsection 125(3.2) (2F, T2 line 515, which is page 4's amount "
+        "J). Starting from line 410, "
         "not 428, leaves out the federal passive income reduction, which Ontario doesn't "
         "apply. Line 410 is prorated for a year shorter than 51 weeks; whether the Act "
         "prorates the Ontario limit the same way is an open item (ontario.md). Checks that "
