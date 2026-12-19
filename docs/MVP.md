@@ -61,7 +61,7 @@ Each of these is a later milestone. Keeping them out keeps the first version sma
 | British Columbia | 2% | 12% | $500,000 | No rate change listed |
 | Nova Scotia | 1.5% | 14% | $700,000 | Business limit differs from the federal one |
 
-The lower rate applies to "income eligible for the federal small business deduction" and the higher rate to "all other income" ([corporation tax rates][rates]). *Recommended:* the jurisdiction of the first real users, if Will knows it; otherwise Ontario, for reach, with a stable-rate jurisdiction added soon after as a second test of the data layout. *(Decided 2026-12-18: **Nunavut** first. How a Nunavut-only corporation calculates and reports territorial tax, and the effective dates of its rates, are for the line-inventory task; see [open items](#open-items).)*
+The lower rate applies to "income eligible for the federal small business deduction" and the higher rate to "all other income" ([corporation tax rates][rates]). *Recommended:* the jurisdiction of the first real users, if Will knows it; otherwise Ontario, for reach, with a stable-rate jurisdiction added soon after as a second test of the data layout. *(Decided 2026-12-18: **Nunavut** first. How a Nunavut-only corporation calculates and reports territorial tax, and the effective dates of its rates, are for the line-inventory task; see [open items](#open-items).)* *(2026-12-18, later: the Northwest Territories was added second, since it has the same two-rate shape; see [t2-lines.md, section 6](./research/t2-lines.md#6-nunavut-territorial-tax).)*
 
 ---
 

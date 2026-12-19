@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Northwest Territories higher rate of corporate income tax, on all other taxable income earned in the Northwest Territories"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.115
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/northwest-territories-territorial-corporation-tax.html"
+quote = "The higher rate of the Northwest Territories income tax is 11.5%."
+accessed = 2026-12-18
+note = "CRA page modified 2024-04-16; the CRA's Corporation tax rates table (modified 2026-10-21) also shows 11.5%, with no footnote of a change. The start date and the section of the Northwest Territories Income Tax Act weren't researched."

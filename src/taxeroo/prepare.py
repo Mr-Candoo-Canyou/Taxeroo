@@ -23,7 +23,7 @@ from taxeroo.inputs import (
     read_trial_balance,
     scope_problems,
 )
-from taxeroo.t2 import schedule2, schedule8, schedule50
+from taxeroo.t2 import schedule2, schedule8, schedule50, territories
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
@@ -47,11 +47,7 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_608", "608"),
     ("t2.line_638", "638"),
     ("t2.line_700", "700"),
-    ("nu.lower_rate_income", "—"),
-    ("nu.tax_at_lower_rate", "—"),
-    ("nu.higher_rate_income", "—"),
-    ("nu.tax_at_higher_rate", "—"),
-    ("nu.tax", "Sch. 5, 260"),
+    # The territory's own lines go here (territories.lines).
     ("t2.line_760", "760"),
     ("t2.line_770", "770"),
     ("t2.line_840", "840"),
@@ -193,7 +189,7 @@ def prepare(
         and isinstance(back, Decimal)
     ):
         years = by_year_of_origin(ret.schedule4, ret.tax_year, applied, current, back)
-    t2 = lines(T2_LINES)
+    t2 = lines(_t2_lines(ret.corporation.jurisdiction))
     every = (*sch8, *sch1, *sch2, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})
     if ret.status.first_return and opening is None:
@@ -221,6 +217,15 @@ def prepare(
         balance_due=dates.balance_due(end),
         balance_due_three_months=dates.balance_due(end, three_months=True),
     )
+
+
+def _t2_lines(jurisdiction: str) -> tuple[tuple[str, str], ...]:
+    """T2_LINES with the territory's own lines before line 760."""
+    territory = territories.TERRITORIES.get(jurisdiction)
+    if territory is None:
+        return T2_LINES
+    at = T2_LINES.index(("t2.line_760", "760"))
+    return T2_LINES[:at] + territories.lines(territory) + T2_LINES[at:]
 
 
 OPENING_BALANCES = "opening-balances.csv (Schedule 101, the opening balance sheet)"

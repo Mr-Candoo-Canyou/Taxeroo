@@ -113,7 +113,7 @@ def test_invalid_toml(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("old", "new", "reason"),
     [
-        ('jurisdiction = "NU"', 'jurisdiction = "ON"', "only NU"),
+        ('jurisdiction = "NU"', 'jurisdiction = "ON"', "only NT, NU"),
         ("ccpc_throughout_year = true", "ccpc_throughout_year = false", "CCPC"),
         ("associated_or_related = false", "associated_or_related = true", "associated"),
         ("personal_services_business = false", "personal_services_business = true", "personal"),

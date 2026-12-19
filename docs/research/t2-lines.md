@@ -235,6 +235,12 @@ nunavut_tax = 3% × least(line 400, 405, 410, 428)
 
 **For the MVP (inferred):** report Nunavut tax on line 760 and show the Schedule 5 line 260 figure in the worksheet for reference, since certified software may complete Schedule 5 anyway.
 
+### Northwest Territories (added 2026-12-18)
+
+The second jurisdiction, chosen because it has Nunavut's shape. The CRA's [Northwest Territories page][nt-cra] (modified 2024-04-16): "The lower rate of Northwest Territories income tax is 2%. This lower rate applies to taxable income earned in the Northwest Territories that qualifies for the federal small business deduction." "The higher rate of the Northwest Territories income tax is 11.5%." "On line 250 of Schedule 5, Tax Calculation Supplementary – Corporations, enter the amount of tax calculated." Schedule 461 is an optional worksheet. Its credits are a foreign tax credit and a political contribution tax credit, neither of which arises in the MVP profile. The [Corporation tax rates][rates-cra] table (modified 2026-10-21) shows 2%, 11.5% and a $500,000 business limit with no footnote of a change. The start dates and the Northwest Territories Income Tax Act weren't researched, so the data files say `effective_known = false`. The calculation is the same as Nunavut's (`src/taxeroo/t2/territories.py`).
+
+Yukon was considered too: "The lower rate of Yukon income tax is 0%" and "The higher rate of tax is 12%", with a $500,000 Yukon business limit and the tax on Schedule 5 line 245 ([CRA Yukon page][yt-cra], modified 2026-10-28). It was left out for now because its credits (manufacturing and processing profits, research and development, the business carbon price rebate) are common enough that assuming none could overstate tax.
+
 ### Nunavut credits (out of the MVP)
 
 - Nunavut political contribution tax credit: non-refundable, for contributions to candidates for the Legislative Assembly; 100% of the first $100 plus 50% of the next $800, so at most $500. "On line 899 of Schedule 5, enter the total amount of qualifying contributions. On line 725, enter the amount of the credit you are claiming." ([T4012 ch. 8][t4012-ch8]). Claiming it would require Schedule 5.
@@ -405,6 +411,9 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | sch7-page | [T2SCH7 (form page)][sch7-page] | Current edition 2026 (`t2sch7-26e.pdf`); PDF not read | 2026-11-06 |
 | sch8-cch | [T2 Schedule 8 form, copy hosted by CCH (third-party)][sch8-cch] | T2 SCH 8 E (20), code 2001, 2020 and later tax years (superseded); read 2026-12-18 | — |
 | sch8-page | [T2SCH8 Capital Cost Allowance (form page)][sch8-page] | Current edition 2026 (`t2sch8-26e.pdf`); PDF not read | 2026-05-25 |
+| nt-cra | [CRA, Northwest Territories – Territorial corporation tax][nt-cra] | Rates 2% and 11.5%, Schedule 5 line 250 | 2024-04-16 |
+| yt-cra | [CRA, Yukon – Territorial corporation tax][yt-cra] | Rates 0% and 12%, Schedule 5 line 245, credits | 2026-10-28 |
+| rates-cra | [CRA, Corporation tax rates][rates-cra] | Provincial and territorial lower and higher rates and business limits | 2026-10-21 |
 | sch101-cch | [T2 Schedule 101 form, copy hosted by CCH (third-party)][sch101-cch] | T2 SCH 101 E (20), 1998 and later tax years; read 2026-12-18 | — |
 | sch101-page | [T2SCH101 Opening Balance Sheet Information (form page)][sch101-page] | Current edition 2020 | 2023-12-04 (page details) |
 | sch24-cch | [T2 Schedule 24 form, copy hosted by CCH (third-party)][sch24-cch] | T2 SCH 24 (04), 2004 and later taxation years (superseded); read 2026-12-18 | — |
@@ -459,6 +468,9 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [sch5]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch5.html
 [sch481]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch481.html
 [rates]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html
+[nt-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/northwest-territories-territorial-corporation-tax.html
+[yt-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/yukon-territorial-corporation-tax.html
+[rates-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html
 [nu-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nunavut-territorial-corporation-tax.html
 [dual]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates.html
 [dual-ex1]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates-example-1.html

@@ -41,7 +41,7 @@ Shared citations live in `t2/sources.py` (`t4012()`, `sch1()`, `rc4088()`). Rese
 ## Adding or changing a rule
 
 1. **Find the source** and read it word for word. Record anything new in the relevant research note (`docs/research/t2-lines.md` for T2 lines).
-2. **Write the rule** in the module for its schedule or page (`t2/schedule1.py`, `t2/part1.py`, `t2/nunavut.py`, …), inside that module's `register()`:
+2. **Write the rule** in the module for its schedule or page (`t2/schedule1.py`, `t2/part1.py`, `t2/territories.py`, …), inside that module's `register()`:
 
    ```python
    @rules.rule(
@@ -89,11 +89,11 @@ Follow [`data/README.md`](../data/README.md): one TOML file per parameter in its
 
 ## Adding a province or territory
 
-Nunavut (`t2/nunavut.py`, `data/ca-nu/`) is the model:
+Nunavut and the Northwest Territories (`t2/territories.py`, `data/ca-nu/`, `data/ca-nt/`) are the model. A jurisdiction with the same shape (a lower rate on the federal SBD amount, a higher rate on the rest, the federal business limit, and no credits the profile needs) is one more `Territory` entry:
 
-1. Research the jurisdiction's rates, business limit, their dates and any credits, citing the CRA's page for it and the jurisdiction's own legislation. Note whether its business limit differs from the federal one.
+1. Research the jurisdiction's rates, business limit, their dates and any credits, citing the CRA's page for it and the jurisdiction's own legislation. Note whether its business limit differs from the federal one, and which Schedule 5 line its tax goes on.
 2. Add `data/ca-xx/lower_rate.toml`, `higher_rate.toml` and `business_limit.toml`.
-3. Write its rules, and add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`.
+3. Add a `Territory` to `TERRITORIES` in `t2/territories.py` (its rules get the prefix you give it), and add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`. A province with its own small business rules, surtaxes or common credits needs its own module.
 4. Test with the CRA's [Dual tax rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates.html) examples and combined federal-plus-provincial rates.
 
 Quebec and Alberta have their own corporate returns and are a different kind of project.

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Northwest Territories lower rate of corporate income tax (taxable income earned in the Northwest Territories that qualifies for the federal small business deduction)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.02
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/northwest-territories-territorial-corporation-tax.html"
+quote = "The lower rate of Northwest Territories income tax is 2%."
+accessed = 2026-12-18
+note = "CRA page modified 2024-04-16; the CRA's Corporation tax rates table (modified 2026-10-21) also shows 2%, with no footnote of a change. The start date and the section of the Northwest Territories Income Tax Act weren't researched."
