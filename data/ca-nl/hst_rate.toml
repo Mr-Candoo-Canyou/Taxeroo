@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Harmonized sales tax (HST) rate in Newfoundland and Labrador"
+unit = "fraction"
+
+[[values]]
+effective = 2016-10-01
+effective_known = false
+value = 0.15
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"
+quote = "15%"
+accessed = 2026-12-19
+note = "CRA, GST/HST calculator (and rates), modified 2025-04-01, table \"GST/HST rates since April 1, 2013\". Newfoundland and Labrador shows 15% from July 1, 2016. The table starts on April 1, 2013 and an earlier change was in 2016, so this value is recorded only from October 1, 2016, after every change the table shows except Nova Scotia's in 2025; its true start date wasn't researched. See docs/research/gst-hst.md, section 2."

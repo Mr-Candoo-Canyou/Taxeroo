@@ -1,0 +1,25 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later #}
+{% macro lines_table(rows) %}
+<table>
+  <thead><tr><th>Line</th><th>Description</th><th class="num">Amount</th><th>How it was calculated</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="line">{{ r.label }}</td>
+      <td>{{ r.description }}{% if r.basis == "inferred" %} <span class="tag" title="Formula worked out from the guide's description; the CRA's own calculation hasn't been read">inferred</span>{% endif %}</td>
+      <td class="num">{% if r.state == "amount" %}{{ r.display }}{% else %}<span class="state">{{ r.state | replace("_", " ") }}</span>{% endif %}</td>
+      <td class="how">
+        {% if r.state != "amount" %}<div>{{ r.display }}</div>{% endif %}
+        {% if r.note %}<div>{{ r.note }}</div>{% endif %}
+        {% if r.uses or r.inputs or r.parameters %}<ul>
+          {% for name, shown in r.uses %}<li><code>{{ name }}</code> = {{ shown }}</li>{% endfor %}
+          {% for name, shown in r.inputs %}<li>input <code>{{ name }}</code> = {{ shown }}</li>{% endfor %}
+          {% for use in r.parameters %}{% for s in use.segments %}<li><code>{{ use.key }}</code> = {{ s.value }} ({{ s.start }} to {{ s.end }}, {{ s.days }} days)</li>{% endfor %}{% endfor %}
+        </ul>{% endif %}
+      </td>
+      <td class="src">{% for c in r.sources %}<div><a href="{{ c.url }}">{{ c.document }}</a>, {{ c.locator }}{% if c.quote %}: “{{ c.quote }}”{% endif %}</div>{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}

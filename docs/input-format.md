@@ -209,6 +209,50 @@ A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP
 | `investment_income_over_50000_last_year` | Was its adjusted aggregate investment income more than $50,000 for the tax years that ended in the preceding calendar year? Line 417 uses "the total adjusted aggregate investment income of the corporation and all associated corporations for each tax year that ended in the preceding calendar year", and anything over $50,000 reduces the business limit. This year's books can't show it. |
 | `specified_corporate_income` | Did it earn income from providing property or services to another private corporation in which it, one of its shareholders, or a person who doesn't deal at arm's length with either "holds a direct or indirect interest"? Such income is not "eligible for the SBD (small business deduction) unless certain conditions are met" ([T4012, ch. 4][t4012-ch4], "Specified corporate income"). |
 
+## `gst-hst.toml` (GST/HST return)
+
+One GST/HST reporting period, regular method, prepared with `taxeroo gst-hst DIR`, which writes `gst-hst.html` and `gst-hst.json` to `DIR/out`. It is separate from the T2 files because the periods differ. A complete example is in [`examples/gst-hst-ontario/`](../examples/gst-hst-ontario/gst-hst.toml); research and sources are in [`docs/research/gst-hst.md`](./research/gst-hst.md).
+
+```toml
+format_version = 1
+
+[registrant]
+name = "Example Lakeshore Consulting Inc."
+account = "000000000RT0001"      # the GST/HST program account (RT)
+province = "ON"                  # where the permanent establishment is
+
+[period]
+start = 2026-01-01
+end = 2026-03-31
+method = "regular"               # "quick" isn't supported yet
+
+[revenue]                        # for the period, without GST/HST or provincial sales tax
+gst_5 = 0.00                     # taxable supplies at each rate charged
+hst_13 = 120000.00
+hst_14 = 0.00
+hst_15 = 0.00
+zero_rated = 0.00
+exempt = 0.00
+other = 350.40                   # other revenue, such as interest
+
+[tax]
+collected = 15600.00             # line 103
+input_tax_credits = 2350.75      # line 106
+meals_entertainment_itcs_claimed_in_full = 130.00   # 50% is added back on line 104
+other_additions = 0.00           # line 104, other
+other_deductions = 0.00          # line 107
+instalments = 0.00               # line 110
+rebates = 0.00                   # line 111
+real_property = 0.00             # line 205
+self_assessed = 0.00             # line 405
+```
+
+- Every key is required and amounts can't be negative. Revenue is split by the rate *charged*, which depends on where each supply was made; Taxeroo doesn't apply the place-of-supply rules. A period that spans a rate change (Nova Scotia's HST fell from 15% to 14% on April 1, 2025) has revenue at both rates.
+- Line 101 is all the revenue, "including zero-rated and exempt supplies", rounded to the dollar. Line 103 is the GST/HST "you were required to collect" as the books show it; the worksheet warns when it is a dollar or more away from the revenue at the rates entered, or when revenue is entered at an HST rate no province charged during the period.
+- `meals_entertainment_itcs_claimed_in_full`: input tax credits claimed at 100% on meal and entertainment expenses; "once a year you have to add 50% ... of those credits to your net tax" (line 104). Enter them in the period where the yearly adjustment is made, or 0.00 if the ITCs were claimed at 50% as they arose.
+- Lines 105, 108, 109 and 112 to 115 are calculated; a negative line 113 C is the refund on line 114.
+- Not supported: the quick method (next), Quebec, place-of-supply and real-property rules beyond the amounts entered, the 20% add-back for long-haul truck drivers, and due dates.
+
 ## `trial-balance.csv`
 
 The year-end trial balance **before closing entries**, one row per account, with the GIFI item the account belongs to:

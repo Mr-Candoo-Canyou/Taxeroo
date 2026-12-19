@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Harmonized sales tax (HST) rate in Prince Edward Island"
+unit = "fraction"
+
+[[values]]
+effective = 2016-10-01
+value = 0.15
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html"
+quote = "15%"
+accessed = 2026-12-19
+note = "CRA, GST/HST calculator (and rates), modified 2025-04-01, table \"GST/HST rates since April 1, 2013\". Prince Edward Island shows 15% from October 1, 2016 (14% before)."

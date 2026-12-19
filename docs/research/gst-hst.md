@@ -97,7 +97,7 @@ Real property sales and purchases (line 205 beyond entering an amount), imports 
 
 **Design (proposed; Will can change it).** A separate input file per reporting period, `gst-hst.toml`, next to the T2's `return.toml` or on its own: the registrant's business number (RT program account), the period's dates, the method (`regular` or `quick`), the province of the permanent establishment, revenue by rate (5%, 13%, 14%, 15%, zero-rated, exempt), tax collected or collectible, ITCs, the meal and entertainment ITCs claimed at 100%, other adjustments, instalments, rebates and self-assessed tax. Rates live in `data/` as dated parameters (`data/ca/gst_rate.toml`, `data/ca-on/hst_rate.toml` and so on), and the quick method's tables as parameters keyed by column and row. The same engine (named, cited rules over dated parameters, with the trace) runs a `gst.` rule set, and the worksheet and JSON follow the T2's. Due dates use the period end and the filing frequency.
 
-Build tasks, in order (added to `NIGHTLY.md`, Up next):
+Build tasks, in order (added to `NIGHTLY.md`, Up next). *(Task 1 was built the same night: `src/taxeroo/gst/`, `taxeroo gst-hst`.)*
 
 1. **GST/HST regular method:** the input file and its validation, rate parameters with their dates, rules for lines 101 to 115 (101 in whole dollars), the meal and entertainment adjustment on line 104, the $2 rule noted on line 114, a check of line 103 against taxable sales × rate (a warning, not a recalculation), a worksheet and JSON, and `taxeroo gst-hst DIR`. Tests with hand-worked periods, including a Nova Scotia period that straddles April 1, 2025 (two rates on one return, from the user's split).
 2. **GST/HST quick method:** the eligibility checks that can be checked ($400,000, excluded professions as a status answer), both remittance-rate tables as dated parameters, the 1% credit across a fiscal year's periods (needs the earlier periods' eligible revenue as an input), capital ITCs only, and RC4058's lumber yard example as a test.
@@ -105,6 +105,7 @@ Build tasks, in order (added to `NIGHTLY.md`, Up next):
 
 ## Open items
 
+0. The rates table's New Brunswick row (as read) shows 13% until September 30, 2016 and 15% from October 1, 2016, while RC4058's column table puts New Brunswick in the 15% column "On or after July 1, 2016"; the rate files therefore start at October 1, 2016, after both readings agree, with `effective_known = false`.
 1. Line 101 on electronic returns (lines 90, 91, 102): whether to produce those too.
 2. Whether a corporation with a non-calendar fiscal year and quarterly periods needs anything special for the 1% quick-method credit (it runs by fiscal year).
 3. The instructions page is dated 2021-04-27; the [Calculate the net GST/HST][net] page notes that as of May 13, 2024 lines 105 and 108 are no longer fillable on electronic forms and lines 103, 104, 106 and 107 were added there **(restated)**; check the current electronic form when building.

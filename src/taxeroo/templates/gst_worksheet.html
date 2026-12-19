@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST/HST review worksheet – {{ ret.name }} – {{ ret.period.start }} to {{ ret.period.end }}</title>
+{% include "_style.html" %}
+</head>
+<body>
+<div class="notice">Working paper: not a CRA form. Do not file.</div>
+<main>
+{% from "_macros.html" import lines_table %}
+<h1>GST/HST return: review worksheet</h1>
+<p class="meta">Prepared by Taxeroo {{ version }} on {{ generated }}. Every line shows how it was calculated and its source. Check each figure before entering it in My Business Account, GST/HST NETFILE or TELEFILE.</p>
+<dl class="facts">
+  <dt>Registrant</dt><dd>{{ ret.name }}</dd>
+  <dt>GST/HST account</dt><dd>{{ ret.account }}</dd>
+  <dt>Reporting period</dt><dd>{{ ret.period.start }} to {{ ret.period.end }} ({{ ret.period.days }} days)</dd>
+  <dt>Method</dt><dd>{{ ret.method }}</dd>
+  <dt>Permanent establishment</dt><dd>{{ ret.province }}</dd>
+</dl>
+{% if p.scope_problems %}
+<div class="box bad"><strong>Outside what Taxeroo can prepare yet:</strong>
+  <ul>{% for item in p.scope_problems %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.missing_inputs %}
+<div class="box warn"><strong>Missing answers:</strong>
+  <ul>{% for item in p.missing_inputs %}<li><code>{{ item }}</code></li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.warnings %}
+<div class="box warn"><strong>Please check:</strong>
+  <ul>{% for item in p.warnings %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+<h2>Revenue by rate</h2>
+<table>
+  <thead><tr><th>Revenue</th><th class="num">Amount</th><th class="num">Tax at that rate</th></tr></thead>
+  <tbody>
+  {% for r in revenue %}<tr><td>{{ r.label }}</td><td class="num">{{ r.amount }}</td><td class="num">{{ r.tax }}</td></tr>{% endfor %}
+  <tr><td><strong>Expected GST/HST on taxable revenue</strong></td><td></td><td class="num"><strong>{{ expected }}</strong></td></tr>
+  </tbody>
+</table>
+<h2>Return lines</h2>
+{{ lines_table(lines) }}
+</main>
+</body>
+</html>

@@ -198,25 +198,29 @@ _ENV = Environment(
 )
 
 
+def line_view(line: Line) -> dict[str, Any]:
+    """One worksheet row: the line's amount or state, how it was calculated, its sources."""
+    state, text = value_state(line.entry.value)
+    return {
+        "label": line.label,
+        "rule": line.entry.rule,
+        "description": line.entry.description,
+        "state": state,
+        "display": money(Decimal(text)) if state == "amount" else text,
+        "basis": line.entry.basis,
+        "note": line.entry.note,
+        "sources": line.entry.sources,
+        "uses": [(r, _display(v)) for r, v in line.entry.rules_used],
+        "inputs": [(k, str(v)) for k, v in line.entry.inputs_used],
+        "parameters": line.entry.parameters_used,
+    }
+
+
 def worksheet_html(prepared: Prepared, generated: dt.date | None = None) -> str:
     """The printable review worksheet."""
     template = _ENV.get_template("worksheet.html")
 
-    def view(line: Line) -> dict[str, Any]:
-        state, text = value_state(line.entry.value)
-        return {
-            "label": line.label,
-            "rule": line.entry.rule,
-            "description": line.entry.description,
-            "state": state,
-            "display": money(Decimal(text)) if state == "amount" else text,
-            "basis": line.entry.basis,
-            "note": line.entry.note,
-            "sources": line.entry.sources,
-            "uses": [(r, _display(v)) for r, v in line.entry.rules_used],
-            "inputs": [(k, str(v)) for k, v in line.entry.inputs_used],
-            "parameters": line.entry.parameters_used,
-        }
+    view = line_view
 
     statements = prepared.statements
     gifi_rows = [

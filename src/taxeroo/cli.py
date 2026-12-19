@@ -46,10 +46,15 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("return_dir", type=Path)
     run.add_argument("--out", type=Path)
     run.add_argument("--set", dest="facts", type=_fact, action="append", default=[])
+    gst = sub.add_parser("gst-hst", help="prepare a GST/HST return from DIR/gst-hst.toml")
+    gst.add_argument("dir", type=Path)
+    gst.add_argument("--out", type=Path)
     xea = sub.add_parser("gnucash-template", help="write a GnuCash chart of accounts of GIFI items")
     xea.add_argument("--out", type=Path, default=Path("acctchrt_gifi.gnucash-xea"))
     args = parser.parse_args(argv)
 
+    if args.command == "gst-hst":
+        return _gst_hst(args.dir, args.out)
     if args.command == "gnucash-template":
         args.out.write_text(gnucash.template(), encoding="utf-8")
         print(f"Wrote {args.out}")
@@ -93,6 +98,35 @@ def main(argv: list[str] | None = None) -> int:
     for item in prepared.notices:
         print(f"Note: {item}")
     print(f"Wrote {out / 'worksheet.html'} and {out / 'results.json'}")
+    return 0
+
+
+def _gst_hst(folder: Path, out: Path | None) -> int:
+    """``taxeroo gst-hst DIR``: the GST/HST worksheet and JSON for DIR/gst-hst.toml."""
+    from taxeroo.gst.prepare import prepare_gst
+    from taxeroo.gst.prepare import to_json as gst_json
+    from taxeroo.gst.prepare import worksheet_html as gst_html
+
+    try:
+        prepared = prepare_gst(folder / "gst-hst.toml")
+    except InputError as e:
+        print(f"{e.path}:", file=sys.stderr)
+        for problem in e.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 1
+    target = out or folder / "out"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "gst-hst.html").write_text(gst_html(prepared), encoding="utf-8")
+    (target / "gst-hst.json").write_text(
+        json.dumps(gst_json(prepared), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    for line in prepared.lines:
+        state, text = value_state(line.entry.value)
+        shown = money(Decimal(text)) if state == "amount" else f"[{state}] {text}"
+        print(f"{line.label:>6}  {line.entry.description:<55} {shown}")
+    for item in (*prepared.scope_problems, *prepared.warnings):
+        print(f"Note: {item}")
+    print(f"Wrote {target / 'gst-hst.html'} and {target / 'gst-hst.json'}")
     return 0
 
 

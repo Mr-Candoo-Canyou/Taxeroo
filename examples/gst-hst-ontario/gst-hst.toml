@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL GST/HST return for one quarter, regular method. No real registrant or
+# account number. Format: docs/input-format.md, "gst-hst.toml".
+format_version = 1
+
+[registrant]
+name = "Example Lakeshore Consulting Inc."   # fictional
+account = "000000000RT0001"                  # fictional
+province = "ON"                              # where the permanent establishment is
+
+[period]
+start = 2026-01-01
+end = 2026-03-31
+method = "regular"
+
+[revenue]                     # for the period, without GST/HST or provincial sales tax
+gst_5 = 0.00                  # taxable supplies at GST 5%
+hst_13 = 120000.00            # taxable supplies at HST 13% (Ontario clients)
+hst_14 = 0.00
+hst_15 = 0.00
+zero_rated = 0.00
+exempt = 0.00
+other = 350.40                # bank interest
+
+[tax]
+collected = 15600.00          # line 103: the GST/HST payable account for the quarter
+input_tax_credits = 2350.75   # line 106: GST/HST paid on purchases for the business
+meals_entertainment_itcs_claimed_in_full = 130.00   # the yearly 50% add-back goes on line 104
+other_additions = 0.00
+other_deductions = 0.00
+instalments = 0.00
+rebates = 0.00
+real_property = 0.00
+self_assessed = 0.00

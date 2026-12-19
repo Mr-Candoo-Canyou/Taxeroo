@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Share of input tax credits claimed in full on meal and entertainment expenses that is added back to GST/HST net tax (line 104)"
+unit = "fraction"
+
+[[values]]
+effective = 2016-10-01
+effective_known = false
+value = 0.5
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/complete-file-instructions.html"
+quote = "once a year you have to add 50% (or 20% for long-haul truck drivers) of those credits to your net tax."
+accessed = 2026-12-19
+note = "CRA, Instructions for preparing a GST/HST return (modified 2021-04-27), line 104: for ITCs claimed at 100% on meal and entertainment expenses. RC4022 (Rev. 25): \"When the deduction for income tax purposes is limited to 50% of the cost of meals and entertainment, you can claim 50% of the GST/HST you pay on those expenses as ITCs.\" The 20% for long-haul truck drivers isn't modelled. The start date wasn't researched."
