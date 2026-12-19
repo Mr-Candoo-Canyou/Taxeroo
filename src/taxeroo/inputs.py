@@ -35,7 +35,7 @@ JURISDICTIONS = frozenset(
     {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
 )
 #: Jurisdictions Taxeroo can calculate so far (NIGHTLY.md: Nunavut first).
-SUPPORTED_JURISDICTIONS = frozenset({"BC", "MB", "NB", "NL", "NT", "NU", "ON"})
+SUPPORTED_JURISDICTIONS = frozenset({"BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "SK"})
 
 SHAREHOLDER_KINDS = frozenset({"individual", "corporation", "partnership", "trust"})
 #: Schedule 50 (T2 SCH 50 E (19)): line 200 "9 digits, 2 letters, and 4 digits. If not

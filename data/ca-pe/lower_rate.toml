@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Prince Edward Island lower rate of corporate income tax, on income eligible for the lower rate (up to the Prince Edward Island business limit)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.01
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/prince-edward-island-provincial-corporation-tax.html"
+quote = "The lower rate of Prince Edward Island income tax is 1%."
+accessed = 2026-12-19
+note = "CRA Prince Edward Island page, modified 2026-10-28. The page also says: \"If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect.\" The start date and the province's own Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."

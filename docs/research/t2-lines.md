@@ -241,7 +241,7 @@ The second jurisdiction, chosen because it has Nunavut's shape. The CRA's [North
 
 Yukon was considered too: "The lower rate of Yukon income tax is 0%" and "The higher rate of tax is 12%", with a $500,000 Yukon business limit and the tax on Schedule 5 line 245 ([CRA Yukon page][yt-cra], modified 2026-10-28). It was left out for now because its credits (manufacturing and processing profits, research and development, the business carbon price rebate) are common enough that assuming none could overstate tax.
 
-### British Columbia, Manitoba, New Brunswick, Newfoundland and Labrador (added 2026-12-19)
+### Other provinces (added 2026-12-19)
 
 The [Corporation tax rates][rates-cra] table (modified 2026-10-21) lists four provinces with the territories' shape and the federal $500,000 business limit: British Columbia "2%" and "12%", Manitoba "nil" and "12%", New Brunswick "2.5%" and "14%", and Newfoundland and Labrador "2.0%" ("Reduced from 2.5%, effective January 1, 2026") and "15%". Each CRA provincial page (all modified 2026-10-28) confirms its rates and Schedule 5 line, and lists a worksheet that isn't filed:
 
@@ -256,7 +256,7 @@ The calculation is the territories' (lower rate on the least of lines 400, 405, 
 
 Credits on the pages, none claimed by Taxeroo: British Columbia lists sixteen, including the training tax credit (apprentices), the small business venture capital credit, and a new manufacturing and processing investment tax credit announced in its 2026 budget; Manitoba sixteen, including the paid work experience tax credit and the manufacturing investment tax credit; New Brunswick three (foreign tax, research and development, small business investor); Newfoundland and Labrador eleven, including the manufacturing and processing investment tax credit. A credit that applies must be claimed in certified software.
 
-**Not yet:** Prince Edward Island ("1%", "15%", business limit "$600,000", "Increased from $500,000, effective July 1, 2025"), Nova Scotia ("1.5%", "14%", "$700,000") and Saskatchewan ("1%", "12%", "$600,000") have business limits above the federal one, so their lower rate reaches income the federal SBD doesn't cover; that needs its own rule (the lower-rate rule refuses a limit that differs from the federal one).
+**Prince Edward Island, Nova Scotia and Saskatchewan (added later on 2026-12-19)** have business limits above the federal one, so their lower rate reaches income the federal SBD doesn't cover. Each CRA page (modified 2026-10-28) says so: "The income eligible for the lower rate is determined using the $600,000 Prince Edward Island business limit. Before July 1, 2025, the limit was $500,000."; "The income eligible for the lower rate is determined using the $700,000 Nova Scotia business limit. Before April 1, 2025, the limit was $500,000."; "Income eligible for this lower rate is determined using the Saskatchewan business limit of $600,000." Rates: Prince Edward Island 1% and "15% since July 1, 2025. It was previously 16%." (Schedule 5 line 210, Schedule 322); Nova Scotia "1.5% since April 1, 2025. It was previously 2.5%." and 14% (lines 215 and 220, Schedule 346); Saskatchewan 1% and 12% (line 235, Schedule 411). For a change during the year: "If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect." Taxeroo's rule for them **(inferred)**: the lower rate applies to the least of lines 400 and 405 and the province's limit for the year (each limit for its days, then prorated by days ÷ 365 for a year shorter than 51 weeks, as line 410 is); the provinces' Acts and worksheets weren't read, so whether they reduce the limit for taxable capital or passive income is open (both are outside the profile). Credits listed include Nova Scotia's corporate tax reduction for new small businesses and Saskatchewan's manufacturing and processing profits tax reduction; none is claimed.
 
 ### Ontario (added 2026-12-18)
 
@@ -438,6 +438,9 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | mb-cra | [CRA, Manitoba – Provincial corporation tax][mb-cra] | Rates 0% and 12%, Schedule 5 line 230, credits | 2026-10-28 |
 | nb-cra | [CRA, New Brunswick – Provincial corporation tax][nb-cra] | Rates 2.5% and 14%, Schedule 5 line 225, credits | 2026-10-28 |
 | nl-cra | [CRA, Newfoundland and Labrador – Provincial corporation tax][nl-cra] | Lower rates by date, 15%, Schedule 5 lines 200 and 205, credits | 2026-10-28 |
+| pe-cra | [CRA, Prince Edward Island – Provincial corporation tax][pe-cra] | 1% and 15% (16% before July 1, 2025), limit $600,000 ($500,000 before), Schedule 5 line 210 | 2026-10-28 |
+| ns-cra | [CRA, Nova Scotia – Provincial corporation tax][ns-cra] | 1.5% (2.5% before April 1, 2025) and 14%, limit $700,000 ($500,000 before), lines 215 and 220 | 2026-10-28 |
+| sk-cra | [CRA, Saskatchewan – Provincial corporation tax][sk-cra] | 1% and 12%, limit $600,000, line 235 | 2026-10-28 |
 | rates-cra | [CRA, Corporation tax rates][rates-cra] | Provincial and territorial lower and higher rates and business limits | 2026-10-21 |
 | sch101-cch | [T2 Schedule 101 form, copy hosted by CCH (third-party)][sch101-cch] | T2 SCH 101 E (20), 1998 and later tax years; read 2026-12-18 | — |
 | sch101-page | [T2SCH101 Opening Balance Sheet Information (form page)][sch101-page] | Current edition 2020 | 2023-12-04 (page details) |
@@ -500,6 +503,9 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [mb-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/manitoba-provincial-corporation-tax.html
 [nb-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/new-brunswick-provincial-corporation-tax.html
 [nl-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/newfoundland-labrador-provincial-corporation-tax.html
+[pe-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/prince-edward-island-provincial-corporation-tax.html
+[ns-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nova-scotia-provincial-corporation-tax.html
+[sk-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/saskatchewan-provincial-corporation-tax.html
 [nu-cra]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nunavut-territorial-corporation-tax.html
 [dual]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates.html
 [dual-ex1]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates-example-1.html

@@ -182,7 +182,7 @@ Unknown keys are errors, so a typo can't silently drop an answer. Amounts are re
 
 ### What Taxeroo can prepare so far
 
-A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction other than Ontario, British Columbia, Manitoba, New Brunswick, Newfoundland and Labrador, Nunavut or the Northwest Territories, or any `[status]` answer other than the one shown in the example above (`first_return` can be either).
+A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction Taxeroo doesn't support yet (Quebec, Alberta or Yukon), or any `[status]` answer other than the one shown in the example above (`first_return` can be either).
 
 | Status answer | Question |
 |---|---|

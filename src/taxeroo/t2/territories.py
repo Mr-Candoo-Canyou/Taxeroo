@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Provincial or territorial tax at a lower and a higher rate, for a corporation whose only
 permanent establishment is in Nunavut, the Northwest Territories, British Columbia,
-Manitoba, New Brunswick or Newfoundland and Labrador. Sources: docs/research/t2-lines.md,
+Manitoba, New Brunswick, Newfoundland and Labrador, Prince Edward Island, Nova Scotia or
+Saskatchewan. Sources: docs/research/t2-lines.md,
 section 6. T2 line 760 is in ``jurisdictions``.
 
 - The whole of taxable income is deemed earned in the jurisdiction (Income Tax Regulations
@@ -18,8 +19,9 @@ These jurisdictions have the same structure and the federal $500,000 business li
 each is a :class:`Territory` (the name predates the provinces) and gets the same rules
 under its own prefix (``nu.``, ``bc.`` and so on). Yukon has the same two rates but more
 credits (manufacturing and processing, research and development, the business carbon price
-rebate), and Prince Edward Island, Nova Scotia and Saskatchewan have larger business limits,
-so they aren't included yet. Ontario has its own module.
+rebate), so it isn't included yet. Prince Edward Island, Nova Scotia and Saskatchewan have
+business limits above the federal one: their lower rate applies up to their own limit
+(``own_limit``). Ontario has its own module.
 """
 
 from __future__ import annotations
@@ -27,7 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from taxeroo.engine import Citation, Context, RuleSet
+from taxeroo.engine import Citation, Context, RuleSet, shorter_than_51_weeks
 from taxeroo.t2.sources import t4012
 
 _CRA = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/"
@@ -76,6 +78,9 @@ class Territory:
     lower: Citation  # the lower rate, as the CRA states it
     higher: Citation
     reporting: tuple[Citation, ...]  # where the tax goes on Schedule 5
+    #: The province's own business limit (its CRA page) when it differs from the federal
+    #: one; the lower rate then applies up to that limit instead of the federal SBD amount.
+    own_limit: Citation | None = None
 
 
 def _page(territory: str, page: str, date: str, quote: str) -> Citation:
@@ -129,9 +134,25 @@ NORTHWEST_TERRITORIES = Territory(
         ),
     ),
 )
+LIMIT_BY_DAYS = _cra(
+    "prince-edward-island-provincial-corporation-tax.html",
+    "CRA, Prince Edward Island – Provincial corporation tax",
+    "2026-10-28",
+    "If the rate or the business limit changes during the tax year, you have to base your "
+    "calculation on the number of days in the year that each rate or business limit is in "
+    "effect.",
+)
 
 
-def _province(code: str, name: str, page: str, line: str, lower: str, higher: str) -> Territory:
+def _province(
+    code: str,
+    name: str,
+    page: str,
+    line: str,
+    lower: str,
+    higher: str,
+    own_limit: str | None = None,
+) -> Territory:
     """A province from its CRA page (all modified 2026-10-28)."""
     title = f"CRA, {name} – Provincial corporation tax"
     return Territory(
@@ -151,6 +172,7 @@ def _province(code: str, name: str, page: str, line: str, lower: str, higher: st
                 "enter the amount of tax calculated.",
             ),
         ),
+        _cra(page, title, "2026-10-28", own_limit) if own_limit else None,
     )
 
 
@@ -177,6 +199,38 @@ NEW_BRUNSWICK = _province(
     "225",
     "The lower rate of New Brunswick corporation income tax is 2.5%.",
     "The higher rate of New Brunswick corporation income tax is 14%.",
+)
+PRINCE_EDWARD_ISLAND = _province(
+    "PE",
+    "Prince Edward Island",
+    "prince-edward-island-provincial-corporation-tax.html",
+    "210",
+    "The lower rate of Prince Edward Island income tax is 1%.",
+    "The higher rate of income tax is 15% since July 1, 2025. It was previously 16%.",
+    "The income eligible for the lower rate is determined using the $600,000 Prince Edward "
+    "Island business limit. Before July 1, 2025, the limit was $500,000.",
+)
+NOVA_SCOTIA = _province(
+    "NS",
+    "Nova Scotia",
+    "nova-scotia-provincial-corporation-tax.html",
+    "215",
+    "The lower rate of Nova Scotia income tax is 1.5% since April 1, 2025. It was previously 2.5%.",
+    "The higher rate of Nova Scotia income tax is 14%. The rate applies to taxable income "
+    "earned in Nova Scotia that does not qualify for the lower rate.",
+    "The income eligible for the lower rate is determined using the $700,000 Nova Scotia "
+    "business limit. Before April 1, 2025, the limit was $500,000.",
+)
+SASKATCHEWAN = _province(
+    "SK",
+    "Saskatchewan",
+    "saskatchewan-provincial-corporation-tax.html",
+    "235",
+    "The lower rate of Saskatchewan income tax is 1%.",
+    "The higher rate of Saskatchewan income tax is 12%. This rate applies to all income not "
+    "eligible for the lower rate.",
+    "Income eligible for this lower rate is determined using the Saskatchewan business limit "
+    "of $600,000.",
 )
 _NL_PAGE = "newfoundland-labrador-provincial-corporation-tax.html"
 _NL_TITLE = "CRA, Newfoundland and Labrador – Provincial corporation tax"
@@ -219,6 +273,9 @@ TERRITORIES = {
         MANITOBA,
         NEW_BRUNSWICK,
         NEWFOUNDLAND_AND_LABRADOR,
+        PRINCE_EDWARD_ISLAND,
+        NOVA_SCOTIA,
+        SASKATCHEWAN,
     )
 }
 
@@ -226,7 +283,9 @@ TERRITORIES = {
 def lines(territory: Territory) -> tuple[tuple[str, str], ...]:
     """The territory's lines, in worksheet order, as (rule, line label)."""
     p = territory.prefix
+    limit = ((f"{p}.business_limit", "—"),) if territory.own_limit else ()
     return (
+        *limit,
         (f"{p}.lower_rate_income", "—"),
         (f"{p}.tax_at_lower_rate", "—"),
         (f"{p}.higher_rate_income", "—"),
@@ -249,20 +308,58 @@ def _register(rules: RuleSet, t: Territory) -> None:
         if jurisdiction != t.code:
             ctx.unsupported(f"{place} tax doesn't apply: the jurisdiction is {jurisdiction}")
 
-    @rules.rule(
-        f"{p}.lower_rate_income",
-        f"Taxable income earned in {t.name} that is eligible for the federal SBD",
-        sources=[DUAL_RATES, EXAMPLE_1, t.lower],
-        basis="inferred",
-        note=f"The whole of taxable income is deemed earned in {t.name} (Regulations "
-        f"402(1)), so all of the federal SBD amount is the territory's. Checks that "
-        f"{t.name}'s business limit equals the federal one.",
-    )
-    def lower_rate_income(ctx: Context) -> Decimal:
-        require(ctx)
-        if ctx.parameter(f"{t.data}/business_limit") != ctx.parameter("ca/business_limit"):
-            ctx.unsupported(f"{place}'s business limit differs from the federal one")
-        return ctx.amount("t2.sbd_base")
+    if t.own_limit is None:
+
+        @rules.rule(
+            f"{p}.lower_rate_income",
+            f"Taxable income earned in {t.name} that is eligible for the federal SBD",
+            sources=[DUAL_RATES, EXAMPLE_1, t.lower],
+            basis="inferred",
+            note=f"The whole of taxable income is deemed earned in {t.name} (Regulations "
+            f"402(1)), so all of the federal SBD amount is the territory's. Checks that "
+            f"{t.name}'s business limit equals the federal one.",
+        )
+        def lower_rate_income(ctx: Context) -> Decimal:
+            require(ctx)
+            if ctx.parameter(f"{t.data}/business_limit") != ctx.parameter("ca/business_limit"):
+                ctx.unsupported(f"{place}'s business limit differs from the federal one")
+            return ctx.amount("t2.sbd_base")
+
+    else:
+
+        @rules.rule(
+            f"{p}.business_limit",
+            f"{place} business limit for the year",
+            sources=[t.own_limit, LIMIT_BY_DAYS],
+            basis="inferred",
+            note="Each limit for the days it was in effect, as the CRA's page says, then "
+            "prorated by days ÷ 365 for a year shorter than 51 weeks, as the federal limit "
+            "on line 410 is (inferred: the province's own Act wasn't read). Reductions for "
+            "taxable capital or passive income and sharing with associated corporations "
+            "are outside the profile (status answers).",
+        )
+        def business_limit(ctx: Context) -> Decimal:
+            require(ctx)
+            if ctx.input("status.associated_or_related") is not False:
+                ctx.unsupported("an associated corporation shares its business limit")
+            limit = ctx.prorated(f"{t.data}/business_limit", Decimal(1))
+            if shorter_than_51_weeks(ctx.tax_year):
+                return limit * Decimal(ctx.tax_year.days) / Decimal(365)
+            return limit
+
+        @rules.rule(
+            f"{p}.lower_rate_income",
+            f"Taxable income earned in {t.name} that is eligible for the lower rate",
+            sources=[t.own_limit, DUAL_RATES, t.lower],
+            basis="inferred",
+            note=f"The least of T2 lines 400 and 405 and {t.name}'s business limit: the "
+            "federal SBD amount, but with the province's larger limit in place of lines 410 "
+            f"and 428. The whole of taxable income is deemed earned in {t.name} "
+            "(Regulations 402(1)).",
+        )
+        def lower_rate_income(ctx: Context) -> Decimal:
+            require(ctx)
+            return min(ctx.amounts("t2.line_400", "t2.line_405", f"{p}.business_limit"))
 
     @rules.rule(
         f"{p}.higher_rate_income",

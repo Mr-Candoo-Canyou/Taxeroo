@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Nova Scotia business limit"
+unit = "CAD"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 500000
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nova-scotia-provincial-corporation-tax.html"
+quote = "Before April 1, 2025, the limit was $500,000."
+accessed = 2026-12-19
+note = "CRA Nova Scotia page, modified 2026-10-28. The page also says: \"If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect.\" The start date and the province's own Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."
+
+[[values]]
+effective = 2025-04-01
+value = 700000
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nova-scotia-provincial-corporation-tax.html"
+quote = "The income eligible for the lower rate is determined using the $700,000 Nova Scotia business limit."
+accessed = 2026-12-19
+note = "CRA Nova Scotia page, modified 2026-10-28. The page also says: \"If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect.\""

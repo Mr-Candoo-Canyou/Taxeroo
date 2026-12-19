@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Nova Scotia lower rate of corporate income tax, on income eligible for the lower rate (up to the Nova Scotia business limit)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.025
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nova-scotia-provincial-corporation-tax.html"
+quote = "It was previously 2.5%."
+accessed = 2026-12-19
+note = "CRA Nova Scotia page, modified 2026-10-28. The page also says: \"If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect.\" The start date and the province's own Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."
+
+[[values]]
+effective = 2025-04-01
+value = 0.015
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/nova-scotia-provincial-corporation-tax.html"
+quote = "The lower rate of Nova Scotia income tax is 1.5% since April 1, 2025."
+accessed = 2026-12-19
+note = "CRA Nova Scotia page, modified 2026-10-28. The page also says: \"If the rate or the business limit changes during the tax year, you have to base your calculation on the number of days in the year that each rate or business limit is in effect.\""

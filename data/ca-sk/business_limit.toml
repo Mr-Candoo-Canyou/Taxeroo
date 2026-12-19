@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Saskatchewan business limit"
+unit = "CAD"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 600000
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/saskatchewan-provincial-corporation-tax.html"
+quote = "Income eligible for this lower rate is determined using the Saskatchewan business limit of $600,000."
+accessed = 2026-12-19
+note = "CRA Saskatchewan page, modified 2026-10-28; the CRA's Corporation tax rates table (modified 2026-10-21) shows the same with no footnote. The start date and the province's own Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."
