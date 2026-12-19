@@ -1,23 +1,25 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Territorial tax for a corporation whose only permanent establishment is in Nunavut or
-the Northwest Territories. Sources: docs/research/t2-lines.md, section 6. T2 line 760 is in
-``jurisdictions``.
+"""Provincial or territorial tax at a lower and a higher rate, for a corporation whose only
+permanent establishment is in Nunavut, the Northwest Territories, British Columbia,
+Manitoba, New Brunswick or Newfoundland and Labrador. Sources: docs/research/t2-lines.md,
+section 6. T2 line 760 is in ``jurisdictions``.
 
-- The whole of taxable income is deemed earned in the territory (Income Tax Regulations
+- The whole of taxable income is deemed earned in the jurisdiction (Income Tax Regulations
   402(1)).
 - "The lower rate applies to the income eligible for the federal small business
   deduction." "The higher rate applies to all other income." (CRA, Dual tax rates.) The
   CRA's one-jurisdiction example uses the least of lines 400, 405, 410 and 428 as the
   amount at the lower rate.
 - Each rate is applied for the days it is in effect when it changes during the tax year.
-- With no territorial credits, Schedule 5 isn't required and the tax goes on line 760; when
-  Schedule 5 is completed, the tax is on its line for the territory (260 for Nunavut, 250
-  for the Northwest Territories).
+- With no provincial or territorial credits, Schedule 5 isn't required and the tax goes on
+  line 760; when Schedule 5 is completed, the tax is on its line for the jurisdiction.
 
-Both territories have the same structure, so each is a :class:`Territory` and gets the same
-rules under its own prefix (``nu.``, ``nt.``). Yukon has the same two rates but more
+These jurisdictions have the same structure and the federal $500,000 business limit, so
+each is a :class:`Territory` (the name predates the provinces) and gets the same rules
+under its own prefix (``nu.``, ``bc.`` and so on). Yukon has the same two rates but more
 credits (manufacturing and processing, research and development, the business carbon price
-rebate), so it isn't included yet.
+rebate), and Prince Edward Island, Nova Scotia and Saskatchewan have larger business limits,
+so they aren't included yet. Ontario has its own module.
 """
 
 from __future__ import annotations
@@ -127,7 +129,98 @@ NORTHWEST_TERRITORIES = Territory(
         ),
     ),
 )
-TERRITORIES = {t.code: t for t in (NUNAVUT, NORTHWEST_TERRITORIES)}
+
+
+def _province(code: str, name: str, page: str, line: str, lower: str, higher: str) -> Territory:
+    """A province from its CRA page (all modified 2026-10-28)."""
+    title = f"CRA, {name} – Provincial corporation tax"
+    return Territory(
+        code,
+        name,
+        code.lower(),
+        f"ca-{code.lower()}",
+        line,
+        _cra(page, title, "2026-10-28", lower),
+        _cra(page, title, "2026-10-28", higher),
+        (
+            _cra(
+                page,
+                title,
+                "2026-10-28",
+                f"On line {line} of Schedule 5, Tax Calculation Supplementary – Corporations, "
+                "enter the amount of tax calculated.",
+            ),
+        ),
+    )
+
+
+BRITISH_COLUMBIA = _province(
+    "BC",
+    "British Columbia",
+    "british-columbia-provincial-corporation-tax.html",
+    "240",
+    "The lower rate of British Columbia income tax is 2%.",
+    "The higher rate of British Columbia income tax is 12%.",
+)
+MANITOBA = _province(
+    "MB",
+    "Manitoba",
+    "manitoba-provincial-corporation-tax.html",
+    "230",
+    "The lower rate of Manitoba income tax is 0%.",
+    "The higher rate of Manitoba income tax is 12%.",
+)
+NEW_BRUNSWICK = _province(
+    "NB",
+    "New Brunswick",
+    "new-brunswick-provincial-corporation-tax.html",
+    "225",
+    "The lower rate of New Brunswick corporation income tax is 2.5%.",
+    "The higher rate of New Brunswick corporation income tax is 14%.",
+)
+_NL_PAGE = "newfoundland-labrador-provincial-corporation-tax.html"
+_NL_TITLE = "CRA, Newfoundland and Labrador – Provincial corporation tax"
+NEWFOUNDLAND_AND_LABRADOR = Territory(
+    "NL",
+    "Newfoundland and Labrador",
+    "nl",
+    "ca-nl",
+    "200",
+    _cra(
+        _NL_PAGE,
+        _NL_TITLE,
+        "2026-10-28",
+        "This lower rate applies to taxable income earned in Newfoundland and Labrador that "
+        "qualifies for the federal small business deduction.",
+    ),
+    _cra(
+        _NL_PAGE,
+        _NL_TITLE,
+        "2026-10-28",
+        "This higher rate applies to taxable income earned in Newfoundland and Labrador that "
+        "does not qualify for the federal small business deduction.",
+    ),
+    (
+        _cra(
+            _NL_PAGE,
+            _NL_TITLE,
+            "2026-10-28",
+            "On line 200 and/or 205 of Schedule 5, Tax Calculation Supplementary – "
+            "Corporations, enter the amount of tax calculated.",
+        ),
+    ),
+)
+TERRITORIES = {
+    t.code: t
+    for t in (
+        NUNAVUT,
+        NORTHWEST_TERRITORIES,
+        BRITISH_COLUMBIA,
+        MANITOBA,
+        NEW_BRUNSWICK,
+        NEWFOUNDLAND_AND_LABRADOR,
+    )
+}
 
 
 def lines(territory: Territory) -> tuple[tuple[str, str], ...]:

@@ -51,12 +51,14 @@ def register(rules: RuleSet) -> None:
             SCHEDULE5_LINE_255,
         ],
         note="The tax of the one province or territory where the corporation has a permanent "
-        "establishment. Nunavut and the Northwest Territories have no credits in the MVP "
-        "profile, so Schedule 5 isn't required and the tax goes on line 760 directly (T4012 "
-        'chapter 8: "If your provincial or territorial jurisdiction is not Quebec or Alberta, '
-        'and you do not need to complete Schedule 5,"). An Ontario corporation claiming the '
-        "Ontario small business deduction completes Part 2 of Schedule 5, whose line 290 "
-        "goes to line 255 and, when positive, to line 760.",
+        "establishment. No provincial or territorial credits are claimed, so outside Ontario "
+        "Schedule 5 isn't required and the tax goes on line 760 directly (T4012 chapter 8: "
+        '"If your provincial or territorial jurisdiction is not Quebec or Alberta, and you do '
+        'not need to complete Schedule 5,"). An Ontario corporation claiming the Ontario '
+        "small business deduction completes Part 2 of Schedule 5, whose line 290 goes to line "
+        "255 and, when positive, to line 760. A corporation that qualifies for a provincial "
+        "credit (British Columbia's training tax credit or Manitoba's paid work experience "
+        "tax credit, say) must claim it in certified software; Taxeroo doesn't.",
     )
     def line_760(ctx: Context) -> Decimal:
         jurisdiction = ctx.input("corporation.jurisdiction")

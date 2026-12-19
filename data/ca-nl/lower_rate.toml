@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Newfoundland and Labrador lower rate of corporate income tax, on income eligible for the federal small business deduction"
+unit = "fraction"
+
+[[values]]
+effective = 2024-01-01
+value = 0.025
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/newfoundland-labrador-provincial-corporation-tax.html"
+quote = "2.5%, effective January 1, 2024"
+accessed = 2026-12-19
+note = "CRA Newfoundland and Labrador page, modified 2026-10-28, which lists the lower rate as \"2.5%, effective January 1, 2024\", 2% from January 1, 2026, \"1.5% effective January 1, 2027\" and \"1% effective January 1, 2028\", and says \"If the rate changes during the tax year, you have to base your calculation on the number of days in the year that each rate is in effect.\" The province's own Act wasn't read. See docs/research/t2-lines.md, section 6."
+
+[[values]]
+effective = 2026-01-01
+value = 0.02
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-tax-rates.html"
+quote = "Reduced from 2.5%, effective January 1, 2026"
+accessed = 2026-12-19
+note = "CRA Corporation tax rates table, modified 2026-10-21, footnote 1 to the 2.0% lower rate. CRA Newfoundland and Labrador page, modified 2026-10-28, which lists the lower rate as \"2.5%, effective January 1, 2024\", 2% from January 1, 2026, \"1.5% effective January 1, 2027\" and \"1% effective January 1, 2028\", and says \"If the rate changes during the tax year, you have to base your calculation on the number of days in the year that each rate is in effect.\" The province's own Act wasn't read. See docs/research/t2-lines.md, section 6."
+
+[[values]]
+effective = 2027-01-01
+value = 0.015
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/newfoundland-labrador-provincial-corporation-tax.html"
+quote = "1.5% effective January 1, 2027"
+accessed = 2026-12-19
+note = "Scheduled; CRA Newfoundland and Labrador page, modified 2026-10-28, which lists the lower rate as \"2.5%, effective January 1, 2024\", 2% from January 1, 2026, \"1.5% effective January 1, 2027\" and \"1% effective January 1, 2028\", and says \"If the rate changes during the tax year, you have to base your calculation on the number of days in the year that each rate is in effect.\" The province's own Act wasn't read. See docs/research/t2-lines.md, section 6."
+
+[[values]]
+effective = 2028-01-01
+value = 0.01
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/newfoundland-labrador-provincial-corporation-tax.html"
+quote = "1% effective January 1, 2028"
+accessed = 2026-12-19
+note = "Scheduled; CRA Newfoundland and Labrador page, modified 2026-10-28, which lists the lower rate as \"2.5%, effective January 1, 2024\", 2% from January 1, 2026, \"1.5% effective January 1, 2027\" and \"1% effective January 1, 2028\", and says \"If the rate changes during the tax year, you have to base your calculation on the number of days in the year that each rate is in effect.\" The province's own Act wasn't read. See docs/research/t2-lines.md, section 6."

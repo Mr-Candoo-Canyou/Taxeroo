@@ -89,11 +89,11 @@ Follow [`data/README.md`](../data/README.md): one TOML file per parameter in its
 
 ## Adding a province or territory
 
-Nunavut and the Northwest Territories (`t2/territories.py`, `data/ca-nu/`, `data/ca-nt/`) are the model. A jurisdiction with the same shape (a lower rate on the federal SBD amount, a higher rate on the rest, the federal business limit, and no credits the profile needs) is one more `Territory` entry:
+Nunavut and the Northwest Territories (`t2/territories.py`, `data/ca-nu/`, `data/ca-nt/`) are the model; British Columbia, Manitoba, New Brunswick and Newfoundland and Labrador were added the same way, each with a `_province()` entry built from its CRA page. A jurisdiction with the same shape (a lower rate on the federal SBD amount, a higher rate on the rest, the federal business limit, and no credits the profile needs) is one more `Territory` entry:
 
 1. Research the jurisdiction's rates, business limit, their dates and any credits, citing the CRA's page for it and the jurisdiction's own legislation. Note whether its business limit differs from the federal one, and which Schedule 5 line its tax goes on.
 2. Add `data/ca-xx/lower_rate.toml`, `higher_rate.toml` and `business_limit.toml`.
-3. Add a `Territory` to `TERRITORIES` in `t2/territories.py` (its rules get the prefix you give it), and add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`. A province with its own small business rules, surtaxes or common credits needs its own module.
+3. Add a `Territory` to `TERRITORIES` in `t2/territories.py` (its rules get the prefix you give it; `jurisdictions.py` picks it up), and add the code to `SUPPORTED_JURISDICTIONS` in `inputs.py`. A jurisdiction whose business limit differs from the federal one (Prince Edward Island, Nova Scotia and Saskatchewan) is refused by the lower-rate rule and needs a rule of its own. A province with its own small business rules, surtaxes or common credits needs its own module.
 4. Test with the CRA's [Dual tax rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/dual-tax-rates.html) examples and combined federal-plus-provincial rates.
 
 A province with its own calculation gets its own module. **Ontario** (`t2/ontario.py`, `data/ca-on/`, research in [`docs/research/ontario.md`](./research/ontario.md)) is the model: its rules follow Schedule 500 amount by amount (`on.taxable_income` is 1A, `on.small_business_deduction` is 2O and Schedule 5 line 402, `on.tax` is Schedule 5 line 290), its rates are dated parameters prorated by days, and the module exports `LINES` for the worksheet. To add such a module:

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "New Brunswick higher rate of corporate income tax, on all other taxable income earned in New Brunswick"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.14
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/new-brunswick-provincial-corporation-tax.html"
+quote = "The higher rate of New Brunswick corporation income tax is 14%."
+accessed = 2026-12-19
+note = "CRA New Brunswick page, modified 2026-10-28; the CRA's Corporation tax rates table (modified 2026-10-21) shows the same with no footnote of a change. The start date and the province's own Act weren't researched, so this is only the earliest date confirmed. See docs/research/t2-lines.md, section 6."
