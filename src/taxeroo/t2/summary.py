@@ -2,8 +2,8 @@
 """Summary of tax and credits (T2 page 9): lines 770, 840 and 890, and the refund or balance
 owing. Sources: docs/research/t2-lines.md, section 7.
 
-In the MVP profile the only taxes are Part I (line 700) and territorial tax (line 760), and
-the only credit is instalments paid (line 840).
+The only taxes are Part I (line 700) and provincial or territorial tax (line 760), and the
+only credits are the dividend refund (line 784) and instalments paid (line 840).
 """
 
 from __future__ import annotations
@@ -48,10 +48,11 @@ def register(rules: RuleSet) -> None:
         "Total credits",
         sources=[t4012(8, "Refund or balance owing", "your total credits (line 890)")],
         basis="inferred",
-        note="The credits on lines 780 to 840 added up; only line 840 arises in the MVP profile.",
+        note="The credits on lines 780 to 840 added up; only the dividend refund (784) and "
+        "instalments (840) are supported.",
     )
     def line_890(ctx: Context) -> Decimal:
-        return ctx.amount("t2.line_840")
+        return sum(ctx.amounts("t2.line_784", "t2.line_840"), Decimal(0))
 
     @rules.rule(
         "t2.balance",

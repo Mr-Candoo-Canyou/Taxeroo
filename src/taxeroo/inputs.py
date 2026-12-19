@@ -258,6 +258,19 @@ class Schedule7:
 
 
 @dataclass(frozen=True)
+class Schedule3:
+    """Taxable dividends paid (Schedule 3, Part 3) and last year's refundable dividend tax on
+    hand (T2 page 7), for the dividend refund."""
+
+    taxable_dividends_paid: Decimal  # line 460: those that qualify for a dividend refund
+    eligible_dividends_paid: Decimal  # line 465: eligible dividends included in line 460
+    erdtoh_end_of_previous_year: Decimal  # T2 line 520 (last year's line 530)
+    nerdtoh_end_of_previous_year: Decimal  # T2 line 535 (last year's line 545)
+    erdtoh_refund_previous_year: Decimal  # T2 line 570
+    nerdtoh_refund_previous_year: Decimal  # T2 line 575
+
+
+@dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
     tax_year: TaxYear
@@ -270,6 +283,7 @@ class ReturnFile:
     schedule4: Schedule4 | None = None  # None: not answered yet
     schedule2: Schedule2 | None = None  # None: not answered yet
     schedule7: Schedule7 | None = None  # None: not answered yet
+    schedule3: Schedule3 | None = None  # None: not answered yet
 
 
 @dataclass(frozen=True)
@@ -378,6 +392,7 @@ def read_return(path: Path) -> ReturnFile:
             "schedule4",
             "schedule2",
             "schedule7",
+            "schedule3",
         },
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
@@ -519,6 +534,9 @@ def read_return(path: Path) -> ReturnFile:
         schedule7 = Schedule7(p.money("schedule7.related_expenses", t.get("related_expenses")))
         if schedule7.related_expenses < 0:
             p.add("schedule7.related_expenses must not be negative")
+    schedule3 = None
+    if "schedule3" in raw:
+        schedule3 = _schedule3(p, p.table("[schedule3]", raw["schedule3"]))
     if status.first_return:
         _first_return_checks(p, schedule2, schedule4, schedule8)
 
@@ -536,6 +554,7 @@ def read_return(path: Path) -> ReturnFile:
         schedule4,
         schedule2,
         schedule7,
+        schedule3,
     )
 
 
@@ -608,6 +627,27 @@ def _by_year(
         balance = p.money(f"{at}.balance", row.get("balance"), positive=True)
         rows.append((year_end or dt.date.min, balance))
     return sorted(rows)
+
+
+_SCHEDULE3_KEYS = (
+    "taxable_dividends_paid",
+    "eligible_dividends_paid",
+    "erdtoh_end_of_previous_year",
+    "nerdtoh_end_of_previous_year",
+    "erdtoh_refund_previous_year",
+    "nerdtoh_refund_previous_year",
+)
+
+
+def _schedule3(p: _Problems, t: dict[str, Any]) -> Schedule3:
+    p.keys("[schedule3]", t, set(_SCHEDULE3_KEYS), set())
+    amounts = [p.money(f"schedule3.{k}", t.get(k)) for k in _SCHEDULE3_KEYS]
+    for key, amount in zip(_SCHEDULE3_KEYS, amounts, strict=True):
+        if amount < 0 and key != "nerdtoh_end_of_previous_year":
+            p.add(f"schedule3.{key} must not be negative")
+    if amounts[1] > amounts[0]:
+        p.add("schedule3.eligible_dividends_paid can't be more than taxable_dividends_paid")
+    return Schedule3(*amounts)
 
 
 def _schedule2(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedule2:

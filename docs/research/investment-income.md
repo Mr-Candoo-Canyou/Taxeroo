@@ -1,6 +1,6 @@
 # Investment income of a CCPC: first slice, Canadian interest
 
-Research note, written 2026-12-18 (end-of-week session). Investment income is the next post-MVP item in `NIGHTLY.md` (Later: "then investment income (Schedules 3 and 6, Part 1 of Schedule 7 and the refundable taxes)"). Today any interest, dividend, rental or capital gain in the GIFI makes line 400 unsupported (`src/taxeroo/t2/schedule7.py`), and bank interest is common even for a small service company. *(The first slice was built the same night: `src/taxeroo/t2/schedule7.py` and `part1.py`.)* This note covers the whole structure and settles what the **first slice** needs: a CCPC whose only income other than active business income is **interest from Canadian sources**.
+Research note, written 2026-12-18 (end-of-week session). Investment income is the next post-MVP item in `NIGHTLY.md` (Later: "then investment income (Schedules 3 and 6, Part 1 of Schedule 7 and the refundable taxes)"). Today any interest, dividend, rental or capital gain in the GIFI makes line 400 unsupported (`src/taxeroo/t2/schedule7.py`), and bank interest is common even for a small service company. *(Both slices were built the same night: Canadian interest in `src/taxeroo/t2/schedule7.py` and `part1.py`, and RDTOH with the dividend refund in `rdtoh.py`, with Schedule 3 Part 3 from a third-party copy of T2 SCH 3 E (21).)* This note covers the whole structure and settles what the **first slice** needs: a CCPC whose only income other than active business income is **interest from Canadian sources**.
 
 **How to read this note.** Statements are marked as in [`t2-lines.md`](./t2-lines.md): **(text)** read word for word, **(restated)** where the fetch tool limited quotes from a page it hadn't pre-approved, so the wording is close but not exact, **(inferred)** my reasoning. The forms were read from copies hosted by a tax publisher (CCH), as for Schedules 1, 2, 4 and 7 before: the **T2 return, T2 E (22)**, "(2021 and later tax years)", and **Schedule 7, T2 SCH 7 E (21)**, "(2019 and later tax years)". The CRA lists 2026 editions of both, so their line numbers are to be re-checked (open items). This is research for building software, not tax advice.
 
@@ -67,6 +67,8 @@ From the [T2 copy][t2-cch], page 7 (restated):
 - **ERDTOH, line 530** = A (line 520, last year's line 530) + F (line 525) + Q (Part IV tax allocated to ERDTOH) − G (line 570, "ERDTOH dividend refund for the previous tax year"), not below 0.
 - **Dividend refund (line 784)**: AA = 38 1/3% of eligible dividends paid (Schedule 3, amount 3A); CC = the lesser of AA and line 530; DD = 38 1/3% of non-eligible taxable dividends paid (amount 3B); FF = the lesser of DD and line 545; II = the lesser of DD − EE and BB − CC (each not below 0); **JJ = CC + FF + II**, "Enter amount JJ on line 784 on page 9." The guide: "You have to complete parts 3 and 4 (if they apply) of Schedule 3 to claim a dividend refund" ([T4012 ch. 6][t4012-ch6]).
 
+Schedule 3, Part 3 ([copy hosted by CCH, third-party][sch3-cch], T2 SCH 3 E (21); the CRA's [form page][sch3-page], modified 2026-11-17, lists a 2026 edition): line 460 "Total taxable dividends paid in the tax year that qualify for a dividend refund (total of column O plus line 450)", line 465 "Total eligible dividends paid in the tax year (total of column P plus line 455)", line 470 "Total non-eligible taxable dividends paid in the tax year (line 460 minus line 465)", amount 3A "Line 465 multiplied by 38 1/3%" and 3B "Line 470 multiplied by 38 1/3%" (restated); Part 4 lists the dividends that don't qualify (lines 510 to 540: capital dividends, capital gains dividends, shares described in subsection 129(1.2), a bankrupt controlling corporation).
+
 So the second slice needs, as inputs, last year's lines 530 and 545 and dividend refunds (570, 575), and this year's taxable dividends paid split into eligible and non-eligible (Schedule 3, Part 3). It changes the balance owing (line 784 is a credit on page 9). **Until it is built, Taxeroo doesn't calculate line 784**; a corporation with RDTOH that paid taxable dividends must claim the refund in certified software. This was already true of the MVP profile, which could carry RDTOH from earlier years; the worksheet should say so whenever the books show dividends declared (GIFI 3700).
 
 ## 6. Which GIFI items are Canadian interest
@@ -105,6 +107,8 @@ Read on 2026-12-18, from cached copies the fetch tool took on 2026-12-18.
 | t2-cch | [T2 return, copy hosted by CCH (third-party)][t2-cch] | T2 E (22), code 2102, 2021 and later tax years; pages 4 to 8 read | — |
 | sch7-cch | [T2 Schedule 7, copy hosted by CCH (third-party)][sch7-cch] | T2 SCH 7 E (21), code 1902, 2019 and later tax years; read in full | — |
 | sch7-page | [T2SCH7 (form page)][sch7-page] | Current edition 2026; PDF not read | 2026-11-06 |
+| sch3-cch | [T2 Schedule 3, copy hosted by CCH (third-party)][sch3-cch] | T2 SCH 3 E (21), code 1903, 2019 and later tax years; read in full | — |
+| sch3-page | [T2SCH3 (form page)][sch3-page] | Current edition 2026 (`t2sch3-26e.pdf`); PDF not read | 2026-11-17 |
 | cloudtax | [CloudTax, T2 Schedule 7 explained (third-party)][cloudtax] | Product help: "Investment income reported on Schedule 125 flows directly into Schedule 7." | — |
 | gifi | `data/gifi/rc4088-rev23-items.csv` | RC4088 Rev. 23, Appendix A | 2023-08-24 |
 
@@ -113,4 +117,6 @@ Read on 2026-12-18, from cached copies the fetch tool took on 2026-12-18.
 [t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
 [sch7-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch7_en.pdf
 [sch7-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch7.html
+[sch3-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch3_en.pdf
+[sch3-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch3.html
 [cloudtax]: https://help.cloudtax.ca/en/articles/13611241-t2-schedule-7-explained-how-aggregate-investment-income-is-calculated-in-cloudtax

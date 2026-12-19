@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Dividend refund rate on taxable dividends paid (T2 page 7, amounts AA and DD; Schedule 3, amounts 3A and 3B), 38 1/3%"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.3833333333333333333333333333
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-6-pages-6-7-t2-return.html"
+quote = "38 1/3% of the total of all eligible dividends you paid in the year"
+accessed = 2026-12-18
+note = "T4012 (2025 guide, modified 2026-05-28), chapter 6, Dividend refund; the same rate applies to non-eligible dividends (\"38 1/3% of the total of all non-eligible dividends you paid in the year\"). Schedule 3 (T2 SCH 3 E (21), copy hosted by CCH): amount 3A is line 465 and amount 3B line 470, each multiplied by 38 1/3%. Income Tax Act s. 129(1) (not read). 38 1/3% is 115/300, stored to 28 significant digits. The start date wasn't researched."

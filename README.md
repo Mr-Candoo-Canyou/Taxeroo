@@ -2,7 +2,7 @@
 
 Open-source corporate tax preparation software to help small Canadian corporations and non-profit organizations prepare their federal tax returns. Every calculation is traceable to its CRA source.
 
-**Status:** early development. Taxeroo can prepare a review worksheet for one kind of return: a T2 for a small Nunavut, Northwest Territories or Ontario CCPC with active business income and interest from Canadian sources, CCA Classes 8 and 10, non-capital losses carried forward or back, charitable donations, and a first return after incorporation. The figures still need to be checked against certified software. Nothing here is ready to use for a real return yet.
+**Status:** early development. Taxeroo can prepare a review worksheet for one kind of return: a T2 for a small Nunavut, Northwest Territories or Ontario CCPC with active business income and interest from Canadian sources (with the refundable tax and the dividend refund), CCA Classes 8 and 10, non-capital losses carried forward or back, charitable donations, and a first return after incorporation. The figures still need to be checked against certified software. Nothing here is ready to use for a real return yet.
 
 ## Principles
 

@@ -23,7 +23,7 @@ from taxeroo.inputs import (
     read_trial_balance,
     scope_problems,
 )
-from taxeroo.t2 import jurisdictions, schedule2, schedule8, schedule50
+from taxeroo.t2 import jurisdictions, rdtoh, schedule2, schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
@@ -58,6 +58,7 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     # The province's or territory's own lines go here (jurisdictions.lines).
     ("t2.line_760", "760"),
     ("t2.line_770", "770"),
+    ("t2.line_784", "784"),
     ("t2.line_840", "840"),
     ("t2.line_890", "890"),
     ("t2.balance", "—"),
@@ -200,7 +201,7 @@ def prepare(
         and isinstance(back, Decimal)
     ):
         years = by_year_of_origin(ret.schedule4, ret.tax_year, applied, current, back)
-    t2 = lines(_t2_lines(ret.corporation.jurisdiction))
+    t2 = lines(_t2_lines(ret.corporation.jurisdiction, with_rdtoh=ret.schedule3 is not None))
     every = (*sch8, *sch1, *sch2, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})
     if ret.status.first_return and opening is None:
@@ -227,42 +228,33 @@ def prepare(
         filing_due=dates.filing_due(end),
         balance_due=dates.balance_due(end),
         balance_due_three_months=dates.balance_due(end, three_months=True),
-        notices=_notices(engine.evaluate("t2.line_450"), statements),
+        notices=_notices(engine.evaluate("t2.line_450"), ret),
     )
 
 
-#: GIFI 3700 "Dividends declared" and 3701 "Cash dividends" (RC4088, Appendix A).
-DIVIDENDS_DECLARED = ("3700", "3701")
-
-
-def _notices(line_450: Value, statements: gifi_statements.GifiStatements) -> tuple[str, ...]:
-    """What the worksheet must tell the user about the refundable dividend tax on hand and the
-    dividend refund, which Taxeroo doesn't calculate yet (docs/research/investment-income.md,
-    section 5)."""
+def _notices(line_450: Value, ret: ReturnFile) -> tuple[str, ...]:
+    """What the worksheet must tell the user that no line shows (docs/research/
+    investment-income.md, section 5)."""
     notices = []
-    if isinstance(line_450, Decimal) and line_450 > 0:
+    if isinstance(line_450, Decimal) and line_450 > 0 and ret.schedule3 is None:
         notices.append(
             f"Line 450, the refundable portion of Part I tax ({line_450:,.2f}), adds to the "
             "non-eligible refundable dividend tax on hand (NERDTOH, line 545), which is "
-            "refunded at 38 1/3% of taxable dividends paid. Taxeroo doesn't keep RDTOH "
-            "balances or calculate the dividend refund (line 784) yet: keep this figure for "
-            "next year, and if the corporation paid taxable dividends this year, claim the "
-            "refund in certified software (Schedule 3, Part 3)."
-        )
-    if any(statements.amounts.get(code, 0) for code in DIVIDENDS_DECLARED):
-        notices.append(
-            "The books show dividends declared (GIFI 3700 or 3701). Taxeroo doesn't prepare "
-            "Schedule 3 or the dividend refund (line 784) yet. If the corporation has a "
-            "refundable dividend tax on hand balance (lines 530 and 545) from this year or "
-            "earlier years, the refund must be claimed in certified software."
+            "refunded at 38 1/3% of taxable dividends paid. Answer [schedule3] with last "
+            "year's balances to have line 545 calculated for next year."
         )
     return tuple(notices)
 
 
-def _t2_lines(jurisdiction: str) -> tuple[tuple[str, str], ...]:
-    """T2_LINES with the province's or territory's own lines before line 760."""
+def _t2_lines(jurisdiction: str, *, with_rdtoh: bool) -> tuple[tuple[str, str], ...]:
+    """T2_LINES with the province's or territory's own lines before line 760, and the
+    refundable dividend tax on hand before line 784 when the return answers [schedule3]."""
     at = T2_LINES.index(("t2.line_760", "760"))
-    return T2_LINES[:at] + jurisdictions.lines(jurisdiction) + T2_LINES[at:]
+    spec = T2_LINES[:at] + jurisdictions.lines(jurisdiction) + T2_LINES[at:]
+    if with_rdtoh:
+        at = spec.index(("t2.line_784", "784"))
+        spec = spec[:at] + rdtoh.LINES + spec[at:]
+    return spec
 
 
 OPENING_BALANCES = "opening-balances.csv (Schedule 101, the opening balance sheet)"

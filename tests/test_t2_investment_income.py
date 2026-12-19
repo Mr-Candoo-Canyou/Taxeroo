@@ -238,11 +238,11 @@ def test_interest_without_the_answer_is_missing_input(tmp_path: Path) -> None:
     assert "schedule7.related_expenses" in prepared.missing_inputs
 
 
-def test_dividends_declared_bring_a_notice(tmp_path: Path) -> None:
+def test_dividends_declared_need_the_schedule3_answer(tmp_path: Path) -> None:
+    """With dividends declared in the books, the dividend refund needs [schedule3]."""
     folder = _example_with_interest(tmp_path, dividends=True)
     prepared = prepare(folder / "return.toml", folder / "trial-balance.csv")
-    assert any("dividends declared" in n for n in prepared.notices)
-    assert len(prepared.notices) == 2
+    assert "schedule3" in prepared.missing_inputs
 
 
 def test_the_examples_have_no_notices() -> None:

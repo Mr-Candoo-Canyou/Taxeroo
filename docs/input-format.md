@@ -155,8 +155,28 @@ related_expenses = 0.00         # expenses in the books that relate to the inter
 - The interest is income from property, not business income. Schedule 7, Part 1 makes it aggregate investment income (line 092, T2 line 440), and Part 6 takes it out of the income eligible for the small business deduction (amount W, "Net property income"). It is taxed at the full rates, plus the refundable tax on a CCPC's investment income: "An additional refundable tax of 10 2/3% (ten and two thirds percent) is levied on the investment income" (line 604; [T4012, ch. 7][t4012-ch7]). Line 450 shows the refundable portion of Part I tax. Research: [`docs/research/investment-income.md`](./research/investment-income.md).
 - `related_expenses` is what the books deducted to earn the interest, such as interest paid on money borrowed to invest, since Schedule 7 uses income from property "net of related expenses". Usually 0.00. Expenses larger than the interest (a loss from property) aren't supported yet.
 - Interest that pertains to the business itself, such as interest charged on overdue customer accounts, can be business income rather than income from property; classify it with business revenue, not 8092 to 8094.
-- Not supported yet: GIFI 8090 (investment revenue, which may hold dividends; classify interest under 8092 to 8094), foreign interest (8091), dividends (8095 to 8103), rents, capital gains, and the refundable dividend tax on hand with the dividend refund (line 784). When line 450 is more than zero, or the books show dividends declared (GIFI 3700 or 3701), the worksheet says so: a refund must then be claimed in certified software.
+- Not supported yet: GIFI 8090 (investment revenue, which may hold dividends; classify interest under 8092 to 8094), foreign interest (8091), dividends received (8095 to 8103), rents and capital gains. Line 450 adds to the non-eligible refundable dividend tax on hand; answer `[schedule3]` (below) to have the balance and any dividend refund calculated.
 - Schedule 7's line 745 (adjusted aggregate investment income) is on the worksheet: next year's return needs it for `investment_income_over_50000_last_year`.
+
+### `[schedule3]`: taxable dividends paid and the dividend refund
+
+Needed when the books show dividends declared (GIFI 3700 or 3701); without it, line 784 and the balance owing are missing input. Optional otherwise, but worth answering when line 450 (the refundable portion of Part I tax) is more than zero, so that the year-end balance is calculated for next year.
+
+```toml
+[schedule3]
+taxable_dividends_paid = 5000.00        # Schedule 3, line 460
+eligible_dividends_paid = 0.00          # Schedule 3, line 465 (included in line 460)
+erdtoh_end_of_previous_year = 0.00      # T2 line 520: line 530 of last year's return
+nerdtoh_end_of_previous_year = 0.00     # T2 line 535: line 545 of last year's return
+erdtoh_refund_previous_year = 0.00      # T2 line 570
+nerdtoh_refund_previous_year = 0.00     # T2 line 575
+```
+
+- `taxable_dividends_paid` is Schedule 3's line 460, "Total taxable dividends paid in the tax year that qualify for a dividend refund": leave out dividends paid out of the capital dividend account, capital gains dividends and dividends on shares described in subsection 129(1.2) (Schedule 3, Part 4). It is dividends *paid* in the year, which can differ from the dividends declared in the books.
+- The four balances come from last year's T2, page 7: lines 530 and 545 (the eligible and non-eligible refundable dividend tax on hand at the end of last year), and last year's dividend refund taken from each (amounts CC plus II, and FF). A corporation that has never had investment income or received dividends has none: enter 0.00.
+- Taxeroo then works out lines 530 and 545 for this year (last year's balance, less last year's refund, plus line 450 for NERDTOH) and the dividend refund on line 784: 38 1/3% of the dividends paid, limited to the balances, in the T2's order (amounts CC, FF and II). Line 784 is a credit on page 9, so it reduces the balance owing. "You have to complete parts 3 and 4 (if they apply) of Schedule 3 to claim a dividend refund" ([T4012, ch. 6][t4012-ch6]).
+- `eligible_dividends_paid` must be 0.00 for now: an eligible dividend designation depends on the general rate income pool (Schedule 53), and an excessive one brings Part III.1 tax, neither of which Taxeroo calculates. Part IV tax on dividends received and balances transferred on an amalgamation or wind-up (lines 525 and 540) aren't supported either.
+- Schedule 3 lists dividends paid to connected corporations separately (columns L to P); the worksheet shows only the totals.
 
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 
@@ -217,3 +237,4 @@ account_number,account_name,gifi_code,balance
 [rc4088]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html
 [sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html
 [t4012-ch7]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-7-page-8-t2-return.html
+[t4012-ch6]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-6-pages-6-7-t2-return.html
