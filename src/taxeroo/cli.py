@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Command line: ``taxeroo prepare RETURN_DIR [--out DIR] [--set KEY=VALUE ...]``.
+"""Command line: ``taxeroo prepare RETURN_DIR [--out DIR] [--set KEY=VALUE ...]``, and
+``taxeroo gnucash-template [--out FILE]``, which writes a GnuCash account hierarchy template
+of the GIFI items (``taxeroo.gnucash``).
 
 ``RETURN_DIR`` holds ``return.toml`` and ``trial-balance.csv`` (docs/input-format.md). The
 worksheet (``worksheet.html``) and the results (``results.json``) are written to ``--out``,
@@ -15,6 +17,7 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from taxeroo import gnucash
 from taxeroo.gifi_statements import UnsupportedItems
 from taxeroo.inputs import InputError
 from taxeroo.prepare import prepare
@@ -43,7 +46,14 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("return_dir", type=Path)
     run.add_argument("--out", type=Path)
     run.add_argument("--set", dest="facts", type=_fact, action="append", default=[])
+    xea = sub.add_parser("gnucash-template", help="write a GnuCash chart of accounts of GIFI items")
+    xea.add_argument("--out", type=Path, default=Path("acctchrt_gifi.gnucash-xea"))
     args = parser.parse_args(argv)
+
+    if args.command == "gnucash-template":
+        args.out.write_text(gnucash.template(), encoding="utf-8")
+        print(f"Wrote {args.out}")
+        return 0
 
     folder: Path = args.return_dir
     try:

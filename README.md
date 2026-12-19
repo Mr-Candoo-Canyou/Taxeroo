@@ -29,6 +29,8 @@ taxeroo prepare examples/nunavut-services
 
 The input files are described in [docs/input-format.md](./docs/input-format.md).
 
+For bookkeeping in GnuCash, [`gnucash/`](./gnucash/README.md) has a chart of accounts with one account per GIFI item, each coded with its GIFI number (`taxeroo gnucash-template` regenerates it).
+
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the ground rules and [docs/developer-guide.md](./docs/developer-guide.md) for how to add rules, tax years and jurisdictions. Outside contributions can't be merged yet: the contributor licence agreement there is a draft.
 
 ### Dependencies
