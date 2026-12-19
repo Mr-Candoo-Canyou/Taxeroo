@@ -147,13 +147,13 @@ Unknown keys are errors, so a typo can't silently drop an answer. Amounts are re
 
 ### What Taxeroo can prepare so far
 
-A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction other than Nunavut, or any `[status]` answer other than the one shown in the example above.
+A valid return can still be outside the MVP profile ([`MVP.md`, section 1](./MVP.md#1-the-mvp-profile)). `scope_problems()` lists the reasons: a jurisdiction other than Nunavut, or any `[status]` answer other than the one shown in the example above (`first_return` can be either).
 
 | Status answer | Question |
 |---|---|
 | `ccpc_throughout_year` | Was the corporation a Canadian-controlled private corporation throughout the tax year? |
 | `associated_or_related` | Is it related to or associated with any other corporation? |
-| `first_return` | Is this its first return? (The first return needs Schedule 101.) |
+| `first_return` | Is this its first return after incorporation? Then add `opening-balances.csv` (Schedule 101; see below). |
 | `personal_services_business` | Does it carry on a personal services business? |
 | `taxable_capital_over_10_million` | Was its total taxable capital employed in Canada more than $10 million for the previous tax year? The T2 uses "total taxable capital employed in Canada for the prior year" for line 415 when the corporation was not associated in either year ([T2 form copy, line 415][t2-cch]). |
 | `investment_income_over_50000_last_year` | Was its adjusted aggregate investment income more than $50,000 for the tax years that ended in the preceding calendar year? Line 417 uses "the total adjusted aggregate investment income of the corporation and all associated corporations for each tax year that ended in the preceding calendar year", and anything over $50,000 reduces the business limit. This year's books can't show it. |
@@ -179,8 +179,25 @@ account_number,account_name,gifi_code,balance
 
 The reader keeps exact cents. Rounding to whole dollars for the GIFI happens later, as described in [`data/gifi/README.md`](../data/gifi/README.md#rounding-to-whole-dollars-and-the-totals).
 
+## `opening-balances.csv` (first return only)
+
+A new corporation's first return also needs its opening balance sheet: "Schedule 101 shows the corporation's opening balance sheet information for the first return of a new corporation", and a corporation in its first year after incorporation should "complete two balance sheets: an opening and a closing" ([RC4088][rc4088]). With `status.first_return = true`, put the balance sheet on the first day of the tax year in `opening-balances.csv`, next to `trial-balance.csv`:
+
+```csv
+account_number,account_name,gifi_code,balance
+1000,Bank chequing,1002,100.00
+3000,Common shares,3500,-100.00
+```
+
+- Same columns and checks as `trial-balance.csv`, but balance sheet items only (Schedule 100's codes): an opening balance sheet has no income or expenses. Retained earnings, if any, map to 3660.
+- Schedule 101 is built the same way as Schedule 100, with the same rounding and checks. Without the file, Schedule 101 is listed as missing; with it and `first_return = false`, it is an error.
+- Taxeroo notes when Schedule 101's retained earnings (3849) differ from Schedule 100's retained earnings at the start of the year (3660), since they should normally agree (inferred).
+- A first return after incorporation brings nothing forward, so `[schedule2]` and `[schedule4]` must have no balances from earlier years, and every `[schedule8]` class must have `opening_ucc = 0`. Property bought this year, including from a former business, is an addition. An amalgamated corporation's first return isn't supported.
+- Schedule 24, which "must be filed by corporations for the first year of filing after incorporation", isn't prepared yet: its current (2023) edition hasn't been read. The worksheet reminds you to file it, and of the guide's other attachments for a new corporation ("copies of all relevant agreements or the full details on shares issued for anything other than cash consideration", and the closing balance sheet of a business it took over).
+
 [t4012-ch1]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-1-page-1-t2-return.html
 [t4012-ch3]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html
 [t4012-ch4]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-4-page-4-t2-return.html
 [t2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2_en.pdf
+[rc4088]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html
 [sch141-page]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/corporation-income-tax-return/completing-your-corporation-income-tax-t2-return/general-index-financial-information-gifi/what-schedule-141-notes-checklist.html

@@ -47,8 +47,12 @@ def main(argv: list[str] | None = None) -> int:
 
     folder: Path = args.return_dir
     try:
+        opening = folder / "opening-balances.csv"
         prepared = prepare(
-            folder / "return.toml", folder / "trial-balance.csv", extra_facts=dict(args.facts)
+            folder / "return.toml",
+            folder / "trial-balance.csv",
+            opening_balances_file=opening if opening.exists() else None,
+            extra_facts=dict(args.facts),
         )
     except InputError as e:
         print(f"{e.path}:", file=sys.stderr)

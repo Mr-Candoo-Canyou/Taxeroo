@@ -5,6 +5,7 @@ Each `expected.md` in these folders cites these short names. Details, editions a
 | Short name | Source |
 |---|---|
 | RC4088 | [RC4088 General Index of Financial Information](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4088/general-index-financial-information-gifi.html), Rev. 23; Taxeroo's rounding decision in `data/gifi/README.md` |
+| RC4088 first year | RC4088, "First year after incorporation" and "T2SCH101, Opening Balance Sheet Information": "complete two balance sheets: an opening and a closing" |
 | Sch 1 form | T2 Schedule 1, T2 SCH 1 E (19) ([copy hosted by CCH, third-party](https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch1_en.pdf)) |
 | T4012 ch. 3, 4, 5, 7, 8 | [T4012 T2 Corporation – Income Tax Guide 2025](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide.html), chapters 3 (Schedule 1, line 360, Schedule 8), 4 (lines 400–430), 5 (general tax reduction), 7 (Part I tax), 8 (summary, line 760) |
 | Reg. 1100 | [Income Tax Regulations s. 1100](https://laws-lois.justice.gc.ca/eng/regulations/c.r.c.%2C_c._945/section-1100-20260326.html), version from 2026-03-26: 1100(2) first-year factors and half-year rule, 1100(3) short years |

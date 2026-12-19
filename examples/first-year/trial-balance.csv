@@ -1,0 +1,14 @@
+account_number,account_name,gifi_code,balance
+1000,Bank chequing,1002,31100.00
+1200,Accounts receivable,1062,12000.00
+1500,Equipment,1740,6000.00
+1510,Accumulated amortization - equipment,1741,-1000.00
+2000,Accounts payable,2621,-3000.00
+2100,Income taxes payable,2680,-2500.00
+3000,Common shares,3500,-100.00
+4000,Consulting revenue,8000,-90000.00
+5000,Salaries,9066,40000.00
+6420,Meals and entertainment,8523,1000.00
+6500,Office supplies,8811,3000.00
+6700,Amortization of equipment,8670,1000.00
+9000,Income tax expense,9990,2500.00

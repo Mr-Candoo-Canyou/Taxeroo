@@ -15,7 +15,14 @@ from taxeroo import dates, gifi_statements
 from taxeroo.data_files import Parameter, load_all
 from taxeroo.engine import Engine, MissingInput, TraceEntry, Value
 from taxeroo.gifi import check as gifi_check
-from taxeroo.inputs import ReturnFile, read_return, read_trial_balance, scope_problems
+from taxeroo.inputs import (
+    InputError,
+    ReturnFile,
+    read_opening_balances,
+    read_return,
+    read_trial_balance,
+    scope_problems,
+)
 from taxeroo.t2 import schedule2, schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
@@ -122,6 +129,10 @@ class Prepared:
     schedule4_years: tuple[YearRow, ...]
     t2: tuple[Line, ...]
     schedule50: schedule50.Schedule50
+    #: Schedule 101, the opening balance sheet, for a first return (None otherwise, or when
+    #: ``opening-balances.csv`` is missing, which ``missing_inputs`` then says).
+    schedule101: gifi_statements.GifiStatements | None
+    schedule101_findings: tuple[str, ...]
     scope_problems: tuple[str, ...]
     missing_inputs: tuple[str, ...]
     trace: tuple[TraceEntry, ...]
@@ -134,6 +145,7 @@ def prepare(
     return_file: Path,
     trial_balance_file: Path,
     *,
+    opening_balances_file: Path | None = None,
     extra_facts: Mapping[str, object] | None = None,
     parameters: Mapping[str, Parameter] | None = None,
 ) -> Prepared:
@@ -143,6 +155,7 @@ def prepare(
     ret = read_return(return_file)
     statements = gifi_statements.build(read_trial_balance(trial_balance_file))
     findings = tuple(f"{f.message} ({f.source})" for f in gifi_check(statements.amounts))
+    opening, opening_findings = _schedule101(ret, statements, opening_balances_file)
     facts = build_facts(ret, statements, extra_facts)
     engine = Engine(
         ruleset(), ret.tax_year, facts, parameters if parameters is not None else load_all(DATA_DIR)
@@ -183,6 +196,8 @@ def prepare(
     t2 = lines(T2_LINES)
     every = (*sch8, *sch1, *sch2, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})
+    if ret.status.first_return and opening is None:
+        missing.append(OPENING_BALANCES)
     end = ret.tax_year.end
     return Prepared(
         ret=ret,
@@ -197,6 +212,8 @@ def prepare(
         schedule4_years=years,
         t2=t2,
         schedule50=schedule50.build(ret),
+        schedule101=opening,
+        schedule101_findings=opening_findings,
         scope_problems=tuple(scope_problems(ret)),
         missing_inputs=tuple(missing),
         trace=tuple(engine.trace()),
@@ -204,6 +221,37 @@ def prepare(
         balance_due=dates.balance_due(end),
         balance_due_three_months=dates.balance_due(end, three_months=True),
     )
+
+
+OPENING_BALANCES = "opening-balances.csv (Schedule 101, the opening balance sheet)"
+
+
+def _schedule101(
+    ret: ReturnFile, closing: gifi_statements.GifiStatements, path: Path | None
+) -> tuple[gifi_statements.GifiStatements | None, tuple[str, ...]]:
+    """The opening balance sheet of a first return: "Schedule 101 shows the corporation's
+    opening balance sheet information for the first return of a new corporation" (RC4088)."""
+    if path is None:
+        return None, ()
+    if not ret.status.first_return:
+        raise InputError(
+            path,
+            [
+                "opening balances (Schedule 101) are only for a first return; status.first_return "
+                "is false"
+            ],
+        )
+    opening = gifi_statements.build(read_opening_balances(path))
+    findings = [f"{f.message} ({f.source})" for f in gifi_check(opening.amounts)]
+    start = opening.amounts.get("3849", 0)
+    carried = closing.amounts.get("3660", 0)
+    if start != carried:
+        findings.append(
+            f"Schedule 101 retained earnings (3849) are {start:,} but Schedule 100's retained "
+            f"earnings at the start of the year (3660) are {carried:,}; for a first return "
+            "they should normally agree (inferred)"
+        )
+    return opening, tuple(findings)
 
 
 def _missing(value: Value) -> tuple[str, ...]:

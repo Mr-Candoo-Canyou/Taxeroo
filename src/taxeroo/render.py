@@ -68,6 +68,21 @@ def _year_row(y: YearRow, fmt: Callable[[Decimal], str]) -> dict[str, str]:
     }
 
 
+def _opening_json(prepared: Prepared) -> dict[str, Any] | None:
+    """Schedule 101 for a first return: balance sheet items only."""
+    opening = prepared.schedule101
+    if opening is None:
+        return None
+    return {
+        "amounts": opening.schedule("100"),
+        "rounding_adjustments": [
+            {"code": a.code, "exact": exact(a.exact), "rounded": a.rounded, "adjusted": a.adjusted}
+            for a in opening.adjustments
+        ],
+        "findings": list(prepared.schedule101_findings),
+    }
+
+
 def _citation(c: Citation) -> dict[str, str]:
     return {
         "document": c.document,
@@ -150,6 +165,7 @@ def to_json(prepared: Prepared) -> dict[str, Any]:
             ],
             "findings": list(prepared.gifi_findings),
         },
+        "gifi_opening": _opening_json(prepared),
         "schedule2_by_year_of_origin": [_year_row(y, exact) for y in prepared.schedule2_years],
         "schedule4_by_year_of_origin": [_year_row(y, exact) for y in prepared.schedule4_years],
         "schedule8_classes": [
@@ -211,8 +227,16 @@ def worksheet_html(prepared: Prepared, generated: dt.date | None = None) -> str:
         }
         for code, amount in statements.amounts.items()
     ]
+    opening = prepared.schedule101
+    opening_rows: list[dict[str, str]] = []
+    if opening is not None:
+        opening_rows = [
+            {"code": code, "name": opening.table[code].name, "amount": f"{amount:,}"}
+            for code, amount in opening.schedule("100").items()
+        ]
     return template.render(
         p=prepared,
+        opening_rows=opening_rows,
         ret=prepared.ret,
         schedule8=[view(line) for line in prepared.schedule8],
         schedule8_classes=[

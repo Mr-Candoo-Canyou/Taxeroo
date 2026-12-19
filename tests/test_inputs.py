@@ -116,7 +116,6 @@ def test_invalid_toml(tmp_path: Path) -> None:
         ('jurisdiction = "NU"', 'jurisdiction = "ON"', "only NU"),
         ("ccpc_throughout_year = true", "ccpc_throughout_year = false", "CCPC"),
         ("associated_or_related = false", "associated_or_related = true", "associated"),
-        ("first_return = false", "first_return = true", "first return"),
         ("personal_services_business = false", "personal_services_business = true", "personal"),
         (
             "taxable_capital_over_10_million = false",

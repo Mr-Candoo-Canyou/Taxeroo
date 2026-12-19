@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# A FICTIONAL return for testing and documentation. No real corporation, person or
+# business number. Format: docs/input-format.md.
+# A new corporation's first return: incorporated on April 1, 2026, first year-end
+# December 31, 2026 (275 days). Opening balance sheet: opening-balances.csv.
+format_version = 1
+
+[corporation]
+name = "Example First Light Consulting Ltd."  # fictional
+business_number = "000000000RC0001"       # fictional
+jurisdiction = "NU"
+
+[tax_year]
+start = 2026-04-01
+end = 2026-12-31
+
+[status]
+ccpc_throughout_year = true
+associated_or_related = false
+first_return = true                        # Schedules 24 and 101
+personal_services_business = false
+taxable_capital_over_10_million = false
+investment_income_over_50000_last_year = false
+specified_corporate_income = false
+
+[[shareholders]]                           # Schedule 50
+name = "Shareholder C (fictional)"
+kind = "individual"
+common_shares_percent = 100
+
+[[schedule1.adjustments]]
+kind = "meals_and_entertainment"           # amount subject to the 50% limit
+amount = 1000.00
+note = "Client meals, account 6420"
+
+[schedule141]                              # GIFI additional information
+person_identified = true                   # line 111
+has_accounting_designation = false         # line 095
+connected_with_corporation = true          # line 097
+involvement = ["bookkeeping_services"]     # Part 2: line 304
+notes_prepared = false                     # Part 4: line 101
+subsequent_events = false                  # 104
+assets_reevaluated = false                 # 105
+contingent_liabilities = false             # 106
+commitments = false                        # 107
+joint_venture_or_partnership_investments = false  # 108
+impairment_or_fair_value_changes = false   # 200
+derecognized_financial_instruments = false # 250
+hedge_accounting_applied = false           # 255
+hedge_accounting_discontinued = false      # 260
+opening_equity_adjusted = false            # 265
+
+[schedule2]                                # charitable donations
+donations_made = 0.00                      # none
+apply = "maximum"
+
+[schedule4]                                # non-capital losses of previous years
+apply = "maximum"                          # none: this is the first year
+
+[schedule8]                                # capital cost allowance
+
+[[schedule8.classes]]
+class = "8"                                # equipment, 20%
+opening_ucc = 0.00                         # a new corporation has no UCC yet
+property_remaining = true
+
+[[schedule8.classes.additions]]
+description = "Office equipment and furniture (fictional)"
+cost = 6000.00
+acquired = 2026-05-01
+available_for_use = 2026-05-01
+incentive_conditions_met = true            # new, bought at arm's length: RIIP
+
+[payments]
+instalments = 0.00                         # none paid in the first year

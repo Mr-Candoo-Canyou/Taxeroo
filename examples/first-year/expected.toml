@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Expected results, worked by hand (expected.md) and checked by an independent
+# calculation that didn't see Taxeroo's code (2026-12-18; it differs by a cent on
+# line 770, a rounding convention, see expected.md). Amounts are exact values rounded
+# to the cent, halves up; GIFI amounts are whole dollars.
+
+[lines]
+"sch1.amount_a" = "42500.00"
+"sch1.line_101" = "2500.00"
+"sch1.line_104" = "1000.00"
+"sch1.line_121" = "500.00"
+"sch1.line_500" = "4000.00"
+"sch1.amount_b" = "46500.00"
+"sch8.cca" = "1356.16"
+"sch1.line_403" = "1356.16"
+"sch1.line_510" = "1356.16"
+"t2.line_300" = "45143.84"
+"t2.line_311" = "0.00"
+"t2.line_331" = "0.00"
+"t2.line_360" = "45143.84"
+"t2.line_400" = "45143.84"
+"t2.line_410" = "376712.33"
+"t2.sbd_base" = "45143.84"
+"t2.line_430" = "8577.33"
+"t2.line_550" = "17154.66"
+"t2.line_608" = "4514.38"
+"t2.line_638" = "0.00"
+"t2.line_700" = "4062.95"
+"t2.line_760" = "1354.32"
+"t2.line_770" = "5417.26"
+"t2.line_840" = "0.00"
+"t2.balance" = "5417.26"
+
+[gifi]
+"9999" = 42500
+"2599" = 48100
+"3499" = 5500
+"3620" = 42600
+"3849" = 42500
+
+[gifi_opening]                             # Schedule 101
+"1002" = 100
+"2599" = 100
+"3499" = 0
+"3500" = 100
+"3620" = 100

@@ -494,6 +494,8 @@ def read_return(path: Path) -> ReturnFile:
     schedule2 = None
     if "schedule2" in raw:
         schedule2 = _schedule2(p, p.table("[schedule2]", raw["schedule2"]), start)
+    if status.first_return:
+        _first_return_checks(p, schedule2, schedule4, schedule8)
 
     if p.items or start is None or end is None:
         raise InputError(path, p.items)
@@ -509,6 +511,47 @@ def read_return(path: Path) -> ReturnFile:
         schedule4,
         schedule2,
     )
+
+
+def _first_return_checks(
+    p: _Problems,
+    schedule2: Schedule2 | None,
+    schedule4: Schedule4 | None,
+    schedule8: tuple[CcaClass, ...] | None,
+) -> None:
+    """A first return after incorporation has no earlier tax year to bring amounts from.
+
+    (An amalgamated corporation's first return can; amalgamations aren't supported.)"""
+    why = "a first return after incorporation has no earlier tax year"
+    if schedule2 and schedule2.carried_forward:
+        p.add(f"schedule2.carried_forward: {why}")
+    if schedule4 and schedule4.losses:
+        p.add(f"schedule4.non_capital_losses: {why}")
+    for c in schedule8 or ():
+        if c.opening_ucc != 0:
+            p.add(
+                f"schedule8 class {c.number}: opening_ucc must be 0 ({why}; property bought "
+                "this year, including from a former business, goes in additions)"
+            )
+
+
+def read_opening_balances(path: Path, gifi: Mapping[str, GifiItem] | None = None) -> TrialBalance:
+    """Parse ``opening-balances.csv``: the balance sheet at the start of a first return
+    (Schedule 101), in the same format as ``trial-balance.csv`` but with balance sheet
+    items (Schedule 100's codes) only."""
+    gifi = gifi if gifi is not None else load_table()
+    balances = read_trial_balance(path, gifi)
+    wrong = sorted({a.gifi_code for a in balances.accounts if gifi[a.gifi_code].schedule != "100"})
+    if wrong:
+        raise InputError(
+            path,
+            [
+                f"{code} {gifi[code].name} is not a balance sheet item: an opening balance "
+                "sheet has no income or expenses"
+                for code in wrong
+            ],
+        )
+    return balances
 
 
 def _apply(p: _Problems, where: str, value: Any) -> Decimal | None:
@@ -813,7 +856,6 @@ def scope_problems(ret: ReturnFile) -> list[str]:
     for wrong, reason in [
         (not s.ccpc_throughout_year, "the corporation must be a CCPC throughout the tax year"),
         (s.associated_or_related, "related or associated corporations are not supported yet"),
-        (s.first_return, "a first return (Schedule 101) is not supported yet"),
         (s.personal_services_business, "a personal services business is not supported"),
         (s.taxable_capital_over_10_million, "taxable capital over $10 million is not supported"),
         (

@@ -287,7 +287,7 @@ The guide's examples show Schedule 8's columns (text, [T4012 ch. 3][t4012-ch3]):
 
 ### The 2020 form (added 2026-12-18, later the same day)
 
-A third-party copy of the form was read: **T2 SCH 8 E (20), code 2001, "(2020 and later tax years)"** ([copy hosted by CCH, third-party][sch8-cch]). It is two editions out of date: the CRA's [form page][sch8-page] (modified 2026-05-25) lists a 2026 edition, and the 2020 form has 18 columns, from before RIIP, so its column numbers don't match the guide's 22-column examples that Taxeroo follows. Taxeroo's columns are unchanged. Three things in it are still useful:
+A third-party copy of the form was read: **T2 SCH 8 E (20), code 2001, "(2020 and later tax years)"** ([copy hosted by CCH, third-party][sch8-cch]). It is two editions out of date: the CRA's [form page][sch8-page] (modified 2026-05-25) lists a 2026 edition, and the 2020 form has 18 columns, from before RIIP, so its column numbers don't match the guide's 22-column examples that Taxeroo follows. Taxeroo's columns are unchanged. Four things in it are still useful:
 
 - Its column 10, "Proceeds of disposition available to reduce the UCC of AIIP and ZEV (column 8 plus column 6 minus column 3 plus column 4 minus column 7) (if negative, enter "0")", and column 11, "Net capital cost additions of AIIP and ZEV acquired during the year (column 4 minus column 10) (if negative, enter "0")", show how proceeds beyond the year's other additions reduced the enhanced first-year amount. That is the case Taxeroo leaves unsupported (dispositions larger than the other additions when there are AIIP or RIIP additions). How the current form splits such proceeds between AIIP and RIIP is still to be read, so the case stays unsupported.
 - Its half-year column has the same shape as the guide's column 17: "0.5 multiplied by the result of column 3 minus column 4 minus column 6 plus column 7 minus column 8" (if negative, nil), with "(formerly known as the half-year rule or 50% rule)".
@@ -354,6 +354,13 @@ No CRA worked example was found for lines 400 to 430, line 638 or line 700 ([T40
 
 ---
 
+## 11. First return after incorporation (added 2026-12-18)
+
+- [RC4088][rc4088], "First year after incorporation": "You may be filing for the first year after incorporation." "complete two balance sheets: an opening and a closing." Schedule 100 "is for the closing balance sheet information" and Schedule 101 "is for the opening balance sheet information". "Schedule 101 shows the corporation's opening balance sheet information for the first return of a new corporation." The guide doesn't give the date of the opening balance sheet; Taxeroo uses the first day of the tax year **(inferred)**.
+- Schedule 101 form, T2 SCH 101 E (20), "(1998 and later tax years)" ([copy hosted by CCH, third-party][sch101-cch]; the CRA's [form page][sch101-page] lists the 2020 edition as current): "Use this schedule to report the corporation's opening balance sheet information." It uses the GIFI balance sheet codes, with 2599, 3499, 3620 and 3849 marked "This field code must be reported."
+- [T4012 ch. 2][t4012-ch2], attachments: "When preparing the first return for a new corporation, attach all of the following documents:" Schedule 101, "copies of all relevant agreements or the full details on shares issued for anything other than cash consideration," "if they apply", and, if it applies, the closing balance sheet of a business the new corporation took over.
+- Schedule 24: "This schedule must be filed by corporations for the first year of filing after incorporation, amalgamation," or by a parent after winding up a subsidiary ([CRA form page][sch24-page], 2023 edition current). The only copy found is the 2004 edition ([copy hosted by CCH][sch24-cch]); its Part 1 asks for the "type of operation" by code, but the text extraction doesn't pair the codes with their labels, so Taxeroo doesn't prepare Schedule 24 yet.
+
 ## Implications for the build tasks
 
 - **Engine core:** needs two different short-year rules (51 weeks for the business limit, 12 months for CCA), proration by days for parameters, a "formula inferred" flag on rules whose CRA calculation has not been read (line 638 for now), and rule names that do not depend on Schedule 1 line numbers.
@@ -398,6 +405,10 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 | sch7-page | [T2SCH7 (form page)][sch7-page] | Current edition 2026 (`t2sch7-26e.pdf`); PDF not read | 2026-11-06 |
 | sch8-cch | [T2 Schedule 8 form, copy hosted by CCH (third-party)][sch8-cch] | T2 SCH 8 E (20), code 2001, 2020 and later tax years (superseded); read 2026-12-18 | — |
 | sch8-page | [T2SCH8 Capital Cost Allowance (form page)][sch8-page] | Current edition 2026 (`t2sch8-26e.pdf`); PDF not read | 2026-05-25 |
+| sch101-cch | [T2 Schedule 101 form, copy hosted by CCH (third-party)][sch101-cch] | T2 SCH 101 E (20), 1998 and later tax years; read 2026-12-18 | — |
+| sch101-page | [T2SCH101 Opening Balance Sheet Information (form page)][sch101-page] | Current edition 2020 | 2023-12-04 (page details) |
+| sch24-cch | [T2 Schedule 24 form, copy hosted by CCH (third-party)][sch24-cch] | T2 SCH 24 (04), 2004 and later taxation years (superseded); read 2026-12-18 | — |
+| sch24-page | [T2SCH24 First-time Filer After Incorporation, Amalgamation or Winding-up (form page)][sch24-page] | Current edition 2023 (`t2sch24-23e.pdf`); PDF not read | 2024-03-14 |
 | sch2-cch | [T2 Schedule 2 form, copy hosted by CCH (third-party)][sch2-cch] | T2 SCH 2 E (20), code 2001, 2020 and later tax years; read 2026-12-18 | — |
 | sch2-page | [T2SCH2 Charitable Donations and Gifts (form page)][sch2-page] | Current edition 2023 (`t2sch2-23e.pdf`); PDF not read | 2023-11-27 |
 | sch4-cch | [T2 Schedule 4 form, copy hosted by CCH (third-party)][sch4-cch] | T2 SCH 4 E (21), code 2101, 2021 and later tax years; read 2026-12-18 | — |
@@ -437,6 +448,11 @@ Pages were read on 2026-12-18, many from cached copies the fetch tool took betwe
 [sch7-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch7.html
 [sch8-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch8_en.pdf
 [sch8-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch8.html
+[t4012-ch2]: https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-2-page-2-t2-return.html
+[sch101-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch101_en.pdf
+[sch101-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch101.html
+[sch24-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch24.pdf
+[sch24-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch24.html
 [sch2-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch2_en.pdf
 [sch2-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch2.html
 [t2-reassess]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/after-you-file-your-corporation-income-tax-return/reassessments-adjustments-your-t2-return/requesting-a-reassessment-your-t2-return.html

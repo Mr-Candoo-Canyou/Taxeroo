@@ -66,6 +66,14 @@
 <div class="box warn"><strong>Missing answers.</strong> These lines can't be calculated until the return supplies:
   <ul>{% for item in p.missing_inputs %}<li><code>{{ item }}</code></li>{% endfor %}</ul></div>
 {% endif %}
+{% if ret.status.first_return %}
+<div class="box warn"><strong>First return after incorporation.</strong> Also needed with this return:
+  <ul>
+    <li>Schedule 24, First-time Filer After Incorporation, Amalgamation or Winding-up of a Subsidiary into a Parent: "This schedule must be filed by corporations for the first year of filing after incorporation" (CRA form page). Taxeroo doesn't prepare it yet: its Part 1 asks for the type of operation, and the current (2023) edition hasn't been read.</li>
+    <li>Schedule 101, Opening Balance Sheet Information, below.</li>
+    <li>If they apply, "copies of all relevant agreements or the full details on shares issued for anything other than cash consideration", and the closing balance sheet of a proprietorship, partnership or corporation whose assets or business the new corporation took over (T4012, chapter 2, attachments).</li>
+  </ul></div>
+{% endif %}
 {% if p.gifi_findings %}
 <div class="box bad"><strong>GIFI checks failed:</strong>
   <ul>{% for item in p.gifi_findings %}<li>{{ item }}</li>{% endfor %}</ul></div>
@@ -165,6 +173,29 @@
   {% endfor %}
   </tbody>
 </table>
+
+{% if ret.status.first_return %}
+<h2>GIFI: Schedule 101 (opening balance sheet)</h2>
+{% if p.schedule101 %}
+<p class="meta">"Schedule 101 shows the corporation's opening balance sheet information for the first return of a new corporation" (RC4088). Built from <code>opening-balances.csv</code> the same way as Schedule 100.</p>
+{% if p.schedule101_findings %}
+<div class="box bad"><strong>Opening balance sheet checks failed:</strong>
+  <ul>{% for f in p.schedule101_findings %}<li>{{ f }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if p.schedule101.adjustments %}
+<div class="box warn"><strong>Rounding adjustments</strong> made so the opening balance sheet balances (largest remainder):
+  <ul>{% for a in p.schedule101.adjustments %}<li>{{ a.code }}: exact {{ a.exact }}, rounded {{ a.rounded }}, reported {{ a.adjusted }}</li>{% endfor %}</ul></div>
+{% endif %}
+<table>
+  <thead><tr><th>GIFI</th><th>Item</th><th class="num">Amount</th></tr></thead>
+  <tbody>
+  {% for g in opening_rows %}<tr><td class="line">{{ g.code }}</td><td>{{ g.name }}</td><td class="num">{{ g.amount }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="box warn">Missing: add <code>opening-balances.csv</code>, the balance sheet on the first day of the tax year, in the same format as <code>trial-balance.csv</code>.</div>
+{% endif %}
+{% endif %}
 
 <h2>Schedule 141: GIFI additional information</h2>
 {% if schedule141 %}
