@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from taxeroo.engine import RuleSet
 from taxeroo.t2 import (
+    grip,
     jurisdictions,
     ontario,
     part1,
@@ -30,6 +31,7 @@ def ruleset() -> RuleSet:
         schedule7,
         part1,
         rdtoh,
+        grip,
         territories,
         ontario,
         jurisdictions,

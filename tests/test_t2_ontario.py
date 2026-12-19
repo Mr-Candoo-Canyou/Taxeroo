@@ -241,7 +241,7 @@ def test_an_ontario_return_end_to_end(tmp_path: Path) -> None:
     assert isinstance(balance, Decimal)
     assert round(balance, 2) == Decimal("3057.30")
     labels = [line.label for line in prepared.t2]
-    assert labels[labels.index("700") + 1 : labels.index("760")] == [
+    assert labels[labels.index("710") + 1 : labels.index("760")] == [
         "Sch. 500, 1A",
         "Sch. 5, 270",
         "Sch. 500, 2E",

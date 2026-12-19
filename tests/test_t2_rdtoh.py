@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from taxeroo.data_files import load_all
-from taxeroo.engine import Engine, MissingInput, TaxYear, Unsupported
+from taxeroo.engine import Engine, MissingInput, TaxYear
 from taxeroo.inputs import InputError, Schedule2, Schedule3, Schedule4, read_return
 from taxeroo.prepare import prepare
 from taxeroo.t2.rules import ruleset
@@ -138,12 +138,13 @@ def test_dividends_from_business_income_alone_get_no_refund() -> None:
     assert amount(e, "t2.balance") == Decimal("6969.60") + Decimal("2323.20") - Decimal(6000)
 
 
-def test_eligible_dividends_are_unsupported() -> None:
-    e = engine(schedule3(paid="6000", eligible="1000"))
-    for rule in ("t2.line_784", "t2.balance"):
-        value = e.evaluate(rule)
-        assert isinstance(value, Unsupported)
-        assert "Schedule 53" in value.reason
+def test_eligible_dividends_draw_on_erdtoh_first() -> None:
+    """6,000 of eligible dividends with 3,000 of ERDTOH: AA = 2,300 = CC. With last year's
+    GRIP of 10,000 nothing is excessive (Schedule 53 and 55 are tested in test_t2_grip)."""
+    e = engine(schedule3(paid="6000", eligible="6000", erdtoh="3000"))
+    assert close(amount(e, "t2.dividend_refund_cc"), "2300")
+    assert amount(e, "t2.dividend_refund_ff") == Decimal(0)
+    assert close(amount(e, "t2.line_784"), "2300")
 
 
 def test_without_schedule3() -> None:

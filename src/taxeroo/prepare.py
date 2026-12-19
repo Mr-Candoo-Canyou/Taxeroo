@@ -23,7 +23,7 @@ from taxeroo.inputs import (
     read_trial_balance,
     scope_problems,
 )
-from taxeroo.t2 import jurisdictions, rdtoh, schedule2, schedule8, schedule50
+from taxeroo.t2 import grip, jurisdictions, rdtoh, schedule2, schedule8, schedule50
 from taxeroo.t2.facts import build_facts
 from taxeroo.t2.rules import ruleset
 from taxeroo.t2.schedule4 import YearRow, by_year_of_origin
@@ -55,6 +55,7 @@ T2_LINES: tuple[tuple[str, str], ...] = (
     ("t2.line_608", "608"),
     ("t2.line_638", "638"),
     ("t2.line_700", "700"),
+    ("t2.line_710", "710"),
     # The province's or territory's own lines go here (jurisdictions.lines).
     ("t2.line_760", "760"),
     ("t2.line_770", "770"),
@@ -201,7 +202,13 @@ def prepare(
         and isinstance(back, Decimal)
     ):
         years = by_year_of_origin(ret.schedule4, ret.tax_year, applied, current, back)
-    t2 = lines(_t2_lines(ret.corporation.jurisdiction, with_rdtoh=ret.schedule3 is not None))
+    t2 = lines(
+        _t2_lines(
+            ret.corporation.jurisdiction,
+            with_rdtoh=ret.schedule3 is not None,
+            with_grip=ret.schedule53 is not None,
+        )
+    )
     every = (*sch8, *sch1, *sch2, *sch4, *t2)
     missing = sorted({key for line in every for key in _missing(line.entry.value)})
     if ret.status.first_return and opening is None:
@@ -228,11 +235,11 @@ def prepare(
         filing_due=dates.filing_due(end),
         balance_due=dates.balance_due(end),
         balance_due_three_months=dates.balance_due(end, three_months=True),
-        notices=_notices(engine.evaluate("t2.line_450"), ret),
+        notices=_notices(engine.evaluate("t2.line_450"), engine.evaluate("sch53.line_150"), ret),
     )
 
 
-def _notices(line_450: Value, ret: ReturnFile) -> tuple[str, ...]:
+def _notices(line_450: Value, general_rate_income: Value, ret: ReturnFile) -> tuple[str, ...]:
     """What the worksheet must tell the user that no line shows (docs/research/
     investment-income.md, section 5)."""
     notices = []
@@ -243,14 +250,31 @@ def _notices(line_450: Value, ret: ReturnFile) -> tuple[str, ...]:
             "refunded at 38 1/3% of taxable dividends paid. Answer [schedule3] with last "
             "year's balances to have line 545 calculated for next year."
         )
+    if (
+        isinstance(general_rate_income, Decimal)
+        and general_rate_income > 0
+        and ret.schedule53 is None
+    ):
+        notices.append(
+            f"The corporation has income taxed at the general rate ({general_rate_income:,.2f}), "
+            "which adds 72% of it to its general rate income pool (GRIP). Schedule 53 is filed "
+            "when the GRIP changes; answer [schedule53] with last year's GRIP to have it "
+            "calculated."
+        )
     return tuple(notices)
 
 
-def _t2_lines(jurisdiction: str, *, with_rdtoh: bool) -> tuple[tuple[str, str], ...]:
-    """T2_LINES with the province's or territory's own lines before line 760, and the
-    refundable dividend tax on hand before line 784 when the return answers [schedule3]."""
+def _t2_lines(
+    jurisdiction: str, *, with_rdtoh: bool, with_grip: bool
+) -> tuple[tuple[str, str], ...]:
+    """T2_LINES with the province's or territory's own lines before line 760, the general
+    rate income pool before line 710 when the return answers [schedule53], and the
+    refundable dividend tax on hand before line 784 when it answers [schedule3]."""
     at = T2_LINES.index(("t2.line_760", "760"))
     spec = T2_LINES[:at] + jurisdictions.lines(jurisdiction) + T2_LINES[at:]
+    if with_grip:
+        at = spec.index(("t2.line_710", "710"))
+        spec = spec[:at] + grip.SCHEDULE53_LINES + grip.SCHEDULE55_LINES + spec[at:]
     if with_rdtoh:
         at = spec.index(("t2.line_784", "784"))
         spec = spec[:at] + rdtoh.LINES + spec[at:]

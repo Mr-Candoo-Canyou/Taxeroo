@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "General rate factor for the general rate income pool (Schedule 53, line 190)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.72
+source = "https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch53_en.pdf"
+quote = "(the general rate factor for the tax year)"
+accessed = 2026-12-19
+note = "T2 Schedule 53, T2 SCH 53 E (19), \"(2019 and later years)\", read from a copy hosted by CCH (third party): line 190, \"After-tax income (line 150 multiplied by 0.72 (the general rate factor for the tax year))\" (restated in part). The CRA lists a 2022 edition (t2sch53-22e.pdf), not read. Income Tax Act s. 89(1), \"general rate factor\" (not read). The start date wasn't researched. See docs/research/investment-income.md, section 8."

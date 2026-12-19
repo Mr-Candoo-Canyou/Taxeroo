@@ -273,6 +273,15 @@ class Schedule3:
 
 
 @dataclass(frozen=True)
+class Schedule53:
+    """Last year's general rate income pool figures (Schedule 53, lines 100, 300 and 310)."""
+
+    grip_end_of_previous_year: Decimal  # line 100 (can be negative)
+    eligible_dividends_paid_previous_year: Decimal  # line 300
+    excessive_designations_previous_year: Decimal  # line 310
+
+
+@dataclass(frozen=True)
 class ReturnFile:
     corporation: Corporation
     tax_year: TaxYear
@@ -286,6 +295,7 @@ class ReturnFile:
     schedule2: Schedule2 | None = None  # None: not answered yet
     schedule7: Schedule7 | None = None  # None: not answered yet
     schedule3: Schedule3 | None = None  # None: not answered yet
+    schedule53: Schedule53 | None = None  # None: not answered yet
 
 
 @dataclass(frozen=True)
@@ -395,6 +405,7 @@ def read_return(path: Path) -> ReturnFile:
             "schedule2",
             "schedule7",
             "schedule3",
+            "schedule53",
         },
     )
     if raw.get("format_version", FORMAT_VERSION) != FORMAT_VERSION:
@@ -539,6 +550,9 @@ def read_return(path: Path) -> ReturnFile:
     schedule3 = None
     if "schedule3" in raw:
         schedule3 = _schedule3(p, p.table("[schedule3]", raw["schedule3"]))
+    schedule53 = None
+    if "schedule53" in raw:
+        schedule53 = _schedule53(p, p.table("[schedule53]", raw["schedule53"]))
     if status.first_return:
         _first_return_checks(p, schedule2, schedule4, schedule8)
 
@@ -557,6 +571,7 @@ def read_return(path: Path) -> ReturnFile:
         schedule2,
         schedule7,
         schedule3,
+        schedule53,
     )
 
 
@@ -650,6 +665,27 @@ def _schedule3(p: _Problems, t: dict[str, Any]) -> Schedule3:
     if amounts[1] > amounts[0]:
         p.add("schedule3.eligible_dividends_paid can't be more than taxable_dividends_paid")
     return Schedule3(*amounts)
+
+
+_SCHEDULE53_KEYS = (
+    "grip_end_of_previous_year",
+    "eligible_dividends_paid_previous_year",
+    "excessive_designations_previous_year",
+)
+
+
+def _schedule53(p: _Problems, t: dict[str, Any]) -> Schedule53:
+    p.keys("[schedule53]", t, set(_SCHEDULE53_KEYS), set())
+    amounts = [p.money(f"schedule53.{k}", t.get(k)) for k in _SCHEDULE53_KEYS]
+    for key, amount in zip(_SCHEDULE53_KEYS[1:], amounts[1:], strict=True):
+        if amount < 0:
+            p.add(f"schedule53.{key} must not be negative")
+    if amounts[2] > amounts[1]:
+        p.add(
+            "schedule53.excessive_designations_previous_year can't be more than "
+            "eligible_dividends_paid_previous_year"
+        )
+    return Schedule53(*amounts)
 
 
 def _schedule2(p: _Problems, t: dict[str, Any], start: dt.date | None) -> Schedule2:

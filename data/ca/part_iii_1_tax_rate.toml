@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "Part III.1 tax on an excessive eligible dividend designation by a CCPC (Schedule 55, line 190; T2 line 710)"
+unit = "fraction"
+
+[[values]]
+effective = 2025-01-01
+effective_known = false
+value = 0.20
+source = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/eligible-dividends/part-1-tax.html"
+quote = "The tax is equal to 20% of the excessive eligible dividend designation."
+accessed = 2026-12-19
+note = "CRA, Part III.1 tax (modified 2025-05-26). Schedule 55 (T2 SCH 55 E (19), copy hosted by CCH): line 190 is amount B \"multiplied by 20%\". An extra 10% applies to the whole designation when it is part of a tax avoidance scheme; Taxeroo doesn't model that. Income Tax Act s. 185.1 (not read). The start date wasn't researched."

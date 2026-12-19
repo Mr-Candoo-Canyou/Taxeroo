@@ -5,9 +5,8 @@ page 7, lines 520 to 575) and the dividend refund (amounts AA to JJ, line 784).
 Sources: docs/research/investment-income.md, section 5. The T2 return (T2 E (22)) and
 Schedule 3 (T2 SCH 3 E (21)) were read from copies hosted by CCH; the CRA lists 2026
 editions of both. Not supported: Part IV tax on dividends received (which needs Schedule 3,
-Parts 1 and 2), balances transferred on an amalgamation or wind-up (lines 525 and 540), and
-eligible dividends paid, which need the general rate income pool (Schedule 53) and the Part
-III.1 check for an excessive designation.
+Parts 1 and 2) and balances transferred on an amalgamation or wind-up (lines 525 and 540).
+Eligible dividends paid are checked against the general rate income pool in ``grip``.
 """
 
 from __future__ import annotations
@@ -107,19 +106,13 @@ def register(rules: RuleSet) -> None:
                 "Total eligible dividends paid in the tax year (total of column P plus line 455)",
             )
         ],
-        note="Eligible dividends paid aren't supported yet: whether a designation is "
-        "excessive depends on the general rate income pool (Schedule 53), and an excessive "
-        "one brings Part III.1 tax.",
+        note="From [schedule3]. Whether the designation is excessive is checked against the "
+        "general rate income pool (Schedule 53 and Schedule 55, line 710).",
     )
     def line_465(ctx: Context) -> Decimal:
         if ctx.amount("sch3.line_460") == 0:
             return Decimal(0)
-        if _schedule3(ctx).eligible_dividends_paid != 0:
-            ctx.unsupported(
-                "eligible dividends paid need the general rate income pool (Schedule 53) and "
-                "the Part III.1 check, which aren't supported yet"
-            )
-        return Decimal(0)
+        return _schedule3(ctx).eligible_dividends_paid
 
     @rules.rule(
         "sch3.line_470",

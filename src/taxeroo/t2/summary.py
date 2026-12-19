@@ -2,8 +2,9 @@
 """Summary of tax and credits (T2 page 9): lines 770, 840 and 890, and the refund or balance
 owing. Sources: docs/research/t2-lines.md, section 7.
 
-The only taxes are Part I (line 700) and provincial or territorial tax (line 760), and the
-only credits are the dividend refund (line 784) and instalments paid (line 840).
+The only taxes are Part I (line 700), Part III.1 (line 710) and provincial or
+territorial tax (line 760), and the only credits are the dividend refund (line 784) and
+instalments paid (line 840).
 """
 
 from __future__ import annotations
@@ -20,11 +21,12 @@ def register(rules: RuleSet) -> None:
         "Total tax payable",
         sources=[t4012(8, "Refund or balance owing", "total tax payable on line 770")],
         basis="inferred",
-        note="Lines 700 to 760 added up. The other federal taxes (lines 705 to 728) are nil "
-        "in the MVP profile. No line-770 instruction was read word for word.",
+        note="Lines 700 to 760 added up: Part I tax (700), Part III.1 tax (710) and "
+        "provincial or territorial tax (760). The other federal taxes (lines 705 to 728) are "
+        "nil here. No line-770 instruction was read word for word.",
     )
     def line_770(ctx: Context) -> Decimal:
-        return sum(ctx.amounts("t2.line_700", "t2.line_760"), Decimal(0))
+        return sum(ctx.amounts("t2.line_700", "t2.line_710", "t2.line_760"), Decimal(0))
 
     @rules.rule(
         "t2.line_840",

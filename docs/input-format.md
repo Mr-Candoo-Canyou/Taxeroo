@@ -175,8 +175,23 @@ nerdtoh_refund_previous_year = 0.00     # T2 line 575
 - `taxable_dividends_paid` is Schedule 3's line 460, "Total taxable dividends paid in the tax year that qualify for a dividend refund": leave out dividends paid out of the capital dividend account, capital gains dividends and dividends on shares described in subsection 129(1.2) (Schedule 3, Part 4). It is dividends *paid* in the year, which can differ from the dividends declared in the books.
 - The four balances come from last year's T2, page 7: lines 530 and 545 (the eligible and non-eligible refundable dividend tax on hand at the end of last year), and last year's dividend refund taken from each (amounts CC plus II, and FF). A corporation that has never had investment income or received dividends has none: enter 0.00.
 - Taxeroo then works out lines 530 and 545 for this year (last year's balance, less last year's refund, plus line 450 for NERDTOH) and the dividend refund on line 784: 38 1/3% of the dividends paid, limited to the balances, in the T2's order (amounts CC, FF and II). Line 784 is a credit on page 9, so it reduces the balance owing. "You have to complete parts 3 and 4 (if they apply) of Schedule 3 to claim a dividend refund" ([T4012, ch. 6][t4012-ch6]).
-- `eligible_dividends_paid` must be 0.00 for now: an eligible dividend designation depends on the general rate income pool (Schedule 53), and an excessive one brings Part III.1 tax, neither of which Taxeroo calculates. Part IV tax on dividends received and balances transferred on an amalgamation or wind-up (lines 525 and 540) aren't supported either.
+- `eligible_dividends_paid` is the part of line 460 designated as eligible dividends. When it isn't 0.00, `[schedule53]` (below) is needed too, to check the designation against the general rate income pool. Part IV tax on dividends received and balances transferred on an amalgamation or wind-up (lines 525 and 540) aren't supported.
 - Schedule 3 lists dividends paid to connected corporations separately (columns L to P); the worksheet shows only the totals.
+
+### `[schedule53]`: the general rate income pool (GRIP)
+
+Needed when the corporation paid eligible dividends (`eligible_dividends_paid` in `[schedule3]`); without it, line 710 and the balance are missing input. Worth answering whenever some income is taxed at the general rate (above the business limit), since the pool then changes and Schedule 53 is filed; the worksheet says so.
+
+```toml
+[schedule53]
+grip_end_of_previous_year = 12000.00            # line 100: line 590 of last year's Schedule 53 (can be negative)
+eligible_dividends_paid_previous_year = 5000.00 # line 300
+excessive_designations_previous_year = 0.00     # line 310
+```
+
+- Taxeroo adds 72% of the income taxed at the general rate this year (taxable income less the small business deduction amount and investment income: lines 150 and 190), subtracts last year's eligible dividends less last year's excessive designations, and gives the GRIP at the end of the year (line 590).
+- Eligible dividends paid this year above that pool are an excessive designation, taxed at 20% under Part III.1 (Schedule 55; T2 line 710). "A corporation can pay eligible dividends over the course of the year as long as, at the end of the year, the eligible dividends paid do not exceed its GRIP" ([CRA, General rate income pool](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/eligible-dividends/general-rate-income-pool-grip.html)).
+- Not supported: dividends received, becoming a CCPC, amalgamations and wind-ups (Schedule 53, lines 200 to 290), a loss carried back from this year (Part 2), and the election under subsection 185.1(2) to treat an excessive designation as an ordinary dividend.
 
 Unknown keys are errors, so a typo can't silently drop an answer. Amounts are read as exact decimals and must have at most two decimal places.
 

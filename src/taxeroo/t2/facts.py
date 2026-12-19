@@ -18,6 +18,7 @@ Keys:
   ``[schedule7]`` when the return has that section.
 - ``schedule3``: taxable dividends paid and last year's RDTOH, from ``[schedule3]`` when
   the return has that section.
+- ``schedule53``: last year's general rate income pool figures, from ``[schedule53]``.
 - ``schedule8.classes``: the CCA classes from ``[schedule8]``, when the return has that
   section (an empty tuple means no depreciable property).
 """
@@ -59,6 +60,8 @@ def build_facts(
         facts["schedule2"] = ret.schedule2
     if ret.schedule3 is not None:
         facts["schedule3"] = ret.schedule3
+    if ret.schedule53 is not None:
+        facts["schedule53"] = ret.schedule53
     if ret.schedule7 is not None:
         facts["schedule7.related_expenses"] = ret.schedule7.related_expenses
     facts |= dict(extra or {})

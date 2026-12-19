@@ -89,6 +89,16 @@ Inputs: no new section needed beyond what the GIFI shows, except an answer that 
 
 Hand-worked test (calendar 2026, Nunavut): the `nunavut-services` example plus 10,000 of bank interest. Line 300 = 87,440; line 400 = 77,440; line 360 = 87,440; SBD amount 77,440; line 440 = 10,000; **line 604 = 10 2/3% × min(10,000, 87,440 − 77,440) = 1,066.67**; 550 = 33,227.20; 608 = 8,744.00; 430 = 14,713.60; 638 = 13% × max(87,440 − 77,440 − 10,000, 0) = 0; **line 700 = 33,227.20 + 1,066.67 − 8,744.00 − 14,713.60 = 10,836.27** (= 9% × 77,440 + 38 2/3% × 10,000 = 6,969.60 + 3,866.67); **line 450 = least of 3,066.67, 3,066.67 and 10,836.27 = 3,066.67**; Nunavut 3% × 77,440 + 12% × 10,000 = 3,523.20.
 
+## 8. Eligible dividends paid: the general rate income pool and Part III.1 tax (added 2026-12-19)
+
+"A Canadian-controlled private corporation (CCPC) or a deposit insurance corporation may pay eligible dividends to the extent of its general rate income pool (GRIP) without incurring Part III.1 (Part 3.1) tax." "The GRIP (general rate income pool) is calculated at the end of the tax year. However, a corporation can pay eligible dividends over the course of the year as long as, at the end of the year, the eligible dividends paid do not exceed its GRIP (general rate income pool)." "Use Schedule 53, General Rate Income Pool (GRIP) Calculation, to determine the GRIP (general rate income pool) and file it with your T2 return." ([CRA, GRIP][cra-grip], modified 2026-09-11)
+
+**Schedule 53, Part 1** ([copy hosted by CCH, third-party][sch53-cch], T2 SCH 53 E (19), "(2019 and later years)"; the CRA's [form page][sch53-page], modified 2023-02-23, lists a 2022 edition, not read), restated: line 100 GRIP at the end of the previous tax year; line 110 taxable income; line 130 the least of lines 400, 405, 410 and 428 ("If your tax year starts after 2018, use line 428"); line 140 "For a CCPC, the lesser of aggregate investment income (line 440 of the T2 return) and taxable income"; line 150 "Income taxable at the general corporate rate (line 110 minus amount A)" (A = 130 + 140), not below 0; line 190 "After-tax income (line 150 multiplied by 0.72 (the general rate factor for the tax year))"; lines 200 and 210 dividends received; lines 220 to 290 becoming a CCPC, amalgamations and wind-ups; C = 100 + 190 + 290 + B; line 300 "Eligible dividends paid in the previous tax year"; line 310 "Excessive eligible dividend designations made in the previous tax year"; D = 300 − 310; line 490 = C − D "(amount can be negative)"; line 560 the adjustment for specified future tax consequences (Part 2, when an earlier year's taxable income was changed by a carryback from this year); **line 590 "GRIP at the end of the tax year (line 490 minus line 560)"**, "Enter this amount on line 160 of Schedule 55". It is filed when "an eligible dividend was paid in the tax year or there was a change in the GRIP balance".
+
+**Schedule 55, Part 1** ([copy hosted by CCH, third-party][sch55-cch], T2 SCH 55 E (19)): "Every corporation resident in Canada that pays a taxable dividend" (other than a capital gains dividend) files it. Line 100 "Total taxable dividends paid in the tax year"; line 150 "Total eligible dividends paid in the tax year"; line 160 "GRIP at the end of the tax year (line 590 of Schedule 53) (if negative, enter "0")"; **A "Excessive eligible dividend designation (line 150 minus line 160)"**; line 180 designations elected under subsection 185.1(2) to be treated as ordinary dividends (the election is due "on or before the day that is 90 days after the day the notice of assessment for Part III.1 tax was sent"); B = A − 180; **line 190 = B × 20%**, "Enter the amount from line 190 on line 710 of the T2 return." The [CRA's Part III.1 page][cra-iii1] (modified 2025-05-26): "The tax is equal to 20% of the excessive eligible dividend designation", plus "an additional 10% tax" on the whole designation when it is part of a tax avoidance scheme.
+
+**Built (2026-12-19, `src/taxeroo/t2/grip.py`):** lines 100 to 590 for a CCPC with nothing received, amalgamated or carried back (those are unsupported), from a new `[schedule53]` input with last year's line 590 and last year's lines 300 and 310 (this year's line 300 is last year's eligible dividends paid); Schedule 55 line 160 and amount A against Schedule 3 line 465; and T2 line 710, which line 770 now adds. The 185.1(2) election and the extra 10% aren't modelled. A worksheet notice asks for `[schedule53]` whenever line 150 is positive, since the GRIP then changes and Schedule 53 is filed.
+
 ## Open items
 
 1. The 2026 editions of the T2 and Schedule 7 (the CRA lists both): re-check lines 440, 450, 604 and Part 1's numbering. Added to the CRA-files question in `NIGHTLY.md` (the T2 and Schedule 7 are already there).
@@ -109,6 +119,11 @@ Read on 2026-12-18, from cached copies the fetch tool took on 2026-12-18.
 | sch7-page | [T2SCH7 (form page)][sch7-page] | Current edition 2026; PDF not read | 2026-11-06 |
 | sch3-cch | [T2 Schedule 3, copy hosted by CCH (third-party)][sch3-cch] | T2 SCH 3 E (21), code 1903, 2019 and later tax years; read in full | — |
 | sch3-page | [T2SCH3 (form page)][sch3-page] | Current edition 2026 (`t2sch3-26e.pdf`); PDF not read | 2026-11-17 |
+| cra-grip | [CRA, General rate income pool (GRIP)][cra-grip] | Current | 2026-09-11 |
+| cra-iii1 | [CRA, Part III.1 tax][cra-iii1] | Current | 2025-05-26 |
+| sch53-cch | [T2 Schedule 53, copy hosted by CCH (third-party)][sch53-cch] | T2 SCH 53 E (19), code 1901, 2019 and later years; read in full | — |
+| sch53-page | [T2SCH53 (form page)][sch53-page] | Current edition 2022 (`t2sch53-22e.pdf`); PDF not read | 2023-02-23 |
+| sch55-cch | [T2 Schedule 55, copy hosted by CCH (third-party)][sch55-cch] | T2 SCH 55 E (19), code 0606, 2006 and later tax years; read in full | — |
 | cloudtax | [CloudTax, T2 Schedule 7 explained (third-party)][cloudtax] | Product help: "Investment income reported on Schedule 125 flows directly into Schedule 7." | — |
 | gifi | `data/gifi/rc4088-rev23-items.csv` | RC4088 Rev. 23, Appendix A | 2023-08-24 |
 
@@ -119,4 +134,9 @@ Read on 2026-12-18, from cached copies the fetch tool took on 2026-12-18.
 [sch7-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch7.html
 [sch3-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch3_en.pdf
 [sch3-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch3.html
+[cra-grip]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/eligible-dividends/general-rate-income-pool-grip.html
+[cra-iii1]: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/eligible-dividends/part-1-tax.html
+[sch53-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch53_en.pdf
+[sch53-page]: https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t2sch53.html
+[sch55-cch]: https://www.cchwebsites.com/content/pdf/tax_forms/ca/en/t2sch55_en.pdf
 [cloudtax]: https://help.cloudtax.ca/en/articles/13611241-t2-schedule-7-explained-how-aggregate-investment-income-is-calculated-in-cloudtax
