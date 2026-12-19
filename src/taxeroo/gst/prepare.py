@@ -14,8 +14,15 @@ from typing import Any
 
 from taxeroo import __version__
 from taxeroo.data_files import Parameter, load_all
+from taxeroo.dates import add_months
 from taxeroo.engine import Engine, EngineError, MissingInput, TraceEntry
-from taxeroo.gst.inputs import RATE_KEYS, GstReturn, read_gst_return, scope_problems
+from taxeroo.gst.inputs import (
+    FREQUENCIES,
+    RATE_KEYS,
+    GstReturn,
+    read_gst_return,
+    scope_problems,
+)
 from taxeroo.gst.rules import ruleset
 from taxeroo.prepare import DATA_DIR, Line
 from taxeroo.render import _ENV, exact, line_view, money, value_state
@@ -54,6 +61,16 @@ REVENUE_LABELS = {
 HST_PROVINCES = ("on", "nb", "nl", "ns", "pe")
 
 
+#: CRA, GST/HST reporting requirements and deadlines (modified 2026-05-13; docs/research/
+#: scope.md, section 5): monthly and quarterly filers file and pay one month after the end of
+#: the reporting period; most annual filers "3 months after your fiscal year-end".
+DUE_MONTHS = {"monthly": 1, "quarterly": 1, "annual": 3}
+DEADLINES_URL = (
+    "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/"
+    "file-gst-hst-return/reporting-requirements-deadlines.html"
+)
+
+
 @dataclass(frozen=True)
 class PreparedGst:
     ret: GstReturn
@@ -63,6 +80,7 @@ class PreparedGst:
     missing_inputs: tuple[str, ...]
     warnings: tuple[str, ...]
     trace: tuple[TraceEntry, ...]
+    due: dt.date  # file and pay by; a weekend or holiday moves it to the next business day
 
 
 def prepare_gst(path: Path, *, parameters: Mapping[str, Parameter] | None = None) -> PreparedGst:
@@ -95,6 +113,7 @@ def prepare_gst(path: Path, *, parameters: Mapping[str, Parameter] | None = None
         tuple(missing),
         tuple(_warnings(ret, expected, engine)),
         tuple(engine.trace()),
+        add_months(ret.period.end, DUE_MONTHS[ret.frequency]),
     )
 
 
@@ -110,6 +129,14 @@ def _warnings(ret: GstReturn, expected: Decimal, engine: Engine) -> list[str]:
             "few cents; check the revenue split and the tax accounts (Taxeroo's check, not a "
             "CRA rule)."
         )
+    assigned = _assigned_frequency(ret, engine)
+    order = list(FREQUENCIES)
+    if assigned and order.index(ret.frequency) > order.index(assigned):
+        warnings.append(
+            f"With {money(ret.previous_year_taxable_supplies or Decimal(0))} of taxable supplies "
+            f"last fiscal year, the CRA assigns a {assigned} reporting period (RC4022), not "
+            f"{ret.frequency}."
+        )
     for key, rate in RATE_KEYS.items():
         if key == "gst_5" or ret.revenue[key] == 0:
             continue
@@ -119,6 +146,21 @@ def _warnings(ret: GstReturn, expected: Decimal, engine: Engine) -> list[str]:
                 f"rate during the period ({ret.period.start} to {ret.period.end})."
             )
     return warnings
+
+
+def _assigned_frequency(ret: GstReturn, engine: Engine) -> str | None:
+    """RC4022's assigned reporting period for last year's taxable supplies, if given."""
+    supplies = ret.previous_year_taxable_supplies
+    if supplies is None:
+        return None
+    try:
+        annual = engine.parameter_segments("ca/gst_annual_filing_threshold").segments[-1].value
+        monthly = engine.parameter_segments("ca/gst_monthly_filing_threshold").segments[-1].value
+    except (EngineError, KeyError):
+        return None
+    if supplies > monthly:
+        return "monthly"
+    return "quarterly" if supplies > annual else "annual"
 
 
 def _rate_in_force(engine: Engine, key: str, rate: Decimal) -> bool:
@@ -139,7 +181,9 @@ def to_json(prepared: PreparedGst) -> dict[str, Any]:
             "start": ret.period.start.isoformat(),
             "end": ret.period.end.isoformat(),
             "method": ret.method,
+            "frequency": ret.frequency,
         },
+        "due": prepared.due.isoformat(),
         "scope_problems": list(prepared.scope_problems),
         "missing_inputs": list(prepared.missing_inputs),
         "warnings": list(prepared.warnings),
@@ -173,4 +217,5 @@ def worksheet_html(prepared: PreparedGst, generated: dt.date | None = None) -> s
         lines=[line_view(line) for line in prepared.lines],
         generated=(generated or dt.datetime.now(dt.UTC).date()).isoformat(),
         version=__version__,
+        deadlines=DEADLINES_URL,
     )

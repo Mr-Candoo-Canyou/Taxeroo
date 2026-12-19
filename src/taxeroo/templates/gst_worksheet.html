@@ -17,7 +17,8 @@
   <dt>Registrant</dt><dd>{{ ret.name }}</dd>
   <dt>GST/HST account</dt><dd>{{ ret.account }}</dd>
   <dt>Reporting period</dt><dd>{{ ret.period.start }} to {{ ret.period.end }} ({{ ret.period.days }} days)</dd>
-  <dt>Method</dt><dd>{{ ret.method }}</dd>
+  <dt>Method and frequency</dt><dd>{{ ret.method }}, {{ ret.frequency }}</dd>
+  <dt>File and pay by</dt><dd>{{ p.due }} (one month after a monthly or quarterly period, three months after an annual one; a weekend or public holiday moves it to the next business day). Source: <a href="{{ deadlines }}">GST/HST reporting requirements and deadlines</a>.</dd>
   <dt>Permanent establishment</dt><dd>{{ ret.province }}</dd>
 </dl>
 {% if p.scope_problems %}

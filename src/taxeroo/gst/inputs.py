@@ -17,6 +17,8 @@ from taxeroo.inputs import JURISDICTIONS, InputError, _Problems
 
 FORMAT_VERSION = 1
 METHODS = frozenset({"regular", "quick"})
+#: Reporting periods, most frequent first, with the longest period each allows in days.
+FREQUENCIES = {"monthly": 31, "quarterly": 92, "annual": 366}
 #: Taxable revenue by the rate charged: GST 5% and HST 13%, 14% and 15%.
 RATE_KEYS = {
     "gst_5": Decimal("0.05"),
@@ -63,6 +65,8 @@ class GstReturn:
     province: str  # where the registrant's permanent establishment is
     period: TaxYear
     method: str
+    frequency: str  # "monthly", "quarterly" or "annual"
+    previous_year_taxable_supplies: Decimal | None  # for the assigned reporting period
     revenue: dict[str, Decimal]  # REVENUE_KEYS, excluding GST/HST and provincial sales tax
     tax: dict[str, Decimal]  # TAX_KEYS
     quick: QuickMethod | None = None  # required when method is "quick"
@@ -94,13 +98,26 @@ def read_gst_return(path: Path) -> GstReturn:
         p.add(f"registrant.province must be one of {sorted(JURISDICTIONS)}")
 
     per = p.table("[period]", raw.get("period", {}))
-    p.keys("[period]", per, {"start", "end", "method"}, set())
+    p.keys(
+        "[period]",
+        per,
+        {"start", "end", "method", "frequency"},
+        {"previous_year_taxable_supplies"},
+    )
     start = p.date("period.start", per.get("start"))
     end = p.date("period.end", per.get("end"))
     if start and end and end < start:
         p.add("period.end must not be before period.start")
-    if start and end and (end - start).days + 1 > 366:
-        p.add("a GST/HST reporting period can't be longer than a year")
+    frequency = p.text("period.frequency", per.get("frequency"))
+    if frequency and frequency not in FREQUENCIES:
+        p.add(f"period.frequency must be one of {sorted(FREQUENCIES)}")
+    elif frequency and start and end and (end - start).days + 1 > FREQUENCIES[frequency]:
+        p.add(f"a {frequency} reporting period can't be {(end - start).days + 1} days long")
+    previous = None
+    if "previous_year_taxable_supplies" in per:
+        previous = p.money(
+            "period.previous_year_taxable_supplies", per["previous_year_taxable_supplies"]
+        )
     method = p.text("period.method", per.get("method"))
     if method and method not in METHODS:
         p.add(f"period.method must be one of {sorted(METHODS)}")
@@ -127,6 +144,8 @@ def read_gst_return(path: Path) -> GstReturn:
         province,
         TaxYear(start, end),
         method,
+        frequency,
+        previous,
         revenue,
         tax,
         quick,

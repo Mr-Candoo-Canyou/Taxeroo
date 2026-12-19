@@ -83,7 +83,7 @@ def test_a_refund(tmp_path: Path) -> None:
     path = write(
         tmp_path,
         registrant={"province": "AB"},
-        period={"start": "2026-01-01", "end": "2026-12-31"},
+        period={"start": "2026-01-01", "end": "2026-12-31", "frequency": "annual"},
         revenue={"gst_5": 20000.0, "hst_13": 0.0, "zero_rated": 30000.0, "other": 0.0},
         tax={
             "collected": 1000.0,
@@ -106,7 +106,7 @@ def test_nova_scotia_rate_change_in_the_period(tmp_path: Path) -> None:
     path = write(
         tmp_path,
         registrant={"province": "NS"},
-        period={"start": "2025-01-01", "end": "2025-12-31"},
+        period={"start": "2025-01-01", "end": "2025-12-31", "frequency": "annual"},
         revenue={"hst_13": 0.0, "hst_15": 30000.0, "hst_14": 90000.0, "other": 0.0},
         tax={"collected": 17100.0},
     )
@@ -179,3 +179,33 @@ def test_outputs(tmp_path: Path) -> None:
     assert main(["gst-hst", str(folder)]) == 0
     assert (folder / "out" / "gst-hst.html").exists()
     assert (folder / "out" / "gst-hst.json").exists()
+
+
+def test_due_dates(tmp_path: Path) -> None:
+    """One month after a quarter ending March 31 (April 30); three months after an annual
+    period ending December 31 (March 31)."""
+    assert prepare_gst(EXAMPLE).due.isoformat() == "2026-04-30"
+    path = write(
+        tmp_path, period={"start": "2026-01-01", "end": "2026-12-31", "frequency": "annual"}
+    )
+    assert prepare_gst(path).due.isoformat() == "2027-03-31"
+
+
+def test_period_length_must_match_the_frequency(tmp_path: Path) -> None:
+    path = write(tmp_path, period={"start": "2026-01-01", "end": "2026-06-30"})
+    with pytest.raises(InputError) as caught:
+        prepare_gst(path)
+    assert any("quarterly reporting period can't be 181 days" in p for p in caught.value.problems)
+
+
+def test_the_assigned_reporting_period(tmp_path: Path) -> None:
+    """Over $1.5 million last year: the CRA assigns quarterly, so an annual return is flagged;
+    a quarterly one is fine; over $6 million needs monthly."""
+    annual = {"start": "2026-01-01", "end": "2026-12-31", "frequency": "annual"}
+    big = write(tmp_path, period={**annual, "previous_year_taxable_supplies": 2000000.0})
+    (warning,) = [w for w in prepare_gst(big).warnings if "assigns" in w]
+    assert "quarterly reporting period" in warning
+    fine = write(tmp_path, period={"previous_year_taxable_supplies": 2000000.0})
+    assert not [w for w in prepare_gst(fine).warnings if "assigns" in w]
+    huge = write(tmp_path, period={"previous_year_taxable_supplies": 7000000.0})
+    assert any("monthly reporting period" in w for w in prepare_gst(huge).warnings)

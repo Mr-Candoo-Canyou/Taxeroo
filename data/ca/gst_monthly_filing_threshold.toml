@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+description = "GST/HST: taxable supplies in the preceding fiscal year above which a monthly reporting period is assigned"
+unit = "CAD"
+
+[[values]]
+effective = 2016-10-01
+effective_known = false
+value = 6000000
+source = "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html"
+quote = "More than $6,000,000"
+accessed = 2026-12-19
+note = "RC4022(E) Rev. 25 (modified 2026-01-07), table \"Assigned and optional reporting periods\": more than $1,500,000 up to $6,000,000, quarterly (monthly optional); more than $6,000,000, monthly. Recorded from the same date as the rate files; the start date wasn't researched."

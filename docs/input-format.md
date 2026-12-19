@@ -225,6 +225,8 @@ province = "ON"                  # where the permanent establishment is
 start = 2026-01-01
 end = 2026-03-31
 method = "regular"               # or "quick", with a [quick] section
+frequency = "quarterly"          # "monthly", "quarterly" or "annual"
+previous_year_taxable_supplies = 420000.00   # optional: checks the assigned reporting period
 
 [revenue]                        # for the period, without GST/HST or provincial sales tax
 gst_5 = 0.00                     # taxable supplies at each rate charged
@@ -251,7 +253,9 @@ self_assessed = 0.00             # line 405
 - Line 101 is all the revenue, "including zero-rated and exempt supplies", rounded to the dollar. Line 103 is the GST/HST "you were required to collect" as the books show it; the worksheet warns when it is a dollar or more away from the revenue at the rates entered, or when revenue is entered at an HST rate no province charged during the period.
 - `meals_entertainment_itcs_claimed_in_full`: input tax credits claimed at 100% on meal and entertainment expenses; "once a year you have to add 50% ... of those credits to your net tax" (line 104). Enter them in the period where the yearly adjustment is made, or 0.00 if the ITCs were claimed at 50% as they arose.
 - Lines 105, 108, 109 and 112 to 115 are calculated; a negative line 113 C is the refund on line 114.
-- Not supported: Quebec, place-of-supply and real-property rules beyond the amounts entered, the 20% add-back for long-haul truck drivers, and due dates.
+- `frequency` sets the due date shown on the worksheet: one month after the end of a monthly or quarterly period, and "3 months after your fiscal year-end" for an annual one ([CRA, reporting requirements and deadlines](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/file-gst-hst-return/reporting-requirements-deadlines.html)); a weekend or public holiday moves it to the next business day, which Taxeroo doesn't compute. A period longer than its frequency allows (31, 92 or 366 days) is an error.
+- `previous_year_taxable_supplies`, if given, is checked against the reporting period the CRA assigns: annual for "$1,500,000 or less", quarterly above that, and monthly for "More than $6,000,000" ([RC4022](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html)). Filing more often than assigned is allowed; less often brings a warning.
+- Not supported: Quebec, place-of-supply and real-property rules beyond the amounts entered, the 20% add-back for long-haul truck drivers, and annual filers' instalments beyond the amount entered on line 110.
 
 ### `[quick]`: the quick method
 

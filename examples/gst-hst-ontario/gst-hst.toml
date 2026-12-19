@@ -12,6 +12,7 @@ province = "ON"                              # where the permanent establishment
 start = 2026-01-01
 end = 2026-03-31
 method = "regular"
+frequency = "quarterly"       # elected; with under $1.5 million the CRA assigns annual
 
 [revenue]                     # for the period, without GST/HST or provincial sales tax
 gst_5 = 0.00                  # taxable supplies at GST 5%

@@ -44,6 +44,7 @@ province = "{province}"
 start = {start}
 end = {end}
 method = "quick"
+frequency = "quarterly"
 [revenue]
 {chr(10).join(f"{k} = {v}" for k, v in amounts.items())}
 zero_rated = 0.00
